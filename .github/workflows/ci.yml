@@ -1,0 +1,69 @@
+name: Kiểm tra
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiem-tra-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kiem-tra:
+    name: Lint, kiểu, luật chơi, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:spec
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ban-build
+          path: |
+            dist
+            dist-e2e
+          retention-days: 3
+
+  choi-that:
+    name: Chơi thật (${{ matrix.phan }}/3)
+    needs: kiem-tra
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        phan: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: ban-build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --shard ${{ matrix.phan }}/3
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: loi-choi-that-${{ matrix.phan }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
