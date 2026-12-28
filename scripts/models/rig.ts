@@ -102,7 +102,9 @@ export class Puppet {
         const base = new THREE.Color(p.color);
         for (let i = 0; i < P.count; i += 3) {
           // Mỗi mặt lệch màu nhẹ để khối trông như đẽo tay.
-          const c = base.clone().offsetHSL(0, 0, (rnd() - 0.5) * p.vary * 2);
+          // Màu tối thì dao động ít hơn, nếu không mặt đó thành đen tuyền.
+          const dark = Math.min(1, base.getHSL({ h: 0, s: 0, l: 0 }).l / 0.15);
+          const c = base.clone().offsetHSL(0, 0, (rnd() - 0.5) * p.vary * 2 * dark);
           for (let j = i; j < i + 3; j++) {
             pos.push(P.getX(j) + o.x, P.getY(j) + o.y, P.getZ(j) + o.z);
             nor.push(N.getX(j), N.getY(j), N.getZ(j));

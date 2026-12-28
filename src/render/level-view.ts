@@ -39,6 +39,9 @@ export class LevelView {
   private wall: THREE.Mesh;
   private wallK = 0;
   private lamps: THREE.PointLight[] = [];
+  private namesLit: THREE.MeshBasicMaterial | null = null;
+  private namesWorn: THREE.MeshBasicMaterial | null = null;
+  private nameTo = 0;
   /** Mặt nước để soi bóng, null nếu ải không có. */
   readonly waterY: number | null;
   /** Lá xanh trở lại, lửa ấm...: đổi sắc sau khi trả lại tiếng. */
@@ -343,6 +346,7 @@ export class LevelView {
       inst.computeBoundingSphere();
       this.group.add(inst);
       if (kind === 'nha-sang') this.litHouse = inst;
+      if (kind === 'vach-dau-tay') this.group.add(this.namePlates(list[0]!));
     }
     // Vài nguồn sáng thật đặt ở chỗ đáng chú ý.
     const lamp = (x: number, y: number, z: number, c: number, k: number, d: number) => {
@@ -520,8 +524,64 @@ export class LevelView {
     }
   }
 
+  /** Hàng tên dưới dấu tay: mòn nhẵn, chỉ tên cuối còn "Tr"; ở Kết 2 thì sáng lại. */
+  private namePlates(p: { x: number; z: number; yaw: number; s: number }) {
+    const g = new THREE.Group();
+    const sheet = (full: boolean) => {
+      const c = document.createElement('canvas');
+      c.width = 1536;
+      c.height = 128;
+      const k = c.getContext('2d')!;
+      k.fillStyle = k.strokeStyle = '#ffffff';
+      k.font = '700 84px Phudu, sans-serif';
+      k.textAlign = 'center';
+      k.textBaseline = 'middle';
+      k.lineWidth = 7;
+      k.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const x = 128 + i * 256;
+        if (i === 5) k.fillText(full ? 'Trầm' : 'Tr', full ? x : x - 38, 68);
+        else if (full && i === 0) k.fillText('Ngân', x, 68);
+        else if (full) {
+          // Kịch bản không nói tên bốn người ở giữa, nên khắc hoa văn vòng tròn tiếp tuyến của trống thay tên.
+          for (let j = 0; j < 2 + i; j++) {
+            const u = x + (j - (1 + i) / 2) * 44;
+            for (const r of [15, 4]) {
+              k.beginPath();
+              k.arc(u, 66, r, 0, Math.PI * 2);
+              k.stroke();
+            }
+            if (j) {
+              k.beginPath();
+              k.moveTo(u - 44, 51);
+              k.lineTo(u, 81);
+              k.stroke();
+            }
+          }
+        }
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      return t;
+    };
+    const plane = (full: boolean, z: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(5.76, 0.48), new THREE.MeshBasicMaterial({ map: sheet(full), transparent: true, depthWrite: false, color: full ? 0xffe6a8 : 0xc98a5a, opacity: full ? 0 : 0.85, fog: false }));
+      m.position.set(0, 1.55, z);
+      g.add(m);
+      return m;
+    };
+    this.namesWorn = plane(false, 0.29).material;
+    this.namesLit = plane(true, 0.3).material;
+    g.position.set(p.x, this.groundY(p), p.z);
+    g.rotation.y = p.yaw;
+    g.scale.setScalar(p.s);
+    return g;
+  }
+
   onFx(name: string) {
     if (name === 'nha-tan') this.houseT = 0;
+    if (name === 'ten-hien') this.nameTo = 1;
     if (['la-xanh', 'lua-am', 'song-ve'].includes(name)) this.healTo = 1;
   }
   /** Ải đã qua cảnh nhà sáng đèn thì không hiện lại. */
@@ -535,6 +595,10 @@ export class LevelView {
   update(dt: number, focus: THREE.Vector3, st: { echo: boolean; saved: boolean; mark: Vec | null; quiet: boolean }) {
     this.uTime.value += dt;
     const t = this.uTime.value;
+    if (this.namesLit && this.nameTo) {
+      this.namesLit.opacity = Math.min(1, this.namesLit.opacity + dt * 0.6);
+      this.namesWorn!.opacity = 0.85 * (1 - this.namesLit.opacity);
+    }
     this.uFocus.value.copy(focus);
     this.uAir.value = THREE.MathUtils.damp(this.uAir.value, st.quiet ? 0.25 : 1, 2, dt);
     const d = this.look.sun[2];

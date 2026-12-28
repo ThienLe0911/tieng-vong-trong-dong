@@ -258,6 +258,8 @@ export class Session {
 
   private startTutorial() {
     this.tutorial = 0;
+    // Quay An về phía vòng sáng, để bấm W là đi đúng hướng.
+    this.world.player.yaw = yawTo(this.world.player, TUTORIAL_MARK);
     this.emit({ type: 'tutorial', step: 0 });
   }
   get tutorialMark(): Vec | null {

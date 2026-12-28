@@ -110,6 +110,13 @@ describe('Hướng dẫn và kết', () => {
   const at = (s: Session, seconds: number, input: Partial<Input> = {}) => {
     for (let i = 0; i < seconds / STEP; i++) s.step({ ...noInput(), ...input });
   };
+  it('[CT-02] vào bước tập đi thì An quay mặt về phía vòng sáng, bấm tới là đến nơi', () => {
+    const s = new Session(newProgress());
+    at(s, 1, { skipHeld: true });
+    const yaw = s.world.player.yaw;
+    at(s, 6, { mx: Math.sin(yaw), mz: Math.cos(yaw), aim: yaw });
+    expect(s.tutorial).toBe(1);
+  });
   it('[CT-02] chỉ qua bước khi làm đúng', () => {
     const s = new Session(newProgress());
     at(s, 1, { skipHeld: true });

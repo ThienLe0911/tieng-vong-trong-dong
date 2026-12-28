@@ -15,8 +15,10 @@ export class Shape {
     const a = g.getAttribute('position');
     const base = new THREE.Color(color);
     const c = new THREE.Color();
+    // Màu tối thì dao động ít hơn, nếu không mặt đó thành đen tuyền.
+    const k = vary * 2 * Math.min(1, base.getHSL({ h: 0, s: 0, l: 0 }).l / 0.15);
     for (let i = 0; i < a.count; i++) {
-      if (i % 3 === 0) c.copy(base).offsetHSL(0, 0, (rnd() - 0.5) * vary * 2);
+      if (i % 3 === 0) c.copy(base).offsetHSL(0, 0, (rnd() - 0.5) * k);
       this.pos.push(a.getX(i), a.getY(i), a.getZ(i));
       this.col.push(c.r, c.g, c.b);
     }

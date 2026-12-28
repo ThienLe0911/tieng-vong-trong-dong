@@ -76,6 +76,7 @@ export class Ui {
   private fade: HTMLElement;
   private hurt: HTMLElement;
   private memory: HTMLElement;
+  private letters: HTMLElement;
   private hint: HTMLElement;
   private side: HTMLElement;
   private cache = new Map<HTMLElement, string>();
@@ -92,6 +93,7 @@ export class Ui {
     this.act = act;
     this.settings = settings;
     this.memory = el('div', 'memory');
+    this.letters = el('div', 'spell');
     this.hurt = el('div', 'hurt');
     this.hud = el('div', 'hud');
     this.hud.hidden = true;
@@ -145,7 +147,7 @@ export class Ui {
     this.hint.hidden = true;
     this.fade = el('div', 'fade');
     this.panel = el('div', 'screen');
-    root.append(this.memory, this.hurt, this.hud, this.caption, this.float, this.call, this.skip, this.toast, this.hint, this.fade, this.panel);
+    root.append(this.memory, this.letters, this.hurt, this.hud, this.caption, this.float, this.call, this.skip, this.toast, this.hint, this.fade, this.panel);
     this.panel.addEventListener('keydown', (e) => this.keys(e));
   }
 
@@ -556,6 +558,7 @@ export class Ui {
         break;
       case 'fx':
         if (e.fx === 'ky-uc') this.memory.classList.add('on');
+        if (e.fx === 'hat-du') this.spell();
         if (e.fx === 'im') this.root.classList.add('mute');
         if (e.fx === 'co-tieng' || e.fx === 'suong') this.root.classList.remove('mute');
         break;
@@ -566,9 +569,18 @@ export class Ui {
     }
     if (e.type === 'sceneEnd' || e.type === 'map') {
       this.memory.classList.remove('on');
+      this.letters.classList.remove('on');
       this.root.classList.remove('mute');
     }
     void s;
+  }
+
+  /** Bốn chữ cái của bốn Tiếng Vọng bay tới ghép thành tên giữa không trung. */
+  private spell() {
+    this.letters.replaceChildren(...LETTERS.map((c) => el('span', '', c)));
+    this.letters.classList.remove('on');
+    void this.letters.offsetWidth;
+    this.letters.classList.add('on');
   }
 
   /** Có Dùi của thầy thì đổi màu khung chiêu. */

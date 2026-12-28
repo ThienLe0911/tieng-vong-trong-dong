@@ -423,6 +423,9 @@ export class Stage {
         this.rig.face(s.world.boss ? yawTo(p, s.world.boss) : p.yaw);
         if (s.levelId === 2 && s.phase === 'play' && s.cleared.has(0)) this.level.hideHouse();
         break;
+      case 'tutorial':
+        if (e.step === 0) this.rig.face(p.yaw);
+        break;
       case 'bossStart':
         if (s.world.boss) this.rig.face(yawTo(p, s.world.boss));
         break;
@@ -658,6 +661,7 @@ export class Stage {
     return {
       camera: { x: c.x, y: c.y, z: c.z, ground: this.level.groundY(c), clear: CameraRig.clear(this.level, { x: this.playerAt(s).x, y: this.playerAt(s).y + 1.5, z: this.playerAt(s).z }, c) },
       actors: [...this.slots].map(([key, v]) => {
+        v.view.group.updateMatrixWorld(true);
         const b = new THREE.Box3().setFromObject(v.view.body, true);
         return { key, model: v.view.id, anim: v.view.anim.name, bottom: b.min.y, top: b.max.y, floor: this.level.geo.height(v.view.group.position) };
       }),

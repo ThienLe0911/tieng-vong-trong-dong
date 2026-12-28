@@ -19,7 +19,7 @@ canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 kbd { font: 600 14px/1 var(--body); color: var(--ink); background: var(--cream); border-radius: 4px; padding: 4px 7px; white-space: nowrap; }
 
 /* ---------- Màn hình ---------- */
-.screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px; pointer-events: auto; background: #100c08c9; overflow: auto; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; padding: 32px; pointer-events: auto; background: #100c08c9; overflow: auto; }
 .screen.solid { background: var(--ink); }
 .title { font: 800 clamp(52px, 8.6vw, 116px)/1.06 var(--head); margin: 0; color: var(--cream); text-transform: uppercase; letter-spacing: .005em; }
 h2 { font: 700 clamp(34px, 4.4vw, 54px)/1.1 var(--head); margin: 0; text-align: center; text-wrap: balance; }
@@ -31,13 +31,14 @@ h2 { font: 700 clamp(34px, 4.4vw, 54px)/1.1 var(--head); margin: 0; text-align: 
 .drum { position: absolute; right: -14vh; top: 50%; width: 104vh; height: 104vh; margin-top: -52vh; opacity: .34; animation: spin 240s linear infinite; pointer-events: none; }
 @keyframes spin { to { transform: rotate(-360deg); } }
 .menu-list { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 320px; }
-.foot { position: absolute; left: 7vw; right: 7vw; bottom: 20px; margin: 0; font-size: 15px; color: var(--dim); }
+.foot { pointer-events: none;   right: 7vw;  margin: 0; font-size: 15px; color: var(--dim);  position: absolute; right: 24px; bottom: 14px; }
 
 .btn { font: 600 21px/1.25 var(--head); color: var(--cream); background: #2b2118e0; border: 0; border-left: 4px solid var(--bronze-lo); padding: 12px 20px; text-align: left; cursor: pointer; border-radius: 0 4px 4px 0; transition: background .12s, border-color .12s; }
 .btn small { display: block; font: 400 14px/1.4 var(--body); color: inherit; opacity: .8; }
 .btn:hover:not(:disabled) { background: #443321; }
 .btn:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
 .btn.main { background: var(--bronze); color: var(--ink); border-color: var(--cream); }
+.btn:not(.main) { box-shadow: inset 0 0 0 1px #8a6a3a66; }
 .btn.main:hover { background: #e2b05c; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .choices { display: flex; gap: 12px; }
@@ -164,3 +165,27 @@ body:has(#ui.silent) #view { filter: saturate(.72) contrast(1.08); }
 body:has(#ui.mute) #view { filter: saturate(.18) contrast(1.05); }
 @media (max-width: 1100px) { .levels-list { grid-template-columns: repeat(2, minmax(210px, 280px)); } .disc { width: 54px; height: 54px; padding: 11px; } .life { grid-template-columns: 220px auto; } }
 @media (prefers-reduced-motion: reduce) { .drum, .float span { animation: none; } }
+
+/* Cửa sổ thấp: dồn khoảng cách, để không gì chồng lên nút hay bị cắt đầu. */
+.screen > * { flex: none; }
+@media (max-height: 640px) {
+  .screen { padding: 14px 24px; gap: 10px; }
+  .menu-left { gap: 16px; }
+  .screen.menu .title { font-size: 54px; }
+  .screen .btn { padding: 8px 18px; font-size: 18px; }
+  .btn.level { min-height: 86px; }
+  .screen.help p, .screen.help table, .screen.help dl { margin-block: 0; }
+}
+#ui:not([data-screen="none"]) .toast { opacity: 0; transition: none; }
+
+/* Kết 2: N, G, Â, N từ bốn phía bay về ghép thành tên. */
+.spell { position: absolute; left: 0; right: 0; top: 12%; display: flex; justify-content: center; gap: .16em; font: 800 clamp(90px, 17vh, 170px)/1.1 var(--head); color: #ffe9b4; text-shadow: 0 0 26px #a8651fcc, 0 3px 6px #2a1a0acc; visibility: hidden; }
+.spell.on { visibility: visible; animation: spell-out .8s 6.2s forwards; }
+.spell.on span { animation: spell-in 1.5s cubic-bezier(.2, .7, .2, 1) both; }
+.spell span:nth-child(1) { --x: -55vw; --y: -10vh; }
+.spell span:nth-child(2) { --x: -22vw; --y: 60vh; animation-delay: .45s !important; }
+.spell span:nth-child(3) { --x: 24vw; --y: 60vh; animation-delay: .9s !important; }
+.spell span:nth-child(4) { --x: 55vw; --y: -10vh; animation-delay: 1.35s !important; }
+@keyframes spell-in { from { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4) rotate(-25deg); } }
+@keyframes spell-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .spell.on span { animation: none; } }
