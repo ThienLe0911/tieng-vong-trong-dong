@@ -2,6 +2,7 @@
 import { mkdirSync, statSync } from 'node:fs';
 import { buildAn } from './models/an.ts';
 import { buildHangXom, buildLangNam, buildLangNu } from './models/dan-lang.ts';
+import { buildGiap } from './models/giap-dong.ts';
 import { buildHoTinh } from './models/ho-tinh.ts';
 import { buildMocTinh } from './models/moc-tinh.ts';
 import { buildNgan, buildTram } from './models/tram-ngan.ts';
@@ -26,65 +27,9 @@ async function save(p: Puppet) {
   if (process.env['REPORT'] && p instanceof Sculpt && only.includes(p.name)) console.log(p.report());
   if (only.length && !only.includes(p.name)) return;
   await p.write(`${OUT}${p.name}.glb`);
-  done.push(`${p.name} ${p instanceof Sculpt ? `${p.tris} tam giác, ` : ''}${(statSync(`${OUT}${p.name}.glb`).size / 1024).toFixed(0)} KB`);
+  done.push(`${p.name} ${p instanceof Sculpt ? `${p.tris} tam giác, cao ${p.top.toFixed(3)}, ` : ''}${(statSync(`${OUT}${p.name}.glb`).size / 1024).toFixed(0)} KB`);
 }
 
-
-// ---------- Cụ Trầm, Giáp Đồng ----------
-async function giap() {
-  const p = new Puppet('cu-tram');
-  const k = 2.05;
-  const b = { hip: 0.8, torso: 0.6, neck: 0.04, shoulder: 0.36, arm: 0.32, fore: 0.34, hipW: 0.15 };
-  humanBones(p, b, k);
-  const A = '#c0913f';
-  const D = '#3f6a60';
-  const G = '#f0c264';
-  const PAT = '#6fb39c';
-  p.add('hips', cyl(0.2, 0.27, 0.22, 9), D, { p: [0, 0, 0], s: k });
-  p.add('spine', cyl(0.24, 0.2, 0.34, 9), D, { p: [0, 0.14 * k, 0], s: k });
-  p.add('chest', cyl(0.27, 0.27, 0.4, 9), A, { p: [0, 0.12 * k, 0], s: [k * 1.15, k, k * 0.92] });
-  // Mảnh trống trên ngực.
-  p.add('chest', cyl(0.2, 0.2, 0.05, 14), G, { p: [0, 0.14 * k, 0.25 * k], r: [PI / 2, 0, 0], s: k });
-  p.add('chest', cyl(0.06, 0.06, 0.065, 8), '#ffb347', { p: [0, 0.14 * k, 0.255 * k], r: [PI / 2, 0, 0], s: k }, { glow: true });
-  p.add('chest', ring(0.13, 0.012, 14), D, { p: [0, 0.14 * k, 0.28 * k], s: k });
-  // Mũ trụ.
-  p.add('head', cyl(0.12, 0.16, 0.26, 8), A, { p: [0, 0.12 * k, 0], s: k });
-  p.add('head', cone(0.14, 0.16, 8), D, { p: [0, 0.32 * k, 0], s: k });
-  p.add('head', box(0.02, 0.24, 0.3), PAT, { p: [0, 0.32 * k, -0.02 * k], s: k });
-  p.add('head', box(0.2, 0.06, 0.04), '#2a1c10', { p: [0, 0.13 * k, 0.135 * k], s: k });
-  for (const x of [1, -1]) p.add('head', box(0.055, 0.025, 0.03), '#ffffff', { p: [0.05 * x * k, 0.13 * k, 0.15 * k], s: k }, { glow: true });
-  p.add('head', cone(0.05, 0.16, 5), '#e2dfd7', { p: [0, -0.02 * k, 0.12 * k], r: [PI - 0.3, 0, 0], s: k });
-  for (const [n, x] of [['L', 1], ['R', -1]] as const) {
-    p.add(`arm${n}`, ball(0.17, 1), G, { p: [0.03 * x * k, 0.03 * k, 0], s: [k, k * 0.85, k] });
-    p.add(`arm${n}`, cone(0.05, 0.16, 5), PAT, { p: [0.09 * x * k, 0.16 * k, 0], r: [0, 0, -0.5 * x], s: k });
-    p.add(`arm${n}`, cyl(0.09, 0.08, b.arm, 7), D, { p: [0, -b.arm * 0.5 * k, 0], s: k });
-    p.add(`fore${n}`, cyl(0.1, 0.13, b.fore * 0.9, 8), A, { p: [0, -b.fore * 0.5 * k, 0], s: k });
-    p.add(`hand${n}`, ball(0.1, 0), D, { p: [0, -0.02 * k, 0], s: k });
-    p.add(`leg${n}`, cyl(0.12, 0.1, b.hip * 0.5, 8), D, { p: [0, -b.hip * 0.24 * k, 0], s: k });
-    p.add(`hips`, box(0.17, 0.28, 0.05), A, { p: [0.12 * x * k, -0.12 * k, 0.2 * k], r: [-0.12, 0.2 * x, 0], s: k });
-    p.add(`shin${n}`, cyl(0.11, 0.14, b.hip * 0.46, 8), A, { p: [0, -b.hip * 0.22 * k, 0], s: k });
-    p.add(`shin${n}`, box(0.2, 0.1, 0.34), D, { p: [0, (-b.hip * 0.52 + 0.05) * k, 0.06 * k], s: k });
-  }
-  // Búa là một chiếc trống đồng gắn cán.
-  p.add('handR', cyl(0.035, 0.035, 1.1, 6), '#3d2a18', { p: [0, 0, 0.25 * k], r: [PI / 2, 0, 0], s: k });
-  p.add('handR', cyl(0.17, 0.21, 0.36, 10), A, { p: [0, 0, 0.78 * k], r: [0, 0, 0], s: k });
-  p.add('handR', cyl(0.215, 0.215, 0.04, 10), G, { p: [0, 0.18 * k, 0.78 * k], s: k });
-  p.add('handR', cyl(0.225, 0.225, 0.04, 10), G, { p: [0, -0.18 * k, 0.78 * k], s: k });
-  humanClips(p, { base: { spine: [0.12, 0, 0], armL: [-0.2, 0, 0.22], armR: [-0.35, 0, -0.22], foreL: [-0.5, 0, 0], foreR: [-0.35, 0, 0], handR: [1.25, 0, 0], legL: [-0.12, 0, 0.06], shinL: [0.2, 0, 0], legR: [-0.12, 0, -0.06], shinR: [0.2, 0, 0], $root: [0, -0.015, 0] }, stride: 0.45, breath: 0.04 },
-    ['idle', 'run', 'atk1', 'atk2', 'atk3', 'knock', 'hit', 'phase', 'kneel', 'stun', 'die'], b.hip * k);
-  // Khi đi thì nhấc búa lên, không kéo lê dưới đất.
-  const run = p.clips.find((c) => c.name === 'run')!;
-  const stride = run.pose;
-  run.pose = (t) => {
-    const q = stride(t);
-    const [x, y, z] = q['foreR']!;
-    return { ...q, foreR: [x - 0.5, y, z] };
-  };
-  // Búa nện và quật đều là đòn bổ xuống.
-  const slam = p.clips.find((c) => c.name === 'atk3')!;
-  for (const n of ['atk1', 'atk2']) p.clips.find((c) => c.name === n)!.pose = slam.pose;
-  await save(p);
-}
 
 // ---------- Quái dạng người ----------
 async function maRe() {
@@ -354,7 +299,7 @@ await save(buildVoThanh('vo-thanh'));
 await save(buildNgan('ngan'));
 await save(buildHoTinh('ho-tinh'));
 await save(buildMocTinh('moc-tinh'));
-await giap();
+await save(buildGiap('cu-tram'));
 await maRe();
 await voOc();
 await tuongDat();

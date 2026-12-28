@@ -26,9 +26,9 @@ const WHITE = '#efece4';
 const WHITE_DARK = '#a7a8a6';
 
 /** Khuôn mặt cụ Trầm, dùng lại trong bộ giáp đồng. */
-export function oldFace(p: Sculpt, C: ReturnType<typeof vec>) {
+export function oldFace(p: Sculpt, C: ReturnType<typeof vec>, lite = false) {
   const f = face(p, C, {
-    ...OLD, age: 1, jaw: 0.24, cheek: 0.008, nose: 1.15, chin: 0.004,
+    ...OLD, ...(lite ? { nu: 16, nv: 12 } : {}), age: 1, jaw: 0.24, cheek: 0.008, nose: 1.15, chin: 0.004,
     eye: { w: 0.18, h: 0.095, low: 0.07, tilt: -0.02, y: -0.01, iris: '#4b2c17', white: '#f0e4d0' },
     lid: [0.3, 0.2], lash: '#2c1b14', lashK: 0.75,
     brow: { color: '#d9d6cd', h: 1.2, pts: [[0.15, 0.2, 0.05], [0.34, 0.27, 0.06], [0.58, 0.23, 0.05], [0.74, 0.12, 0.02]] },
@@ -40,7 +40,7 @@ export function oldFace(p: Sculpt, C: ReturnType<typeof vec>) {
     const a = f.surf(s * (0.2 + i * 0.14), 0.235 + (i === 1 ? 0.03 : 0) - (i > 2 ? 0.04 : 0), 0.004).sub(C);
     lock(p, C, [arr(a), [a.x + s * 0.017, a.y - 0.002 - i * 0.002, a.z + 0.009 - i * 0.003], [a.x + s * (0.03 + i * 0.002), a.y - 0.014 - i * 0.009, a.z + 0.004 - i * 0.005]], 0.006, WHITE, '#fffdf6', { div: 3, group: 'may', flat: 0.7 });
   }
-  beard(p, f, { color: WHITE_DARK, light: '#fbfaf4', span: 1.42, nu: 22, nv: 8, from: (l) => -0.64 + 0.42 * smooth(0.45, 1.35, l) + 0.02 * Math.sin(l * 21), len: (l) => 0.27 * (1 - 0.8 * smooth(0.05, 1.2, l)), fwd: 0.03 });
+  beard(p, f, { color: WHITE_DARK, light: '#fbfaf4', span: 1.42, nu: lite ? 14 : 22, nv: lite ? 6 : 8, from: (l) => -0.64 + 0.42 * smooth(0.45, 1.35, l) + 0.02 * Math.sin(l * 21), len: (l) => 0.27 * (1 - 0.8 * smooth(0.05, 1.2, l)), fwd: 0.03 });
   // Ria mép dài hai bên.
   for (const s of [1, -1]) {
     lock(p, C, [[0.003 * s, -0.045, 0.125], [0.028 * s, -0.049, 0.122], [0.052 * s, -0.076, 0.108], [0.064 * s, -0.13, 0.095], [0.06 * s, -0.17, 0.095]], 0.0085, WHITE_DARK, WHITE, { group: 'ria', seg: 5, div: 6 });
@@ -84,7 +84,7 @@ export function buildTram(id: string): Sculpt {
   // Thắt lưng dây thừng và ống giắt đồ nghề.
   for (const [y, k] of [[0.822, 0], [0.846, 2]] as const) p.tube('da-thuoc', Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * TAU; return { p: arr(f.skin(a, y, 0.014)), r: 0.0125 }; }), { seg: 5, div: 26, w: f.trunk(y), front: [0, 1, 0], color: (a, v) => mix('#b89a62', '#6d5230', 0.5 + 0.5 * Math.sin(v * 150 + a * 2 + k)), shape: (a, v) => 1 + 0.12 * Math.sin(v * 150 + a * 2 + k) });
   p.tube('da-thuoc', [{ p: [0.03, 0.83, 0.13], r: 0.011 }, { p: [0.036, 0.75, 0.158], r: 0.012 }, { p: [0.03, 0.66, 0.178], r: 0.014 }, { p: [0.034, 0.62, 0.182], r: 0.004 }], { seg: 5, div: 6, w: [['hips', 1]], color: '#b89a62' });
-  drumFace(p, 'dong', vec(-0.085, 0.795, 0.146), vec(-0.35, 0.05, 1), 0.036, [['hips', 1]], 8);
+  drumFace(p, 'dong', vec(-0.085, 0.795, 0.146), vec(-0.35, 0.05, 1), 0.036, [['hips', 1]], 8, true);
 
   p.tube('vai', [{ p: [0, 0.79, 0], r: [0.125, 0.098] }, { p: [0, 0.72, -0.004], r: [0.14, 0.11] }, { p: [0, 0.67, -0.004], r: [0.12, 0.095] }], { seg: 12, div: 2, w: [['hips', 1]], color: '#41342a', end: 'round' });
   // Quần xắn tới bắp chân, chân trần đi dép cói.
@@ -163,7 +163,7 @@ export function buildNgan(id: string): Sculpt {
     return { p: q, c: mix(NG.skin, NG.warm, 0.22 + 0.5 * bump(Math.abs(q.x) - 0.045, 0.012) * bump(v - 0.55, 0.3) + 0.2 * (1 - v)), w: T(y) };
   }, { flip: true });
   f.strip('vai', Array.from({ length: 13 }, (_, i) => { const a = wide(i / 12, -1.55, 1.55); return [a, collar - 0.075 * Math.cos((a / 1.55) * PI * 0.5) + 0.01] as [number, number]; }), [0.0115, 0.006], (a) => (Math.abs(a) > 1.1 && Math.abs(a) < 2 ? GOLD : SON), { div: 18 });
-  drumFace(p, 'dong', f.skin(0, f.h(0.57), 0.012), vec(0, 0.06, 1), 0.05, T(f.h(0.57)), 12);
+  drumFace(p, 'dong', f.skin(0, f.h(0.57), 0.012), vec(0, 0.06, 1), 0.05, T(f.h(0.57)), 12, true);
   for (const s of [1, -1]) f.strip('vai', [[s * 0.3, f.h(0.59)], [s * 0.75, f.h(0.62)], [s * 1.3, f.h(0.6)], [s * 2.1, f.h(0.55)], [s * PI, f.h(0.53)]], [0.012, 0.005], SON, { div: 14, off: 0.011 });
   // Đai lưng rộng: sơn đỏ, khóa đồng, tua.
   f.wrap('vai', { nu: 24, nv: 4, y0: 1.035, y1: 1.15, off: 0.013, color: (_, y) => (y < 1.05 || y > 1.137 ? GOLD : mix(SON, SON_DARK, 0.3 + 0.4 * Math.sin(y * 260))), crease: 50 });
@@ -184,7 +184,7 @@ export function buildNgan(id: string): Sculpt {
   // Dải thêu răng cưa gần gấu.
   teeth(p, 'voan', 14, (k, v) => { const a = wide(k, -1.15, 1.15); const q = vec(Math.sin(a) * (0.136 + 0.125 * 0.86) * (1 + 0.043 * Math.sin(a * 7)), 0.4 + v * 0.05 - 0.04 * Math.cos(a * 1.2), Math.cos(a) * (0.108 + 0.12 * 0.86) * (1 + 0.043 * Math.sin(a * 7)) + 0.004); return { p: q, c: SON, w: f.legs(q.x, q.y, 0.85) }; });
   for (const [x, l] of [[0.028, 0.34], [-0.022, 0.27]] as const) p.grid('vai', 2, 6, (u, v) => ({ p: vec(x + (u - 0.5) * (0.034 + 0.02 * v) + 0.01 * Math.sin(v * 5), 1.07 - v * l, 0.128 + 0.075 * v ** 0.7 + 0.008 * Math.sin(v * 7 + x * 90)), c: v > 0.84 ? '#e9cf94' : mix(SON, SON_DARK, 0.25 + 0.4 * Math.sin(v * 8 + u * 3)), w: f.legs(x, 1.07 - v * l, 0.5), uv: [u * 0.05, v * l] }), { crease: 70 });
-  drumFace(p, 'dong', f.skin(0, 1.092, 0.021), vec(0, 0, 1), 0.046, T(1.09), 10);
+  drumFace(p, 'dong', f.skin(0, 1.092, 0.021), vec(0, 0, 1), 0.046, T(1.09), 10, true);
 
   const flesh: Paint = (a, v) => mix(NG.skin, NG.warm, 0.2 + 0.2 * noise(a, v * 5));
   for (const [n, s] of SIDES) {
@@ -243,7 +243,7 @@ export function buildNgan(id: string): Sculpt {
     const k = Math.sqrt(1 - (y / 0.155) ** 2);
     return { p: vec(Math.sin(a) * 0.1295 * k, y, Math.cos(a) * 0.1385 * k - 0.004).add(C), c: v === 0 || v === 1 ? '#a8782c' : GOLD, w: [['head', 1]], uv: [a * 0.12, y] };
   }, { group: 'dau', crease: 40, flip: true });
-  drumFace(p, 'dong', vec(0, C.y + 0.082, C.z + 0.131), vec(0, 0.35, 1), 0.024, [['head', 1]], 8);
+  drumFace(p, 'dong', vec(0, C.y + 0.082, C.z + 0.131), vec(0, 0.35, 1), 0.024, [['head', 1]], 8, true);
   // Búi nhỏ sau đỉnh đầu, hai trâm đồng.
   const ax = vec(0, 0.85, -0.5).normalize();
   const B = vec(0, C.y + 0.142, C.z - 0.055);

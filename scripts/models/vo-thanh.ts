@@ -74,7 +74,7 @@ export function buildVoThanh(id: string): Sculpt {
   }
   // Đai dây bện và mảnh trống khắc chữ mờ.
   p.tube('voan', Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * TAU; return { p: arr(f.skin(a, 1.1, 0.024)), r: 0.016 }; }), { seg: 5, div: 24, w: f.trunk(1.1), front: [0, 1, 0], color: (a, v) => mix(W3, W2, 0.5 + 0.5 * Math.sin(v * 130 + a * 2)), shape: (a, v) => 1 + 0.14 * Math.sin(v * 130 + a * 2) });
-  drumFace(p, 'dong', f.skin(0, 1.1, 0.04), vec(0, 0, 1), 0.05, f.trunk(1.1), 10);
+  drumFace(p, 'dong', f.skin(0, 1.1, 0.04), vec(0, 0, 1), 0.05, f.trunk(1.1), 10, true);
 
   // Áo choàng vai rách, phủ xuống khuỷu.
   for (const [i, L] of [{ y1: 1.12, r: [0.37, 0.2], k: 0.17, off: 0 }, { y1: 1.33, r: [0.33, 0.195], k: 0.12, off: 0.024 }].entries()) p.grid('voan', 30, 7, (u, v) => {
@@ -171,7 +171,7 @@ export function buildVoThanh(id: string): Sculpt {
   slit(1, 0.13, 0.25, 0.0022, '#0c0a08', 0, 'lanh');
   slit(1, 0.055, 0.19, 0.0042, '#f6fdff', 1, 'lanh');
   // Mặt trời trống trên trán, hai vòng tròn đồng tâm ở má; nơi đáng ra là miệng chỉ có đồng nhẵn.
-  drumFace(p, 'dong', mask(0, 0.62, 0.001), vec(0, 0.42, 1), 0.036, HEAD, 10);
+  drumFace(p, 'dong', mask(0, 0.62, 0.001), vec(0, 0.42, 1), 0.036, HEAD, 10, true);
   const curl = (s: number, mat: string) => { for (const r of [0.15, 0.09]) p.tube(mat, Array.from({ length: 11 }, (_, i) => { const a = (i / 10) * TAU; return { p: arr(mask(s * 0.74 + Math.cos(a) * r, -0.42 + Math.sin(a) * r, 0.001)), r: [0.0028, 0.0028] as [number, number] }; }), { seg: 4, div: 14, w: HEAD, color: GOLD, group: 'na', ao: 0, front: [s, 0, 1] }); };
   curl(-1, 'dong');
   curl(1, 'lanh');

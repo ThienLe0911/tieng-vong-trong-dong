@@ -41,7 +41,7 @@ export function buildHoTinh(id: string): Sculpt {
   // Đai rộng thêu, khóa mặt trống, dây tua.
   f.wrap('vai', { nu: 24, nv: 4, y0: 1.0, y1: 1.12, off: 0.015, color: (_, y) => (y < 1.012 || y > 1.108 ? GOLD : mix('#a83246', '#4d1022', 0.35 + 0.4 * Math.sin(y * 220))), crease: 50 });
   teeth(p, 'vai', 24, (q, v) => ({ p: f.skin(q * TAU - PI, 1.028 + v * 0.055, 0.0175), c: GOLD, w: f.trunk(1.05) }));
-  drumFace(p, 'dong', f.skin(0, 1.06, 0.026), vec(0, 0, 1), 0.058, f.trunk(1.06), 12);
+  drumFace(p, 'dong', f.skin(0, 1.06, 0.026), vec(0, 0, 1), 0.058, f.trunk(1.06), 12, true);
   // Váy: tầng trong lửa cam, tầng ngoài tím xẻ trước, vạt sau quét đất.
   f.skirt('vai', { y0: 0.86, y1: 0.05, nu: 26, nv: 5, bands: [0.9], at: (v) => [0.17 + 0.06 * v, 0.14 + 0.07 * v, 0], pleat: (a, v) => 0.08 * (0.3 + v) * Math.sin(a * 11), color: (a, v) => (v > 0.9 ? GOLD : mix('#4d1022', '#c4483a', 0.5 + 0.45 * Math.sin(a * 11))) });
   f.skirt('vai', {

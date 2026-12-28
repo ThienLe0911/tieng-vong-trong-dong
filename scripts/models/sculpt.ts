@@ -107,6 +107,22 @@ export class Sculpt extends Puppet {
     return this;
   }
 
+  /** Ghép một pho nặn khác vào, thu nhỏ `k` lần, đặt tại `at`, gắn cả khối vào `w`. */
+  graft(o: Sculpt, k: number, at: V3, w: Weights) {
+    const map = new Map<Vert, Vert>();
+    const copy = (v: Vert) => {
+      let n = map.get(v);
+      if (!n) map.set(v, (n = { ...v, w, p: v.p.clone().multiplyScalar(k).add(V(at)), ...(v.uv ? { uv: [v.uv[0] * k, v.uv[1] * k] as [number, number] } : {}) }));
+      return n;
+    };
+    for (const s of o.shells) this.shells.push({ ...s, group: `ghep-${s.group}`, tris: s.tris.map((t) => ({ v: [copy(t.v[0]), copy(t.v[1]), copy(t.v[2])] })) });
+    return this;
+  }
+  /** Điểm cao nhất ở tư thế nghỉ. */
+  get top() {
+    return Math.max(...this.shells.flatMap((s) => s.tris.map((t) => Math.max(t.v[0].p.y, t.v[1].p.y, t.v[2].p.y))));
+  }
+
   /** Số tam giác theo chất liệu và nhóm, để canh trần. */
   report() {
     const m = new Map<string, number>();
