@@ -24,9 +24,16 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-09 | Menu không còn báo là bản dựng thử | Đúng | `e2e/that/choi-that.spec.ts` | Đạt |
 | HA-09 | Mọi nhân vật trong manifest là bản chính thức dựng bằng code, file có thật và có hình riêng | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-10 | Đốm hát thiếu đúng bốn nốt cuối; bản đủ có cả bốn nốt | Sai | `unit/hinh-am.test.ts` | Đạt |
+| HA-11 | An, Mộc Tinh: trong trần tam giác và dung lượng, chi tiết gấp ít nhất ba lần bản cũ | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-11 | An, Mộc Tinh: không có số hỏng, pháp tuyến dài 1, trọng số xương cộng lại bằng 1 | Sai | `unit/nang-cap.test.ts` | Đạt |
+| HA-12 | An, Mộc Tinh: giữ nguyên động tác, chuyển động xương và chiều cao | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-13 | File của mọi nhân vật khác giữ nguyên từng byte | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-14 | An, Mộc Tinh: mỗi chất liệu một vật liệu riêng | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-14 | Xem sáu cặp ảnh trước và sau, cùng góc và ánh sáng, gồm cả cỡ nhìn lúc chơi (`docs/images/nang-cap`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt sau ba vòng sửa; chờ người dùng xem và đồng ý |
 
 ## Test đã sửa và lý do
 
+- CHG-02 không sửa ca cũ nào. Lúc làm, `[HA-03]` bắt được đầu rễ Mộc Tinh cắm xuống đất 44 cm khi đi và `[HA-12]` bắt được An thấp hơn bản cũ 3%; đã sửa model, giữ nguyên mốc.
 - `[HA-09]` đổi theo CHG-01: trước đòi `source` là `meshy` và đang ghi "Chưa đạt"; nay kiểm mọi nhân vật dùng bản chính thức dựng bằng code, file có thật, có hình riêng, và menu không còn báo bản dựng thử. Người dùng đổi yêu cầu, không phải đổi test cho xanh.
 - `[HA-03]` ải 2 từng đỏ trên CI: khi phi, Bóng Cáo nhấc cả bốn chân cao 21 cm, quá mốc 20 cm, nhưng chỉ lộ khi đo trúng nhịp đó. Giữ nguyên mốc, siết ca đo model còn 17 cm và đo dày gấp đôi để luôn bắt được, rồi sửa nhịp phi.
 - `[HA-03]` thêm ca đo chân của từng model ở động tác đứng, đi, chạy. Ca này phát hiện búa của Giáp Đồng cắm nửa mét xuống đất khi đi; đã sửa model.

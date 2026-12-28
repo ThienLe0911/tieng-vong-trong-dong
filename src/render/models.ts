@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import { MOTIONS, type Motion } from './motion.ts';
+import { isSurface, surface } from './surface.ts';
 
 export interface ModelEntry {
   file: string;
@@ -68,6 +69,7 @@ const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.C
 /** Vật liệu nhân vật: Lambert cộng viền sáng, chớp trắng khi trúng đòn, và uốn đỉnh cho cánh, thân cá. */
 function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
   const s = src as THREE.MeshStandardMaterial;
+  if (isSurface(s.name)) return surface(s, tint);
   const glow = s.emissive && s.emissive.getHex() !== 0;
   const m = new THREE.MeshLambertMaterial({ color: s.color, map: s.map, vertexColors: s.vertexColors, transparent: s.transparent, opacity: s.opacity, side: s.side, alphaTest: s.alphaTest });
   if (glow) {

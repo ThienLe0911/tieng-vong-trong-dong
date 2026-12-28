@@ -44,11 +44,22 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-08. Tổng model dưới 10 MB và tải lần đầu dưới 15 MB.
 - HA-09. Mọi nhân vật trong manifest dùng bản chính thức dựng bằng code: file có thật, hợp lệ, có hình, không trùng khối thay thế; menu không còn báo là bản dựng thử (CHG-01).
 - HA-10. Bài hát của Đốm thiếu bốn nốt; Kết 2 đủ nốt.
+- HA-11. An dưới 10.000 tam giác, Mộc Tinh dưới 14.000 tam giác, mỗi file dưới 600 KB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02).
+- HA-12. An và Mộc Tinh giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02).
+- HA-13. File GLB của mọi nhân vật ngoài An và Mộc Tinh giữ nguyên từng byte (CHG-02).
+- HA-14. An và Mộc Tinh có chất liệu tách biệt: vải, da, tóc, da thuộc, đồng, gỗ cho An; vỏ cây, rêu, lá, đồng cho Mộc Tinh. Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02).
 
 ## Out Of Scope
 Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí.
 
 ## Change Log
+
+### CHG-02 (28/12/2026): nâng cấp hình An và Mộc Tinh
+- **Trước:** hai nhân vật ghép từ khối hộp và trụ, khoảng 1.300 tam giác, một chất liệu chung.
+- **Sau:** thân, tay, chân thuôn liền khối, khớp không hở khi cử động, chất liệu riêng cho từng phần. Vẫn low-poly cách điệu, vẫn dựng bằng code.
+- **Lý do:** người dùng thấy hình "đang ở dạng hơi thô chút" và chọn làm trước hai nhân vật này.
+- **Tiêu chí:** HA-11, HA-12, HA-13, HA-14.
+- **Không đổi:** luật chơi, vùng va chạm, chiều cao, động tác, ánh sáng và hậu kỳ chung, các nhân vật khác. Chỉ đưa vào `main` sau khi người dùng xem ảnh và đồng ý.
 
 ### CHG-01 (28/12/2026): bỏ Meshy, bộ model dựng bằng code là bản chính thức
 - **Trước:** HA-09 đòi toàn bộ nhân vật dùng model Meshy; model dựng bằng code chỉ là bản tạm.

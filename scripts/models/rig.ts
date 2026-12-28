@@ -1,5 +1,5 @@
 /** Bộ dựng "rối" low-poly: ghép khối vào xương, tạo animation bằng công thức, xuất GLB. */
-import { Document, NodeIO, type Material, type Node as GNode } from '@gltf-transform/core';
+import { Document, NodeIO, type Buffer as GBuffer, type Material, type Mesh, type Node as GNode, type Transform } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, resample } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
@@ -24,6 +24,16 @@ export interface Clip {
   name: string;
   dur: number;
   pose: (t: number) => Pose;
+}
+
+export interface Fill {
+  doc: Document;
+  buf: GBuffer;
+  mesh: Mesh;
+  /** Vị trí xương lúc nghỉ, toạ độ của nhân vật. */
+  world: Map<string, THREE.Vector3>;
+  index: Map<string, number>;
+  rigged: boolean;
 }
 
 let seed = 1;
@@ -84,6 +94,33 @@ export class Puppet {
     const rigged = this.clips.length > 0;
     const index = new Map(this.bones.map((b, i) => [b.name, i]));
     const mesh = doc.createMesh(this.name);
+    this.fill({ doc, buf, mesh, world, index, rigged });
+    const body = doc.createNode(`${this.name}-mesh`).setMesh(mesh);
+    scene.addChild(body);
+    if (rigged) {
+      scene.addChild(nodes.get(this.bones[0]!.name)!);
+      const inv = new Float32Array(this.bones.length * 16);
+      this.bones.forEach((b, i) => {
+        const w = world.get(b.name)!;
+        new THREE.Matrix4().makeTranslation(-w.x, -w.y, -w.z).toArray(inv, i * 16);
+      });
+      const skin = doc.createSkin(this.name).setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(inv).setBuffer(buf));
+      for (const b of this.bones) skin.addJoint(nodes.get(b.name)!);
+      body.setSkin(skin);
+      for (const c of this.clips) this.writeClip(doc, buf, nodes, c);
+    }
+    await MeshoptEncoder.ready;
+    await doc.transform(dedup(), resample(), prune({ keepAttributes: true }), ...this.steps(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+    await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(path, doc);
+  }
+
+  /** Bước xử lý thêm trước khi nén. */
+  protected steps(): Transform[] {
+    return [];
+  }
+
+  /** Đổ các khối vào mesh. */
+  protected fill({ doc, buf, mesh, world, index, rigged }: Fill) {
     const groups = new Map<string, Part[]>();
     for (const p of this.parts) {
       const k = p.glow ? p.color : '';
@@ -131,23 +168,6 @@ export class Puppet {
       }
       mesh.addPrimitive(prim);
     }
-    const body = doc.createNode(`${this.name}-mesh`).setMesh(mesh);
-    scene.addChild(body);
-    if (rigged) {
-      scene.addChild(nodes.get(this.bones[0]!.name)!);
-      const inv = new Float32Array(this.bones.length * 16);
-      this.bones.forEach((b, i) => {
-        const w = world.get(b.name)!;
-        new THREE.Matrix4().makeTranslation(-w.x, -w.y, -w.z).toArray(inv, i * 16);
-      });
-      const skin = doc.createSkin(this.name).setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(inv).setBuffer(buf));
-      for (const b of this.bones) skin.addJoint(nodes.get(b.name)!);
-      body.setSkin(skin);
-      for (const c of this.clips) this.writeClip(doc, buf, nodes, c);
-    }
-    await MeshoptEncoder.ready;
-    await doc.transform(dedup(), resample(), prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
-    await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(path, doc);
   }
 
   private writeClip(doc: Document, buf: ReturnType<Document['createBuffer']>, nodes: Map<string, GNode>, c: Clip) {
