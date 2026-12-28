@@ -10,7 +10,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-02 | Hỏng một file model thì game vẫn chơi được với khối thay thế | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-03 | Ải 1–5: chân chạm đất, có động tác, camera không xuyên vật cản | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-03 | Đứng, đi, chạy: chân của mọi model có xương chạm đất, không lún, không lơ lửng | Đúng | `unit/hinh-am.test.ts` | Đạt |
-| HA-03 | Vô Thanh, Hồ Tinh: khuỵu người khi ra đòn, chuyển giai đoạn: gấu áo và mũi chân không cắm xuống đất | Đúng | `unit/hinh-am.test.ts` | Đạt |
+| HA-03 | Vô Thanh, Hồ Tinh: khuỵu người khi ra đòn, chuyển giai đoạn, lộ điểm yếu: gấu áo, mũi chân và rễ không cắm xuống đất | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-03 | Ngân, chị hàng rau, bà cụ, Hồ Tinh, Vô Thanh: ngồi, quỳ, gõ mâm: váy phủ kín chân, không lộ da | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-03 | Xem ảnh mọi quái, boss và cảnh truyện: không đứng chữ T, không lún | Đúng | Xem ảnh | Đạt (đã xem ảnh) |
 | HA-04 | Ải 1–5: chân chạm đất, có động tác, camera không xuyên vật cản | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
@@ -80,12 +80,16 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-24 | Đầu dùi không chìm dưới đất ở đòn 3 và Nhịp Lửa | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
 | HA-24 | Cuối đòn này là đầu đòn sau | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
 | HA-25 | Tay không cắm vào thân ở mọi động tác, mọi hướng đi | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
-| HA-25 | Vạt tạp dề luôn nằm trước mặt đùi | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-25 | Đùi và gối không lòi ra trước mặt vải tạp dề: chạy tám hướng, vừa đi vừa đánh, né, ba đòn, bốn chiêu | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-25 | Xem cận cảnh hông và đùi lúc đứng, chạy tới, chạy ngang, chạy chéo lùi, đánh, né, dùng chiêu, từ trước và từ bên (`an-tap-de.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; người dùng chưa xem |
 | HA-26 | Chạy thì đuôi thắt lưng và dải khăn bay về sau, dừng thì rủ xuống và lắng | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
 | HA-26 | Khung hình tụt, tạm dừng, hồi sinh ở chỗ khác: không khớp nào hỏng, xương phụ vẫn trong giới hạn | Sai | `unit/hoat-anh-an.test.ts` | Đạt |
 
 ## Test đã sửa và lý do
 
+- `[HA-25]` bản đánh giá PR phát hiện đùi An lòi qua tạp dề lúc chạy dù ca cũ báo đạt: ca đó chỉ so góc xương vải với góc xương đùi, không xét bề dày đùi. Thay bằng ca đo trên lưới đã biến dạng: từ từng đỉnh và tâm tam giác mặt trước đùi nhìn ra ngoài phải gặp vải, ở mọi khung hình của chạy tám hướng, vừa đi vừa đánh, né, ba đòn, bốn chiêu. Ca mới đỏ trên bản d200703 (tới 48 chỗ lòi), bản này không còn chỗ nào. Bỏ ca so góc vì vải nay ngả xuống áp vào mặt đùi nên góc xương vải được nhỏ hơn góc đùi.
+- `[HA-03]` ải 1 (Playwright) đỏ trên CI: rễ chân Mộc Tinh cắm 41 cm, quá mốc 36 cm. Bản trên `main` cũng lún như vậy (tới 51 cm lúc chuyển giai đoạn), chỉ lộ khi phép đo rơi đúng 1–2 khung hình đầu lúc đổi từ tư thế khuỵu về đứng. Giữ nguyên mốc, sửa động tác, thêm Mộc Tinh và các động tác `f`, `hit`, `open` vào ca đo từng động tác để lần nào cũng bắt được.
+- `[HA-12]` Mộc Tinh: sáu động tác khuỵu người được nhấc thẳng lên, tối đa 25 cm, vì HA-12 và HA-03 mâu thuẫn nhau ở đó. Ca vẫn đòi mọi khớp nằm đúng chỗ cũ trong 1 cm sau khi trừ đoạn nhấc, và các động tác khác không được nhấc.
 - `[HA-12]` đổi phạm vi theo CHG-08: người dùng yêu cầu hoạt ảnh An mượt hơn nên chuyển động của An phải đổi. Với An, ca này vẫn khóa tên, thời lượng, chiều cao và bốn động tác `die`, `sit`, `kneel`, `work`; mười hai động tác còn lại chuyển sang HA-21 đến HA-26. 19 nhân vật còn lại vẫn khóa đủ. Chạy bộ ca HA-21 đến HA-26 trên An bản cũ thì 23 trên 26 ca đỏ.
 - `[HA-13]` đổi phạm vi theo CHG-05: người dùng yêu cầu biểu cảm mặt, mà An là người nói nhiều nhất nên `an.glb` buộc phải đổi. Bỏ khóa từng byte của file này, thay bằng ca đo hình lúc mặt bình thường: số tam giác, diện tích, tâm của từng chất liệu phải khớp bản đã duyệt. `moc-tinh.glb` lúc đó vẫn khóa từng byte.
 - `[HA-13]` theo CHG-06: người dùng yêu cầu miệng Mộc Tinh cử động nên `moc-tinh.glb` cũng phải đổi. Bỏ khóa từng byte, thay bằng cùng phép đo hình như An, thêm cả Ngư Tinh. Mộc Tinh được thêm đúng 14 tam giác lửa trong họng.

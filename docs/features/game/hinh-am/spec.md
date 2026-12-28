@@ -36,7 +36,7 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 ## Acceptance Criteria
 - HA-01. Mọi nhân vật trong luật chơi đều có mục trong manifest và file GLB hợp lệ; đổi file trong manifest không cần sửa luật chơi.
 - HA-02. Thiếu một file model thì game vẫn chạy với khối thay thế.
-- HA-03. Nhân vật đứng trên mặt đất, không lún, không đứng chữ T.
+- HA-03. Nhân vật đứng trên mặt đất, không lún, không đứng chữ T. Mộc Tinh khuỵu người khi ra đòn, chuyển giai đoạn hay lộ điểm yếu cũng không cắm rễ chân quá mốc này (CHG-08).
 - HA-04. Camera không xuyên vật cản và không chui xuống đất.
 - HA-05. Sáu bối cảnh có màu và cảnh vật khác nhau, đúng mô tả.
 - HA-06. Âm thanh tổng hợp bằng code; ải 5 không có nhạc nền; giai đoạn im lặng của Vô Thanh tắt hẳn tiếng.
@@ -45,7 +45,7 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-09. Mọi nhân vật trong manifest dùng bản chính thức dựng bằng code: file có thật, hợp lệ, có hình, không trùng khối thay thế; menu không còn báo là bản dựng thử (CHG-01).
 - HA-10. Bài hát của Đốm thiếu bốn nốt; Kết 2 đủ nốt.
 - HA-11. Mỗi model không vượt trần: An 10.000 tam giác, boss 14.000, Cụ Trầm và Ngân 10.000, dân làng 6.000, Đốm và mỗi quái 5.000, hình nộm 2.000; mỗi file dưới 600 KB, cả thư mục model dưới 6 MB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02, CHG-03).
-- HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03). Riêng An giữ tên, thời lượng, chiều cao và bốn động tác cốt truyện (`die`, `sit`, `kneel`, `work`); chuyển động các động tác còn lại theo HA-21 đến HA-26 (CHG-08).
+- HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03). Riêng An giữ tên, thời lượng, chiều cao và bốn động tác cốt truyện (`die`, `sit`, `kneel`, `work`); chuyển động các động tác còn lại theo HA-21 đến HA-26 (CHG-08). Riêng Mộc Tinh, ở sáu động tác khuỵu người (`atk1`, `atk2`, `e`, `phase`, `open`, `stun`), cả người được nhấc thẳng lên không quá 25 cm để theo HA-03; tư thế và mọi khớp so với hông giữ nguyên (CHG-08).
 - HA-13. An, Mộc Tinh và Ngư Tinh lúc mặt bình thường giữ nguyên hình đã duyệt: cùng số tam giác, cùng diện tích và vị trí của từng chất liệu (CHG-05, CHG-06). Riêng Mộc Tinh được thêm 14 tam giác lửa trong họng, lúc ngậm miệng thì giấu sau thớ gỗ.
 - HA-14. Mỗi nhân vật có chất liệu tách biệt cho từng phần (vải, da, tóc, đồng, đá, vỏ sò, lông, lửa, sương...). Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02, CHG-03).
 - HA-15. Giáp của Cụ Trầm nứt và lộ lửa đồng từ giai đoạn 2, mặt nạ Vô Thanh nứt từ giai đoạn 3; trước đó còn nguyên (CHG-03).
@@ -58,7 +58,7 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-22. Bàn chân đang chạm đất không trượt: khi chạy ở mọi hướng, độ trượt dưới 3% quãng đường đi; vừa đi vừa đánh dưới 8%. Đứng đánh thì bàn chân trụ đứng yên. Đế giày không lún quá 1 cm lúc đi, chạy, đánh, dùng chiêu tại chỗ, và không quá 4 cm lúc lướt và Nhịp Lửa (CHG-08).
 - HA-23. Ở 60 khung hình/giây, không khớp nào của An xoay quá mức sau giữa hai khung hình, kể cả lúc đổi động tác và lúc vừa chạy vừa đánh: thân, cổ, đầu, vai 0,35 radian; chân 0,65; cánh tay 0,75; tóc và vải 0,5; cổ tay cầm dùi 1,0. Trong pha vung (0,09 giây trước và sau lúc đòn chạm): thân 0,3, chân 0,5, cánh tay 0,6, cổ tay 0,9 (CHG-08).
 - HA-24. Lúc luật chơi tính trúng đòn, đầu dùi của cả ba đòn ở trước mặt An hơn 1 m, lệch tâm không quá 0,6 m, thấp hơn đầu người; hai đòn quét đi qua chính giữa quanh lúc đó, đòn 3 bổ tới gần mặt đất mà không chìm. Cuối đòn 1 trùng tư thế đầu đòn 2, cuối đòn 2 trùng tư thế đầu đòn 3 (CHG-08).
-- HA-25. Bàn tay và cẳng tay không cắm vào thân ở mọi động tác, mọi hướng đi. Vạt tạp dề luôn nằm trước mặt đùi (CHG-08).
+- HA-25. Bàn tay và cẳng tay không cắm vào thân ở mọi động tác, mọi hướng đi. Vạt tạp dề luôn nằm trước mặt đùi: đo trên lưới đã biến dạng, không chỗ nào của đùi và gối trong vùng vải che lòi ra trước mặt vải, kể cả lúc hai đùi bắt chéo khi đi ngang (CHG-08).
 - HA-26. Tóc, dải khăn và đuôi thắt lưng đung đưa theo chuyển động bằng lò xo tắt dần: có góc tối đa, dừng thì lắng, không vỡ khi khung hình tụt còn 5 đến 10 hình/giây, khi tạm dừng hay khi An hồi sinh ở chỗ khác (CHG-08).
 
 ## Out Of Scope
@@ -70,8 +70,8 @@ Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu â
 - **Trước:** An có 14 xương, tóc và vải đứng cứng theo thân. Bước chạy ngắn hơn quãng đường đi nên bàn chân trượt 17 đến 37% tùy hướng. Cả người chuyển cùng lúc, đòn đánh thiếu lấy đà và dư âm, đòn 3 chưa bổ xuống khi luật chơi đã tính trúng (đầu dùi còn trên cao 2,6 m).
 - **Sau:** An có 33 xương. Mười hai động tác được viết lại, mỗi bộ phận có mốc riêng: hông đi trước, rồi ngực, vai, tay, dùi. Lúc chơi, bàn chân được đặt cố định trên mặt đất rồi mới tính góc đùi và cẳng, nên có bước bắt đầu, bước dừng, chạy tám hướng và nghiêng người khi rẽ. Đổi động tác thì giữ đà đang có thay vì trộn cố định.
 - **Lý do:** người dùng chơi thử và nhận xét "Hoạt ảnh đang còn thô và cứng", muốn tách riêng tay, chân, đầu, thân để chỉnh từng hành động. Người dùng nhắc tới Live2D; đó là công cụ cho tranh 2D, nên ý này được làm bằng hệ xương 3D có sẵn, không thêm thư viện.
-- **Tiêu chí:** thêm HA-21 đến HA-26. HA-12 không còn khóa chuyển động của An, trừ bốn động tác cốt truyện. CD-16 của lát chiến đấu đổi câu "đánh đứng yên dùng động tác cả người" thành "thân trên theo động tác đánh, bàn chân bám đất".
-- **Không đổi:** luật chơi, sát thương, tầm đánh, tên và thời lượng động tác, thời điểm đòn chạm, hình An lúc đứng yên, chiều cao, số tam giác, các nhân vật khác.
+- **Tiêu chí:** thêm HA-21 đến HA-26. HA-12 không còn khóa chuyển động của An, trừ bốn động tác cốt truyện. CD-16 của lát chiến đấu đổi câu "đánh đứng yên dùng động tác cả người" thành "thân trên theo động tác đánh, bàn chân bám đất". HA-12 cho Mộc Tinh nhấc người ở sáu động tác khuỵu, vì HA-12 (giữ nguyên chuyển động) và HA-03 (không lún) mâu thuẫn nhau: chính động tác cũ làm rễ chân cắm sâu tới 51 cm.
+- **Không đổi:** luật chơi, sát thương, tầm đánh, tên và thời lượng động tác, thời điểm đòn chạm, hình An lúc đứng yên, chiều cao, số tam giác, các nhân vật khác (trừ sáu động tác khuỵu của Mộc Tinh ở HA-12).
 
 ### CHG-06 (28/12/2026): Mộc Tinh và Ngư Tinh cử động miệng khi nói
 - **Trước:** hai boss này nói mà miệng đứng yên, máy quay đứng xa hơn 10 m. Câu "BIỂN. PHẢI. NGỦ." còn bị giữ ở góc xa của lời dẫn trước đó.

@@ -7,7 +7,7 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 353 trên 353 ca đạt |
+| Test luật chơi (Vitest) | 354 trên 354 ca đạt |
 | Test chơi thật (Playwright) | 33 trên 33 ca đạt |
 | Tiêu chí trong spec | 88: 86 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
@@ -448,18 +448,21 @@ An có 33 xương thay vì 14: thêm cổ, hai vai, hai bàn chân, và xương 
 | Bàn chân trượt khi vừa đi vừa đánh | 16–30% | 1,5–4% |
 | Đế giày lún sâu nhất khi đánh; khi lướt | 7,7 cm; 12,7 cm | 0,4 cm; 3,4 cm |
 | Ngực xoay nhiều nhất giữa hai khung hình lúc vung | 0,51 radian | 0,24 radian |
+| Chỗ đùi, gối lòi ra trước mặt vải tạp dề, khung hình tệ nhất | có, gần như mỗi bước chạy | 0 |
 | Đầu dùi đòn 3 lúc tính trúng | cao 2,6 m, còn trên đầu | sát đất, trước mặt 1,3–1,5 m |
 | Thời gian tính xương mỗi khung hình (Node, máy cloud) | 0,007 ms | 0,04 ms |
 
 Vài khớp nay xoay nhanh hơn bản cũ giữa hai khung hình, là cố ý, và có trần trong HA-23: cổ tay cầm dùi lúc lấy đà (0,96 radian, trước 0,36) vì dùi vung theo cổ tay chứ không cứng theo cánh tay; cẳng tay trái lúc đẩy khiên đồng (0,60, trước 0,11); cẳng tay phải lúc lấy đà (0,54, trước 0,26); gối lúc bắt đầu chạy (0,46, trước 0,28) vì bước dài hơn.
 
-Ảnh: [trước và sau](images/nang-cap/an-hoat-anh.jpg). Quái và boss vẫn dùng hoạt ảnh cũ.
+Ảnh: [trước và sau](images/nang-cap/an-hoat-anh.jpg), [tạp dề lúc chạy](images/nang-cap/an-tap-de.jpg) (hàng 1 và 3 là bản đầu của CHG-08, hàng 2 và 4 là bản đã sửa).
+
+Quái và boss vẫn dùng hoạt ảnh cũ, trừ Mộc Tinh: ở sáu động tác khuỵu người, cả thân được nhấc lên tối đa 25 cm vì rễ chân từng cắm sâu tới 51 cm. Còn tồn đọng, để dành cho bước hoạt ảnh quái và boss: lúc ra đòn hoặc choáng, chân và búa Cụ Trầm cắm 31–33 cm (búa 1 m lúc chuyển giai đoạn), chân Bóng Cáo và Tượng Đất cắm 19–21 cm.
 
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 353/353 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 354/354 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 21/21 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |

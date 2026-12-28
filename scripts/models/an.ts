@@ -136,8 +136,9 @@ export function buildAn(id: string): Sculpt {
     const [rx, rz, cz] = prof(Math.max(0.79, y));
     const X = x * wide;
     const z = cz + rz * Math.sqrt(Math.max(0.05, 1 - (X / (rx + 0.03)) ** 2)) + 0.028 + v * 0.016 + 0.008 * Math.sin(x * 7 + 0.6) * v;
-    const leg = 0.72 * smooth(0.12, 1, v);
-    const L = smooth(-0.5, 0.5, x);
+    // Từ khớp háng trở xuống, vải đi trọn theo đùi bên nó; chỉ một dải hẹp ở giữa căng giữa hai đùi.
+    const leg = smooth(0.9, 0.8, y);
+    const L = smooth(-0.16, 0.16, x);
     return { p: new THREE.Vector3(X, y, z), c: mix(scorch(X, y), '#b98350', smooth(0.88, 0.97, Math.abs(x)) * (1 - v) * 0.8), w: [['hips', 1 - leg], ['apronL', leg * L], ['apronR', leg * (1 - L)]], uv: [X, y] };
   });
   // Túi và quai chéo sau lưng, khóa là một mặt trống nhỏ.

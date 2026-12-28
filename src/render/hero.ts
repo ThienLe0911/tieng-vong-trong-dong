@@ -560,16 +560,28 @@ export class HeroBody implements Rig {
     const down = a0.copy(UP).negate().applyQuaternion(q0.copy(this.bones.hips.quaternion).invert());
     const hang = Math.atan2(down.z, -down.y);
     const ahead = this.flow.x * Math.sin(this.yaw) + this.flow.z * Math.cos(this.yaw);
+    const legs = { L: { up: 0, side: 0 }, R: { up: 0, side: 0 } };
+    for (const s of ['L', 'R'] as const) {
+      const d = a1.copy(UP).negate().applyQuaternion(this.bones[`leg${s}`].quaternion);
+      // Đùi co lên quá ngang hông vẫn tính tiếp; chỉ lúc đưa ra sau mới chặn.
+      legs[s].up = Math.atan2(d.z, d.z > 0 ? -d.y : Math.max(0.05, -d.y));
+      legs[s].side = Math.atan2(d.x, Math.hypot(d.y, d.z));
+    }
+    // Hai vạt là một tấm: hai đùi áp vào nhau hoặc bắt chéo thì đùi đưa ra trước đội cả vạt bên kia lên.
+    const cross = clamp((legs.R.side - legs.L.side) / 0.25, 0, 1);
     for (const s of ['L', 'R'] as const) {
       const bone = this.aprons[s];
       if (!bone) continue;
-      const d = a1.copy(UP).negate().applyQuaternion(this.bones[`leg${s}`].quaternion);
-      const thigh = Math.atan2(d.z, Math.max(0.05, -d.y));
-      const side = Math.atan2(d.x, Math.hypot(d.y, d.z));
+      const other = legs[s === 'L' ? 'R' : 'L'].up;
+      const up = legs[s].up;
+      // Chân bắt chéo thì hai vạt cùng ngả theo hướng giữa, không gấp đè lên nhau.
+      const side = cross > 0 ? (legs.L.side + legs.R.side) / 2 : legs[s].side;
+      const thigh = up + Math.max(0, other - up) * cross;
       const f = this.flap[s];
       const n = Math.max(1, Math.ceil(Math.min(dt, 0.25) * 120));
       const h = Math.min(dt, 0.25) / n;
-      const low = Math.max(thigh, -0.06);
+      // Lúc đứng vải cách đùi vài phân; đùi co lên thì vải ngả xuống áp vào mặt đùi.
+      const low = Math.max(thigh + 0.02 - 0.16 * clamp(thigh / 0.8, 0, 1), -0.06);
       if (snap) [f.a, f.v, f.b] = [low, 0, side];
       for (let i = 0; i < n; i++) {
         f.v += ((hang * 0.6 - f.a) * 70 - f.v * 9 - ahead * 1.2) * h;
@@ -578,11 +590,12 @@ export class HeroBody implements Rig {
       }
       // Không bao giờ nằm sau mặt đùi.
       if (f.a < low) {
-        f.v = clamp((low - f.a) / Math.max(dt, 1e-4), 0, 5) * 0.5;
+        f.v = clamp((low - f.a) / Math.max(dt, 1e-4), 0, 5) * 0.2;
         f.a = low;
       }
-      f.b = damp(f.b, side, 30, dt);
-      bone.quaternion.setFromAxisAngle(FRONT, f.b).multiply(q1.setFromAxisAngle(RIGHT, -f.a));
+      f.b = side;
+      // Xoay theo thứ tự này thì vạt vải trùng đúng hướng của đùi khi hai bên chạm nhau.
+      bone.quaternion.setFromAxisAngle(RIGHT, -f.a).multiply(q1.setFromAxisAngle(FRONT, f.b));
     }
   }
 

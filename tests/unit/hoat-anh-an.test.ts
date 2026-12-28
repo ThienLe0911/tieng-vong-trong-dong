@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { COMBO } from '../../src/core/data/balance.ts';
 import { HeroBody } from '../../src/render/hero.ts';
-import { buried, DT, jumps, LOOSE, rig, slip, strike, type Rig } from './do-dong-tac.ts';
+import { apron, buried, DT, jumps, LOOSE, rig, slip, strike, type Rig } from './do-dong-tac.ts';
 
 const AN = 'public/models/an.glb';
 const make = () => rig(AN, (root, find) => new HeroBody(root, find));
@@ -182,21 +182,33 @@ describe('Tay, tạp dề, tóc và khăn', () => {
       r.run(dur + 0.3, look(n));
     }
   });
-  it('[HA-25] vạt tạp dề luôn nằm trước mặt đùi', async () => {
+  it('[HA-25] đùi và gối không lòi ra trước mặt vải tạp dề: chạy tám hướng, vừa đi vừa đánh, né, ba đòn, bốn chiêu', async () => {
     const r = await make();
-    const fwd = (n: string) => {
-      const d = new THREE.Vector3(0, -1, 0).applyQuaternion(r.bone(n).quaternion);
-      return Math.atan2(d.z, Math.max(0.05, -d.y));
+    const count = apron(r);
+    const bad = new Map<string, number>();
+    // Mỗi khung hình 1/60 giây đều đo; một động tác chỉ ghi chỗ tệ nhất.
+    const look = (at: string) => () => {
+      const c = count();
+      if (c.count) bad.set(at, Math.max(bad.get(at) ?? 0, c.count));
     };
-    const look = () => { for (const s of ['L', 'R']) expect(fwd(`apron${s}`)).toBeGreaterThan(Math.max(fwd(`leg${s}`), -0.06) - 0.03); };
-    r.head(0, 1);
-    r.body.play('run', 0, 0.13);
-    r.run(1, look);
+    still(r);
+    look('đứng')();
+    for (const deg of WAYS) {
+      r.head(deg, 1);
+      r.body.play('run', 0, 0.13);
+      r.run(0.8, look(`chạy ${deg}`));
+      COMBO.hits.forEach((h, i) => {
+        r.head(deg, h.move);
+        r.body.play(`atk${i + 1}`, h.dur, 0.13);
+        r.run(h.dur, look(`atk${i + 1} ${deg}`));
+      });
+    }
     for (const [n, dur] of ACTS) {
       still(r);
       r.body.play(n, dur, 0.13);
-      r.run(dur, look);
+      r.run(dur + 0.3, look(n));
     }
+    expect(Object.fromEntries(bad)).toEqual({});
   });
   it('[HA-26] chạy thì đuôi thắt lưng và dải khăn bay về sau, dừng thì rủ xuống và lắng', async () => {
     const r = await make();

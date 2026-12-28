@@ -186,3 +186,67 @@ export function buried(r: Rig) {
   }
   return deep;
 }
+
+/**
+ * Đo trên lưới đã biến dạng: đùi và gối nhô ra trước mặt vải tạp dề bao nhiêu (mét), ở mấy chỗ.
+ * Từ mỗi đỉnh và tâm tam giác ở mặt trước đùi, nhìn ra ngoài theo hướng trước của đùi: phải gặp vải.
+ * Không gặp mà vải lại nằm ngay phía sau là lòi ra. Gọi lúc bộ xương còn ở tư thế nghỉ, rồi gọi hàm trả về ở từng khung hình.
+ */
+export function apron(r: Rig) {
+  r.world.updateMatrixWorld(true);
+  type Tri = [number, number, number];
+  const cloth: { mesh: THREE.SkinnedMesh; tri: Tri }[] = [];
+  const skin: { mesh: THREE.SkinnedMesh; of: number[]; leg: THREE.Object3D }[] = [];
+  const at = (m: THREE.SkinnedMesh, i: number) => m.getVertexPosition(i, new V()).applyMatrix4(m.matrixWorld);
+  r.g.scene.traverse((o) => {
+    if (!(o instanceof THREE.SkinnedMesh)) return;
+    const mat = (o.material as THREE.Material).name;
+    if (mat !== 'nc-da-thuoc' && mat !== 'nc-vai') return;
+    const { skinIndex, skinWeight } = o.geometry.attributes as Record<string, THREE.BufferAttribute>;
+    const weight = (i: number, bone: RegExp) => [0, 1, 2, 3].reduce((n, k) => n + (bone.test(o.skeleton.bones[skinIndex!.getComponent(i, k)]!.name) ? skinWeight!.getComponent(i, k) : 0), 0);
+    /** Đỉnh ở mặt trước đùi hoặc gối, trong vùng vải che lúc đứng. */
+    const front = (i: number, s: string) => {
+      const q = at(o, i);
+      return weight(i, new RegExp(`^(leg|shin)${s}$`)) > 0.9 && q.y > 0.46 && q.y < 0.84 && q.z > 0.03 && Math.abs(q.x) < 0.16;
+    };
+    const idx = o.geometry.index!;
+    const seen = new Set<number>();
+    for (let k = 0; k < idx.count; k += 3) {
+      const tri: Tri = [idx.getX(k), idx.getX(k + 1), idx.getX(k + 2)];
+      if (mat === 'nc-da-thuoc') {
+        if (tri.some((i) => weight(i, /^apron/) > 0.05)) cloth.push({ mesh: o, tri });
+        continue;
+      }
+      for (const s of ['L', 'R']) {
+        const on = tri.filter((i) => front(i, s));
+        const leg = r.bone(`leg${s}`);
+        if (on.length === 3) skin.push({ mesh: o, of: tri, leg });
+        for (const i of on) if (!seen.has(i)) {
+          seen.add(i);
+          skin.push({ mesh: o, of: [i], leg });
+        }
+      }
+    }
+  });
+  if (!cloth.length || !skin.length) throw new Error('không thấy tạp dề hoặc đùi');
+  return () => {
+    const tris = cloth.map((c) => c.tri.map((i) => at(c.mesh, i)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]);
+    const ray = new THREE.Ray();
+    const hit = new V();
+    const near = () => tris.reduce((d, t) => (ray.intersectTriangle(t[0], t[1], t[2], false, hit) ? Math.min(d, hit.distanceTo(ray.origin)) : d), Infinity);
+    let deep = 0;
+    let count = 0;
+    for (const { mesh, of, leg } of skin) {
+      ray.origin.set(0, 0, 0);
+      for (const i of of) ray.origin.addScaledVector(at(mesh, i), 1 / of.length);
+      ray.direction.set(0, 0, 1).transformDirection(leg.matrixWorld);
+      if (near() < 0.5) continue;
+      ray.direction.negate();
+      const back = near();
+      if (back > 0.3) continue;
+      count++;
+      deep = Math.max(deep, back);
+    }
+    return { deep, count };
+  };
+}
