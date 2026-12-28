@@ -1,0 +1,22 @@
+{
+  "an": { "file": "an.glb", "source": "temp" },
+  "dom": { "file": "dom.glb", "source": "temp", "motion": "bird" },
+  "tram": { "file": "tram.glb", "source": "temp" },
+  "hang-xom": { "file": "hang-xom.glb", "source": "temp" },
+  "lang-1": { "file": "lang-nu.glb", "source": "temp" },
+  "lang-2": { "file": "lang-nam.glb", "source": "temp" },
+  "lang-3": { "file": "lang-nu.glb", "source": "temp" },
+  "ngan": { "file": "ngan.glb", "source": "temp" },
+  "vo-thanh": { "file": "vo-thanh.glb", "source": "temp" },
+  "moc-tinh": { "file": "moc-tinh.glb", "source": "temp" },
+  "ho-tinh": { "file": "ho-tinh.glb", "source": "temp" },
+  "ngu-tinh": { "file": "ngu-tinh.glb", "source": "temp", "motion": "fish" },
+  "cu-tram": { "file": "cu-tram.glb", "source": "temp" },
+  "man-cam": { "file": "man-cam.glb", "source": "temp", "motion": "mist" },
+  "ma-re": { "file": "ma-re.glb", "source": "temp" },
+  "nam-cam": { "file": "nam-cam.glb", "source": "temp", "motion": "mushroom" },
+  "bong-cao": { "file": "bong-cao.glb", "source": "temp" },
+  "linh-vo-oc": { "file": "linh-vo-oc.glb", "source": "temp" },
+  "tuong-dat": { "file": "tuong-dat.glb", "source": "temp" },
+  "hinh-nom": { "file": "hinh-nom.glb", "source": "temp", "motion": "dummy" }
+}
