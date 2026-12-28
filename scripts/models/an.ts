@@ -230,7 +230,7 @@ function hand(p: Sculpt, n: 'L' | 'R', s: number, o: THREE.Vector3) {
 const GRIP = -0.068;
 
 /** Mặt trống thu nhỏ: ngôi sao nhiều cánh, vành tròn và răng cưa. */
-function drumFace(p: Sculpt, mat: string, c: THREE.Vector3, n: THREE.Vector3, r: number, w: Weights, rays: number) {
+export function drumFace(p: Sculpt, mat: string, c: THREE.Vector3, n: THREE.Vector3, r: number, w: Weights, rays: number) {
   const N = n.clone().normalize();
   const U = new THREE.Vector3(0, 1, 0).addScaledVector(N, -N.y);
   if (U.lengthSq() < 0.01) U.set(1, 0, 0);

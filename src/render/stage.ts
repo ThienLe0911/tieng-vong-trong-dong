@@ -15,6 +15,9 @@ import { ActorView, type ModelLibrary } from './models.ts';
 
 /** Nhân vật trong kịch bản không có model riêng. */
 const ALIAS: Partial<Record<ActorId, string>> = { 'bong-tram': 'tram' };
+/** Từ giai đoạn mấy thì giáp hoặc mặt nạ nứt (đếm từ 0). */
+const CRACK: Partial<Record<string, number>> = { 'cu-tram': 1, 'vo-thanh': 2 };
+const cracked = (s: Session, id: string) => s.world.boss?.id === id && s.world.boss.phase >= (CRACK[id] ?? Infinity);
 const IDLE: Anim = { name: 'idle', seq: 0, dur: 0 };
 const damp = THREE.MathUtils.damp;
 
@@ -201,6 +204,7 @@ export class Stage {
         this.place(slot, a, y, a.yaw, dt);
         slot.view.play(a.anim);
         slot.view.setGhost(a.ghost);
+        slot.view.setCracked(cracked(s, a.id));
         if (water !== null) slot.view.mirror(this.scene, a.id !== 'bong-tram' && !a.ghost, water);
       }
       const an = cut.actors.get('an');
@@ -302,6 +306,7 @@ export class Stage {
         const diving = b.id === 'ngu-tinh';
         this.place(slot, b, diving ? 0 : this.level.geo.height(b), b.yaw, dt, b.slide ? 60 : 22);
         slot.view.play(b.anim);
+        slot.view.setCracked(cracked(s, b.id));
         if (water !== null) slot.view.mirror(this.scene, true, water);
         const g = slot.view.group.position;
         if (b.weak > 0) {

@@ -4,7 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import { MOTIONS, type Motion } from './motion.ts';
-import { isSurface, surface } from './surface.ts';
+import { BEND, isSurface, surface } from './surface.ts';
 
 export interface ModelEntry {
   file: string;
@@ -63,13 +63,14 @@ export interface Tint {
   uGhost: { value: number };
   uFlap: { value: number };
   uWave: { value: THREE.Vector3 };
+  uTime: { value: number };
 }
-const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.Color(0x9fb4c8) }, uGhost: { value: 0 }, uFlap: { value: 0 }, uWave: { value: new THREE.Vector3() } });
+const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.Color(0x9fb4c8) }, uGhost: { value: 0 }, uFlap: { value: 0 }, uWave: { value: new THREE.Vector3() }, uTime: { value: 0 } });
 
 /** Vật liệu nhân vật: Lambert cộng viền sáng, chớp trắng khi trúng đòn, và uốn đỉnh cho cánh, thân cá. */
 function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
   const s = src as THREE.MeshStandardMaterial;
-  if (isSurface(s.name)) return surface(s, tint);
+  if (isSurface(s.name)) return surface(s, tint, bend);
   const glow = s.emissive && s.emissive.getHex() !== 0;
   const m = new THREE.MeshLambertMaterial({ color: s.color, map: s.map, vertexColors: s.vertexColors, transparent: s.transparent, opacity: s.opacity, side: s.side, alphaTest: s.alphaTest });
   if (glow) {
@@ -82,10 +83,8 @@ function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
     Object.assign(sh.uniforms, tint);
     if (bend) {
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uFlap; uniform vec3 uWave;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          transformed.y += uFlap * pow(max(0.0, abs(position.x) - 0.06), 1.15);
-          transformed.x += uWave.x * sin(uWave.y + position.z * uWave.z) * smoothstep(1.5, -6.0, position.z);`);
+        .replace('#include <common>', `#include <common>\n${BEND.head}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${BEND.body}`);
     }
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uFlash; uniform vec3 uRim; uniform float uGhost;')
@@ -205,6 +204,7 @@ export class ActorView {
   animT = 0;
   time = Math.random() * 10;
   private mirrors: THREE.SkinnedMesh[] = [];
+  private cracked = false;
 
   constructor(lib: ModelLibrary, id: string) {
     const src = lib.get(id);
@@ -225,6 +225,10 @@ export class ActorView {
       o.frustumCulled = false;
       o.material = Array.isArray(o.material) ? o.material.map((m) => dress(m, this.tint, !src.skinned)) : dress(o.material, this.tint, !src.skinned);
     });
+    this.body.traverse((o) => {
+      if (o instanceof THREE.Mesh && (o.material as THREE.Material).userData['clear']) o.castShadow = false;
+    });
+    this.showCracks();
     this.pivot.add(this.body);
     this.group.add(this.pivot);
     if (src.clips.size) this.mixer = new THREE.AnimationMixer(this.body);
@@ -235,9 +239,24 @@ export class ActorView {
     this.body.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const m = o.material as THREE.MeshLambertMaterial;
-      m.transparent = on;
-      m.depthWrite = !on;
-      o.castShadow = !on;
+      m.transparent = on || m.userData['clear'] === true;
+      m.depthWrite = !m.transparent;
+      o.castShadow = !m.transparent;
+    });
+  }
+
+  /** Giáp, mặt nạ nứt: hiện khe nứt, giấu những mảnh đã rơi. */
+  setCracked(on: boolean) {
+    if (on === this.cracked) return;
+    this.cracked = on;
+    this.showCracks();
+  }
+  private showCracks() {
+    this.body.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      const n = (o.material as THREE.Material).name;
+      if (n === 'nc-nut') o.visible = this.cracked;
+      if (n === 'nc-lanh') o.visible = !this.cracked;
     });
   }
 
@@ -274,6 +293,7 @@ export class ActorView {
   update(dt: number) {
     this.time += dt;
     this.animT += dt;
+    this.tint.uTime.value = this.time;
     this.tint.uFlash.value = Math.max(0, this.tint.uFlash.value - dt * 7);
     if (this.mixer) {
       // Động tác một lần chạy xong thì về đứng thở.

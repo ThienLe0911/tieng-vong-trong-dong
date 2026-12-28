@@ -74,7 +74,8 @@ export const fbm = (x: number, y: number, z = 0) => noise(x, y, z) * 0.6 + noise
 export const rand = (n: number, salt = 0) => hash(n, salt, 91);
 
 /** Độ nhám từng chất liệu. Mỗi chất liệu một số khác nhau để bước nén không gộp chúng làm một. */
-const ROUGH: Record<string, number> = { dong: 0.4, toc: 0.6, da: 0.7, 'da-thuoc': 0.75, la: 0.8, go: 0.85, vai: 0.95, 'vo-cay': 0.97, reu: 1 };
+const ROUGH: Record<string, number> = { dong: 0.4, toc: 0.6, da: 0.7, 'da-thuoc': 0.75, la: 0.8, go: 0.85, vai: 0.95, 'vo-cay': 0.97, reu: 1, voan: 0.93, long: 0.9, lua: 0.5, suong: 0.55, 'da-tang': 0.88, 'dat-nung': 0.92, 'vo-so': 0.35, rom: 0.98, nam: 0.65, lanh: 0.41, nut: 0.42 };
+const THIN = ['vai', 'da-thuoc', 'la', 'voan', 'lua'];
 
 export class Sculpt extends Puppet {
   private shells: Shell[] = [];
@@ -89,6 +90,21 @@ export class Sculpt extends Puppet {
   }
   get tris() {
     return this.shells.reduce((n, s) => n + s.tris.length, 0);
+  }
+
+  /** Phóng cả nhân vật (đỉnh, vân, xương) sau khi nặn xong ở cỡ người. */
+  resize(k: number) {
+    const seen = new Set<Vert>();
+    for (const sh of this.shells) for (const t of sh.tris) for (const v of t.v) {
+      if (seen.has(v)) continue;
+      seen.add(v);
+      v.p.multiplyScalar(k);
+      if (v.uv) v.uv = [v.uv[0] * k, v.uv[1] * k];
+    }
+    for (const b of this.bones) b.pos = [b.pos[0] * k, b.pos[1] * k, b.pos[2] * k];
+    this.voxel *= k;
+    this.reach *= k;
+    return this;
   }
 
   /** Số tam giác theo chất liệu và nhóm, để canh trần. */
@@ -213,7 +229,7 @@ export class Sculpt extends Puppet {
     return [weld()];
   }
 
-  protected override fill({ doc, buf, mesh, index }: Fill) {
+  protected override fill({ doc, buf, mesh, index, rigged }: Fill) {
     const occ = this.occlusion();
     const byMat = new Map<string, Shell[]>();
     for (const s of this.shells) byMat.set(s.mat, [...(byMat.get(s.mat) ?? []), s]);
@@ -246,19 +262,17 @@ export class Sculpt extends Puppet {
           }),
         );
       }
-      const mat = doc.createMaterial(`nc-${name}`).setRoughnessFactor(ROUGH[name]!).setMetallicFactor(name === 'dong' ? 0.8 : 0).setDoubleSided(['vai', 'da-thuoc', 'la'].includes(name));
+      const mat = doc.createMaterial(`nc-${name}`).setRoughnessFactor(ROUGH[name]!).setMetallicFactor(['dong', 'lanh', 'nut'].includes(name) ? 0.8 : 0).setDoubleSided(THIN.includes(name));
       const acc = (type: 'VEC2' | 'VEC3' | 'VEC4', a: Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
-      mesh.addPrimitive(
-        doc
-          .createPrimitive()
-          .setMaterial(mat)
-          .setAttribute('POSITION', acc('VEC3', new Float32Array(pos)))
-          .setAttribute('NORMAL', acc('VEC3', new Float32Array(nor)))
-          .setAttribute('COLOR_0', acc('VEC4', new Float32Array(col)))
-          .setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(uv)))
-          .setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(jo)))
-          .setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(we))),
-      );
+      const prim = doc
+        .createPrimitive()
+        .setMaterial(mat)
+        .setAttribute('POSITION', acc('VEC3', new Float32Array(pos)))
+        .setAttribute('NORMAL', acc('VEC3', new Float32Array(nor)))
+        .setAttribute('COLOR_0', acc('VEC4', new Float32Array(col)))
+        .setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(uv)));
+      if (rigged) prim.setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(jo))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(we)));
+      mesh.addPrimitive(prim);
     }
   }
 
