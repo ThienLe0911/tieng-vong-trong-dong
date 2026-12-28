@@ -1,4 +1,7 @@
 /** Ngư Tinh: cá thần khổng lồ, đầu và mình phủ vảy đá, hàm há đầy răng, mảnh trống cắm giữa trán. Dọc trục z, đầu hướng +z, y = 0 là mặt nước. */
+import * as THREE from 'three';
+import type { Shape } from '../../src/render/face.ts';
+import { bend } from './mien.ts';
 import { PI, TAU, arr, curve, vec, wide } from './people.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
@@ -54,11 +57,26 @@ export function buildNguTinh(id: string): Sculpt {
     const n = vec(Math.sin(t) / rx, -Math.cos(t) / dn, 0).normalize();
     return vec(Math.sin(t) * rx, lip - Math.cos(t) * dn, z).addScaledVector(n, off);
   };
+  /** Hàm dưới xoay quanh khớp sau má. Lúc thường há sẵn; giận, buồn thì khép lên, mỗi tiếng lại há ra. */
+  const swing: Record<Shape, number> = { noi: 0.25, cuoi: -0.08, buon: -0.2, gian: -0.23, ngac: 0.12, nham: 0 };
+  const hinge = vec(0, 0.92, 1.3);
+  const drop = (e: Shape, q: THREE.Vector3) => {
+    const z = q.z;
+    q.sub(hinge).applyAxisAngle(vec(1, 0, 0), swing[e] * smooth(1.3, 2.1, z)).add(hinge);
+    if (e === 'cuoi') q.y += 0.12 * bump(z - 2.0, 0.6);
+    return q;
+  };
   p.grid('da-tang', 20, 9, (u, v) => {
     const t = wide(u, -PI / 2, PI / 2);
     const z = wide(v ** 0.85, 1.35, 3.72);
     return { p: jw(t, z), c: mix(stone(t * 2 + 9, z, 0.2), BELLY, 0.6 * smooth(1.1, 0.3, Math.abs(t))), w: W, uv: [t * 1.3, z] };
   }, { group: 'ham', crease: 70, flip: true });
+  // Lúc khép, cằm nhấc khỏi mặt đất: vuốt đầu hàm vào môi cho kín.
+  bend(p, (e, q) => {
+    const lip = jaw(q.z)[2]!;
+    if (swing[e] < 0) q.y = lip + (q.y - lip) * (1 - 0.75 * smooth(3.45, 3.72, q.z));
+    return drop(e, q);
+  });
   // Khoang miệng đỏ sẫm: vòm, sàn, lưỡi, họng.
   p.grid('da', 10, 8, (u, v) => {
     const z = wide(v, 1.0, 3.66);
@@ -72,7 +90,9 @@ export function buildNguTinh(id: string): Sculpt {
     const x = u * 2 - 1;
     return { p: vec(x * rx * 0.92, lip - 0.45 * dn * (1 - x * x), z), c: mix(FLESH_DARK, FLESH, smooth(1.4, 3.2, z)), w: W, uv: [x, z] };
   }, { group: 'mieng', ao: 0.5 });
+  bend(p, drop);
   p.tube('da', [{ p: [0, 0.75, 1.3], r: [0.75, 0.25] }, { p: [0, 0.38, 2.1], r: [0.72, 0.2] }, { p: [0, 0.18, 2.8], r: [0.5, 0.14] }, { p: [0, 0.2, 3.2], r: [0.22, 0.09] }], { seg: 10, div: 8, w: W, color: (a, v) => mix('#a14348', FLESH_DARK, 0.75 * bump(a, 0.25) + 0.5 * (1 - v)), front: [0, 1, 0], group: 'mieng', end: 'round' });
+  bend(p, drop);
   p.blob('da', [0, 0.9, 1.15], [1.75, 0.95, 0.3], { color: '#12060a', w: W, detail: 1, ao: 0 });
 
   // Môi đá và răng nanh lởm chởm.
@@ -81,6 +101,7 @@ export function buildNguTinh(id: string): Sculpt {
     for (let i = 0; i <= 8; i++) path.push(arr(f(-1, wide((i / 8) ** 0.8, 1.45, 3.72))));
     for (let i = 8; i >= 0; i--) path.push(arr(f(1, wide((i / 8) ** 0.8, 1.45, 3.72))));
     p.tube('da-tang', path.map((q) => ({ p: q, r: [0.13, 0.15] as [number, number] })), { seg: 6, div: 40, w: W, color: (a, v) => stone(v * 20, a, 0.6 + 0.4 * noise(v * 40, 1)), front: [0, 1, 0], group: up ? 'dau' : 'ham', shape: (a, v) => 1 + 0.22 * noise(v * 46, a) });
+    if (!up) bend(p, drop);
     for (const s of [1, -1]) for (let i = 0; i < 9; i++) {
       const z = 1.95 + (i / 8) ** 0.8 * 1.74;
       const q = f(s, z);
@@ -88,6 +109,7 @@ export function buildNguTinh(id: string): Sculpt {
       const d = up ? -1 : 1;
       const inn = 0.93;
       p.tube('da', [{ p: [q.x * inn, q.y - d * 0.04, q.z - 0.05], r: 0.055 + L * 0.13 }, { p: [q.x * inn + s * 0.03, q.y + d * L * 0.55, q.z + 0.03], r: 0.035 + L * 0.08 }, { p: [q.x * inn - s * 0.03, q.y + d * L, q.z - 0.02], r: 0.006 }], { seg: 5, div: 3, w: W, color: (_, v) => mix('#8d7a58', TOOTH, smooth(0, 0.45, v)), group: 'rang', ao: 0.4 });
+      if (!up) bend(p, drop);
     }
   }
 
@@ -143,19 +165,36 @@ export function buildNguTinh(id: string): Sculpt {
     const E = at(s * 0.98, 2.3, -0.02);
     const N = at(s * 0.98, 2.3, 1).sub(at(s * 0.98, 2.3, 0)).add(vec(0, 0, 0.45)).normalize();
     p.blob('da', arr(E), 0.36, { color: (d) => mix('#ffe58a', '#e07a1c', smooth(0.75, 0.2, d.dot(N))), w: W, detail: 2, glow: 0.85, ao: 0 });
-    // Con ngươi khe dọc.
+    // Mắt nheo hay khép: dẹt lại theo chiều dọc trong hốc đá.
     const U = vec(0, 1, 0).addScaledVector(N, -N.y).normalize();
+    const squint: Record<Shape, number> = { noi: 1, cuoi: 0.7, buon: 0.72, gian: 0.62, ngac: 1.08, nham: 0.07 };
+    const lids = (e: Shape, q: THREE.Vector3) => {
+      const d = q.clone().sub(E);
+      q.addScaledVector(U, (squint[e] - 1) * d.dot(U));
+      // Nhắm hẳn thì cả tròng thụt vào hốc.
+      return e === 'nham' ? q.addScaledVector(N, -0.8 * Math.max(0, d.dot(N)) - 0.02) : q;
+    };
+    bend(p, lids);
+    // Con ngươi khe dọc.
     const R = N.clone().cross(U);
     const V = (a: number, k: number): Vert => ({ p: E.clone().addScaledVector(N.clone().addScaledVector(U, Math.sin(a) * 0.75 * k).addScaledVector(R, Math.cos(a) * 0.2 * k).normalize(), 0.372), c: '#0c0906', w: W });
     p.faces('da', Array.from({ length: 10 }, (_, i) => [V(0, 0), V((i / 10) * TAU, 1), V(((i + 1) / 10) * TAU, 1)].reverse() as [Vert, Vert, Vert]), { ao: 0 });
+    bend(p, lids);
     p.faces('da', Array.from({ length: 10 }, (_, i) => [V(0, 0), V((i / 10) * TAU, 1), V(((i + 1) / 10) * TAU, 1)] as [Vert, Vert, Vert]), { ao: 0 });
+    bend(p, lids);
     // Hốc mắt và gờ mày đá đè xuống, nhìn dữ.
     p.tube('da-tang', Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * TAU; return { p: arr(E.clone().addScaledVector(N, 0.06).addScaledVector(U, Math.sin(a) * 0.39).addScaledVector(R, Math.cos(a) * 0.4)), r: 0.12 }; }), { seg: 5, div: 14, w: W, color: (a, v) => stone(v * 7, a, 0.55), front: arr(N), group: 'dau' });
     p.tube('da-tang', [{ p: arr(at(s * 0.42, 2.75, 0.06)), r: [0.12, 0.14] }, { p: arr(at(s * 0.62, 2.5, 0.2)), r: [0.2, 0.2] }, { p: arr(at(s * 0.82, 2.1, 0.32)), r: [0.24, 0.24] }, { p: arr(at(s * 1.0, 1.6, 0.34)), r: [0.16, 0.18] }, { p: arr(at(s * 1.08, 1.2, 0.42)), r: 0.03 }], { seg: 7, div: 9, w: W, color: (a, v) => stone(v * 6, a + 3, 0.85), front: [0, 1, 0], group: 'dau', shape: (a, v) => 1 + 0.18 * noise(v * 12, a * 2) });
+    // Giận thì đầu mày đè xuống mõm, buồn thì đầu mày nhướn lên, đuôi mày sụp.
+    bend(p, (e, q) => {
+      const [inn, out] = [smooth(2.0, 2.7, q.z), smooth(2.2, 1.5, q.z)];
+      q.y += e === 'gian' ? 0.06 * out - 0.17 * inn : e === 'buon' ? 0.2 * inn - 0.16 * out : e === 'ngac' ? 0.16 : e === 'cuoi' ? 0.05 : 0;
+      return q;
+    });
     // Lỗ mũi.
     p.blob('da', arr(at(s * 0.4, 3.42, 0.0)), [0.08, 0.05, 0.1], { color: '#0c0c10', w: W, detail: 1, ao: 0 });
     // Râu dài.
-    for (const [z, l, o] of [[3.1, 1, 0], [2.5, 0.75, 0.35]] as const) { const q = jw((s * PI) / 2.2, z, 0.05); p.tube('da', [{ p: arr(q), r: 0.1 }, { p: [q.x + s * 0.45 * l, q.y - 0.15, q.z + 0.2], r: 0.075 }, { p: [q.x + s * (0.95 + o) * l, q.y - 0.75 * l, q.z + 0.05], r: 0.05 }, { p: [q.x + s * (1.15 + o) * l, q.y - 1.35 * l, q.z - 0.35], r: 0.012 }], { seg: 6, div: 9, w: W, color: (_, v) => mix('#8d9a8c', '#c9a469', v), group: 'rau' }); }
+    for (const [z, l, o] of [[3.1, 1, 0], [2.5, 0.75, 0.35]] as const) { const q = jw((s * PI) / 2.2, z, 0.05); p.tube('da', [{ p: arr(q), r: 0.1 }, { p: [q.x + s * 0.45 * l, q.y - 0.15, q.z + 0.2], r: 0.075 }, { p: [q.x + s * (0.95 + o) * l, q.y - 0.75 * l, q.z + 0.05], r: 0.05 }, { p: [q.x + s * (1.15 + o) * l, q.y - 1.35 * l, q.z - 0.35], r: 0.012 }], { seg: 6, div: 9, w: W, color: (_, v) => mix('#8d9a8c', '#c9a469', v), group: 'rau' }); bend(p, (e, r) => drop(e, r.clone().setZ(z)).sub(r.clone().setZ(z)).add(r)); }
   }
 
   // ---------- Mảnh trống trên trán ----------

@@ -1,6 +1,8 @@
 /** Mộc Tinh: cây chiên đàn cổ thụ nhổ rễ đứng dậy. Thân xoắn, vỏ nứt, hốc ngực sáng găm mảnh trống. */
 import * as THREE from 'three';
+import { SHAPES, type Shape } from '../../src/render/face.ts';
 import { humanBones, humanClips } from './human.ts';
+import { bend } from './mien.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Key, type Tone, type Vert, type Weights } from './sculpt.ts';
 
@@ -179,6 +181,30 @@ export function buildMocTinh(id: string): Sculpt {
   const W: Weights = [['head', 1]];
   const C = J['head']!.clone().add(new THREE.Vector3(0, 0.36, 0.22));
   const h = (x: number, y: number, z: number): V3 => [C.x + x, C.y + y, C.z + z];
+  /** Khe miệng chạy ở độ cao nào, theo góc quanh đầu. */
+  const slit = (a: number) => -0.24 + 0.035 * Math.cos(a * 11) - 0.16 * a * a;
+  /** Gỗ mặt đổi theo sắc mặt: hàm dưới hạ, khóe miệng và gờ mày xê dịch. */
+  const wood = (e: Shape, q: THREE.Vector3) => {
+    const [y, a] = [q.y - C.y, Math.atan2(q.x - C.x, q.z - C.z)];
+    const x = Math.abs(a);
+    const gap = bump(a, 0.5) * bump(y - slit(a), 0.045);
+    const open = (e === 'noi' ? 1 : e === 'ngac' ? 0.5 : 0) * smooth(1.25, 0.6, x);
+    // Than nằm lưng chừng khe và banh ra hai bên, nên miệng mở ra là thấy lòng lò.
+    const below = smooth(slit(a) - 0.01, slit(a) - 0.075, y);
+    q.y -= (0.27 + 0.05 * bump(a, 0.28)) * open * Math.max(below, 0.9 * gap);
+    const wide = a + Math.sign(a) * open * 0.3 * smooth(0, 0.25, x) * smooth(0.95, 0.45, x) * bump(y - slit(a), 0.06);
+    const r = Math.hypot(q.x - C.x, q.z - C.z);
+    q.x = C.x + Math.sin(wide) * r;
+    // Cằm đưa ra trước, để không chìm sau vành ngực.
+    q.z = C.z + Math.cos(wide) * r + open * (0.12 * below * (1 - 0.7 * bump(a, 0.28)) - 0.1 * gap);
+    // Khép đáy cằm lại, để lúc ngửa đầu không nhìn xuyên vào trong.
+    q.lerp(new THREE.Vector3(C.x, q.y + 0.04, C.z), 0.85 * open * smooth(-0.41, -0.49, y));
+    q.y += (e === 'cuoi' ? 0.065 : e === 'buon' ? -0.06 : 0) * bump(x - 0.52, 0.2) * bump(y - slit(x), 0.09);
+    const brow = bump(y - 0.21 - 0.1 * x, 0.1) * smooth(1.2, 0.8, x);
+    const [inn, out] = [smooth(0.55, 0.1, x), smooth(0.3, 0.7, x)];
+    q.y += brow * (e === 'gian' ? 0.03 * out - 0.075 * inn : e === 'buon' ? 0.085 * inn - 0.05 * out : e === 'ngac' ? 0.075 : e === 'cuoi' ? 0.05 * inn : 0);
+    return q;
+  };
   p.grid('vo-cay', 34, 16, (u, v) => {
     const t = (u - 0.5) * TAU;
     const a = t - 0.45 * Math.sin(t);
@@ -189,7 +215,7 @@ export function buildMocTinh(id: string): Sculpt {
     m *= 1 + 0.075 * f * (1 - 0.6 * F * bump(y - 0.02, 0.2));
     const q = new THREE.Vector3(Math.sin(a) * 0.46 * m, y, Math.cos(a) * 0.43 * m);
     const eye = bump(Math.abs(a) - 0.52, 0.2) * bump(y - 0.06 - 0.12 * (Math.abs(a) - 0.5), 0.085);
-    const mouth = bump(a, 0.5) * bump(y + 0.24 - 0.035 * Math.cos(a * 11) + 0.16 * a * a, 0.06);
+    const mouth = bump(a, 0.5) * bump(y - slit(a), 0.06);
     q.z += F * (0.19 * bump(y - 0.2 - 0.1 * Math.abs(a), 0.08) * bump(a, 0.95) + 0.1 * bump(a, 0.15) * bump(y + 0.03, 0.17) - 0.15 * eye - 0.12 * mouth + 0.07 * bump(y + 0.42, 0.12) * bump(a, 0.5));
     q.y -= 0.06 * F * bump(a, 0.25) * bump(y - 0.21, 0.1);
     // Miệng gốc cây vỡ thành răng nhọn.
@@ -197,6 +223,14 @@ export function buildMocTinh(id: string): Sculpt {
     const dark = Math.max(eye, mouth);
     return { p: q.add(C), c: mix(mix(bark(q, f + 0.8 * F * bump(y - 0.21, 0.09), smooth(0.35, 0.6, y) * 0.7), '#120a07', smooth(0.25, 0.8, dark)), EMBER, mouth ** 3 * 0.8), w: W, g: 0.6 * mouth ** 4, uv: [a * 0.45, y] };
   }, { crease: 58, group: 'dau', flip: true });
+  bend(p, wood);
+  // Lửa trong họng: lúc ngậm miệng là một sợi chỉ giấu sau thớ gỗ, há ra mới bùng lên.
+  p.grid('vo-cay', 7, 1, (u, v) => {
+    const x = 2 * u - 1;
+    const a = 0.66 * x;
+    const at = (open: number) => new THREE.Vector3(Math.sin(a) * (0.3 + 0.07 * open), slit(a) + 0.03 - 0.01 * v - 0.27 * open * v * Math.sqrt(1.02 - x * x), Math.cos(a) * (0.262 + 0.115 * open - 0.02 * open * v)).add(C);
+    return { p: at(0), mien: SHAPES.map((e) => at(e === 'noi' ? 1 : e === 'ngac' ? 0.5 : 0)), c: mix(CORE, EMBER, Math.abs(x) ** 2 * 0.9 + 0.25 * (1 - v)), w: W, g: 0.75 };
+  }, { crease: 60, group: 'dau', ao: 0 });
   // Mắt than hồng nằm sâu trong hốc.
   for (const s of [1, -1]) {
     const o = new THREE.Vector3(...h(0.205 * s, 0.065, 0.335));
@@ -209,12 +243,20 @@ export function buildMocTinh(id: string): Sculpt {
       const f: [Vert, Vert, Vert] = [eye(0, 0, 0.03, '#ffe27a'), eye(1, a0, 0, '#ff9a1f'), eye(1, a1, 0, '#ff9a1f')];
       return s > 0 ? f : [f[0], f[2], f[1]];
     }), { ao: 0, group: 'dau' });
+    // Mí gỗ khép: con mắt than dẹt lại thành khe; buồn hay cười thì đuôi mắt hạ, hết xếch.
+    const squint: Record<Shape, number> = { noi: 1, cuoi: 0.6, buon: 0.8, gian: 0.7, ngac: 1.35, nham: 0.08 };
+    bend(p, (e, q) => {
+      const x = (q.x - o.x) * s;
+      q.y = o.y + x * 0.5 + (q.y - o.y - x * 0.5) * squint[e] - (e === 'buon' ? 0.75 * x : e === 'cuoi' ? 0.7 * x : 0) + (e === 'nham' ? -0.03 : 0);
+      return q;
+    });
   }
   // Râu rễ và rêu dưới cằm.
   for (let i = 0; i < 8; i++) {
     const a = (i < 4 ? -1 : 1) * (0.45 + (i % 4) * 0.27);
     const L = 0.22 + 0.16 * (i % 4 === 3 ? 0.4 : 1) + 0.1 * rand(i, 40);
     vine([{ p: h(Math.sin(a) * 0.3, -0.34, Math.cos(a) * 0.3 + 0.03), r: 0.07 }, { p: h(Math.sin(a) * 0.36, -0.34 - L * 0.5, Math.cos(a) * 0.34 + 0.1), r: 0.05 }, { p: h(Math.sin(a + 0.15) * 0.3, -0.34 - L, Math.cos(a) * 0.32 + 0.1), r: 0.008 }].map((q) => ({ ...q, w: [['head', 0.8], ['chest', 0.2]] as Weights })), 4, 4, { salt: i, group: 'dau', moss: i % 2 ? 0.7 : 0 });
+    bend(p, (e, q) => wood(e, q.clone().setY(C.y - 0.36)).sub(q.clone().setY(C.y - 0.36)).add(q));
   }
   // Cành như gạc, lệch hai bên.
   const branch = (pts: V3[], r: number, salt: number, w: Weights = W, seg = 6) => vine(pts.map((q, i) => ({ p: q, r: r * (1 - 0.8 * (i / (pts.length - 1))), w })), seg, 2 * pts.length, { salt, group: 'canh' });

@@ -23,6 +23,8 @@ export class CameraRig {
   private cut = true;
   private wasScene = false;
   private lastKey = '';
+  /** Máy đứng cách mặt boss lớn bao nhiêu. */
+  private off = { x: 0, y: 0, z: 0 };
   private shakeT = 0;
   private shakeK = 0;
   private t = 0;
@@ -112,7 +114,7 @@ export class CameraRig {
   }
 
   /** Góc quay cảnh truyện: theo `shot`, hoặc tự chọn theo người đang nói. */
-  scene(level: LevelView, cut: Cutscene, heightOf: (a: Actor) => number, hasFace: (a: Actor) => boolean, floor: (p: Vec) => number, focus: Focus, dt: number, extra: Map<string, Actor>) {
+  scene(level: LevelView, cut: Cutscene, heightOf: (a: Actor) => number, hasFace: (a: Actor) => boolean, bigFace: (a: Actor) => (Vec & { y: number; far: number; up: number }) | null, floor: (p: Vec) => number, focus: Focus, dt: number, extra: Map<string, Actor>) {
     this.wasScene = true;
     this.lift(0.1);
     const s = cut.shot;
@@ -136,19 +138,25 @@ export class CameraRig {
       else this.apply(dt);
       return;
     }
-    if (this.lastKey === who.id) return this.apply(dt);
+    const giant = bigFace(who);
+    if (this.lastKey === who.id) {
+      // Boss lớn gầm hay cúi thì máy đi theo mặt.
+      if (giant) this.put(level, { x: giant.x + this.off.x, y: giant.y + this.off.y, z: giant.z + this.off.z }, giant, 3, dt);
+      else this.apply(dt);
+      return;
+    }
     this.lastKey = who.id;
     this.cut = true;
     const h = heightOf(who);
     // Người nói đang đi thì lấy khung ở chỗ họ sẽ dừng.
-    const spot = who.move?.to ?? who;
+    const spot = giant ?? who.move?.to ?? who;
     const base = floor(spot) + who.y;
     const big = h > 2.6;
     // Người có nét mặt thì quay từ ngực trở lên để thấy mặt; ngồi hay quỳ thì hạ khung theo đầu.
-    const near = !big && hasFace(who);
+    const near = (!big || !!giant) && hasFace(who);
     const head = h * (LOW[who.anim.name] ?? 1);
-    const d = big ? h * 1.75 + 1.5 : h < 1 ? (near ? 1.35 : 2.5) : near ? h * 0.78 : 3.5;
-    const look = { x: spot.x, y: base + (big ? h * 0.42 : h < 1 ? h * 0.3 : near ? head - h * 0.13 : h * 0.6), z: spot.z };
+    const d = giant ? giant.far : big ? h * 1.75 + 1.5 : h < 1 ? (near ? 1.35 : 2.5) : near ? h * 0.78 : 3.5;
+    const look = { x: spot.x, y: giant ? giant.y : base + (big ? h * 0.42 : h < 1 ? h * 0.3 : near ? head - h * 0.13 : h * 0.6), z: spot.z };
     // Người nghe gần nhất quyết định góc: nhìn qua vai chứ không để họ che.
     const others = [...cut.actors.values(), ...[...extra.values()].filter((a) => !cut.actors.has(a.id))].filter((a) => a !== who && a.id !== 'trong' && a.id !== 'mam-com');
     others.sort((a, b) => Math.hypot(a.x - spot.x, a.z - spot.z) - Math.hypot(b.x - spot.x, b.z - spot.z));
@@ -158,7 +166,7 @@ export class CameraRig {
     let pick = { x: 0, y: 0, z: 0 };
     for (const off of near ? [0.5, -0.5, 0.75, -0.75, 0.25, -0.25, 1, -1] : [0.6, -0.6, 0.95, -0.95, 0.3, -0.3, 1.4, -1.4]) {
       const yaw = (Math.abs(angleDiff(face, who.yaw)) < 1.2 ? face : who.yaw) + off;
-      const to = { x: spot.x + Math.sin(yaw) * d, y: base + (big ? 1.7 : h < 1 ? 0.45 : near ? head - h * 0.17 : h * 0.86), z: spot.z + Math.cos(yaw) * d };
+      const to = { x: spot.x + Math.sin(yaw) * d, y: giant ? giant.y + giant.up : base + (big ? 1.7 : h < 1 ? 0.45 : near ? head - h * 0.17 : h * 0.86), z: spot.z + Math.cos(yaw) * d };
       let score = CameraRig.clear(level, look, to);
       for (const o of others) {
         const od = Math.hypot(o.x - spot.x, o.z - spot.z);
@@ -173,6 +181,7 @@ export class CameraRig {
         pick = { x: look.x + (to.x - look.x) * k, y: look.y + (to.y - look.y) * k, z: look.z + (to.z - look.z) * k };
       }
     }
+    this.off = { x: pick.x - look.x, y: pick.y - look.y, z: pick.z - look.z };
     this.put(level, pick, look, 1, dt);
   }
 

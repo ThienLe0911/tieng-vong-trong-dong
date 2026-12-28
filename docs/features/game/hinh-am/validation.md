@@ -30,8 +30,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-11 | Cả 20 model: không có số hỏng, pháp tuyến dài 1, trọng số xương cộng lại bằng 1 | Sai | `unit/nang-cap.test.ts` | Đạt |
 | HA-11 | Cả thư mục model nhẹ hơn 6 MB và không sót file nào ngoài bảng trần | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-12 | Cả 20 model: giữ nguyên động tác, chuyển động xương và chiều cao | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-13 | File Mộc Tinh đã duyệt giữ nguyên từng byte | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-13 | An lúc mặt bình thường giữ nguyên hình đã duyệt | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-13 | An, Mộc Tinh, Ngư Tinh: lúc mặt bình thường giữ nguyên hình đã duyệt | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-14 | Cả 20 model: mỗi chất liệu một vật liệu riêng | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-14 | Xem sáu cặp ảnh trước và sau, cùng góc và ánh sáng, gồm cả cỡ nhìn lúc chơi (`docs/images/nang-cap`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý ngày 28/12/2026 |
 | HA-14 | Xem cặp ảnh trước và sau của 18 model CHG-03, thêm góc nhìn lúc chơi cho boss và quái, ảnh cả làng và mâm cơm ở Kết 2 | Đúng | Xem ảnh | Người dựng xem và chấm đạt sau ít nhất hai vòng sửa mỗi model; người dùng đồng ý merge ngày 28/12/2026 |
@@ -42,12 +41,17 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-16 | Bà cụ cùng khổ người với chị hàng rau nhưng không phải bản đổi màu: khuôn mặt, tóc và đồ mang theo khác | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-17 | Ngân ngồi, gõ mâm: váy phủ lên hai gối, võng ở giữa và gấu chạm đất, không phồng thành khối | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-17 | Ngân đứng dậy thì váy về dáng đứng | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-18 | Cả 10 model có mặt: có đủ sáu hình mặt, đúng tên, đúng thứ tự, không hình nào rỗng | Đúng | `unit/bieu-cam.test.ts` | Đạt |
+| HA-18 | Cả 12 model có mặt: có đủ sáu hình mặt, đúng tên, đúng thứ tự, không hình nào rỗng | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-18 | Cả 7 mặt người: mỗi sắc mặt đổi đúng chỗ của nó | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-18 | Hồ Tinh và Đốm mở miệng thì hàm dưới hạ xuống | Đúng | `unit/bieu-cam.test.ts` | Đạt |
+| HA-18 | Mộc Tinh nói thì hàm gỗ hạ xuống, lộ than trong miệng, nửa mặt trên đứng yên | Đúng | `unit/bieu-cam.test.ts` | Đạt |
+| HA-18 | Ngư Tinh giận hay buồn thì khép hàm, mỗi tiếng lại há ra; hàm trên đứng yên | Đúng | `unit/bieu-cam.test.ts` | Đạt |
+| HA-18 | Hai boss nhắm thì mắt sáng khép lại thành khe | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-18 | Nhân vật ngoài danh sách không mang hình mặt | Đúng | `unit/bieu-cam.test.ts` | Đạt |
-| HA-18 | Xem bảng sáu sắc mặt của An, Cụ Trầm, Ngân, bốn dân làng, Hồ Tinh, Đốm (`mat-bang-sac-thai.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
+| HA-18 | Xem bảng sáu sắc mặt của An, Cụ Trầm, Ngân, bốn dân làng, Hồ Tinh, Đốm (`mat-bang-sac-thai.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
+| HA-18 | CHG-06: xem bảng sáu sắc mặt của Mộc Tinh, Ngư Tinh (`mat-hai-boss.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
 | HA-19 | Cảnh mở đầu: người nói mở miệng, người nghe ngậm miệng, sắc mặt đúng câu, máy quay đứng gần trước mặt | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
+| HA-19 | Mộc Tinh và Ngư Tinh: mở miệng theo lời, đổi sắc mặt, máy quay lại gần | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-19 | Mọi câu ghi sẵn một sắc mặt có thật; ghi chú diễn xuất khớp với sắc mặt | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-19 | Mỗi chữ mở miệng một lần, nguyên âm rộng mở to hơn, dấu câu là chỗ nghỉ | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-19 | Câu chỉ có dấu ba chấm thì không mở miệng | Đúng | `unit/bieu-cam.test.ts` | Đạt |
@@ -56,15 +60,19 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-19 | Câu đổi giọng thì đổi mặt giữa câu và giữ mặt sau | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-19 | Câu ký ức do Ngân nói; bước đổi mặt, đổi bối cảnh và bỏ qua cảnh đều đúng | Biên | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Cảnh mở đầu: người nói mở miệng, người nghe ngậm miệng, sắc mặt đúng câu, máy quay đứng gần trước mặt | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
+| HA-20 | Mộc Tinh và Ngư Tinh: mở miệng theo lời, đổi sắc mặt, máy quay lại gần | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-20 | Chuyển dần tới sắc mặt mới rồi về bình thường, miệng theo sát lời nói | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Thỉnh thoảng chớp mắt, mỗi lần dưới nửa giây | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Dáng váy lúc ngồi của Ngân và sắc mặt không đè lên nhau | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Nhân vật không có mặt phụ vẫn chạy bình thường | Đúng | `unit/bieu-cam.test.ts` | Đạt |
-| HA-20 | Xem ảnh câu thoại ở mở đầu, cả năm ải và hai kết: máy quay ở trước mặt người nói, không bị ai che, phụ đề không đè lên mặt (`mat-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
+| HA-20 | Xem ảnh câu thoại ở mở đầu, cả năm ải và hai kết: máy quay ở trước mặt người nói, không bị ai che, phụ đề không đè lên mặt (`mat-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
+| HA-20 | CHG-06: xem các câu của Mộc Tinh, Ngư Tinh trước và sau trận: thấy rõ miệng, phụ đề không che mặt (`mieng-hai-boss-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
 
 ## Test đã sửa và lý do
 
-- `[HA-13]` đổi phạm vi theo CHG-05: người dùng yêu cầu biểu cảm mặt, mà An là người nói nhiều nhất nên `an.glb` buộc phải đổi. Bỏ khóa từng byte của file này, thay bằng ca đo hình lúc mặt bình thường: số tam giác, diện tích, tâm của từng chất liệu phải khớp bản đã duyệt. `moc-tinh.glb` vẫn khóa từng byte.
+- `[HA-13]` đổi phạm vi theo CHG-05: người dùng yêu cầu biểu cảm mặt, mà An là người nói nhiều nhất nên `an.glb` buộc phải đổi. Bỏ khóa từng byte của file này, thay bằng ca đo hình lúc mặt bình thường: số tam giác, diện tích, tâm của từng chất liệu phải khớp bản đã duyệt. `moc-tinh.glb` lúc đó vẫn khóa từng byte.
+- `[HA-13]` theo CHG-06: người dùng yêu cầu miệng Mộc Tinh cử động nên `moc-tinh.glb` cũng phải đổi. Bỏ khóa từng byte, thay bằng cùng phép đo hình như An, thêm cả Ngư Tinh. Mộc Tinh được thêm đúng 14 tam giác lửa trong họng.
+- `[HA-18]` ca nhân vật ngoài danh sách: bỏ Mộc Tinh, Ngư Tinh khỏi danh sách không có mặt, thêm Màn Câm.
 - `[HA-16]` ca so bà cụ với chị hàng rau: da và tóc nay nằm ở hai lưới (thân và mặt), phép đếm cũ chỉ giữ lưới cuối cùng của mỗi chất liệu nên đếm sai. Sửa thành cộng dồn, giữ nguyên mốc.
 - `[HA-03]` lúc xem ảnh mâm cơm cuối: Ngân ngồi thì đùi đâm xuyên váy, lộ một mảng da. Ca cũ chỉ đo chân lún đất nên không bắt được. Thêm ca bắn tia từ da chân ra 48 hướng ở `sit`, `knock-sit`, `kneel`, cho mọi nhân vật mặc váy. Trên model cũ ca này đỏ: Ngân lộ 30 đỉnh, chị hàng rau 40, bà cụ 39. Sửa ở model: bỏ phần da nằm dưới váy, thêm váy lót ôm cẳng chân; không đổi động tác. Hồ Tinh và Vô Thanh không có da chân nên ca này chỉ giữ cho về sau; Vô Thanh cũng được thêm ống lót vì khi quỳ bàn chân rời khỏi áo.
 - `[HA-03]` ải 5 (Playwright) đỏ khi làm CHG-03: lúc khuỵu người chuyển giai đoạn, chân Vô Thanh cắm xuống đất 19–21 cm. Bản cũ cũng lún như vậy, chỉ là phép đo chưa trúng nhịp. Giữ nguyên mốc, sửa gấu áo và bàn chân của Vô Thanh, Hồ Tinh, thêm ca đo mọi đòn của hai boss này.
