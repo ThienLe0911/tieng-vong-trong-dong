@@ -50,11 +50,19 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-14. Mỗi nhân vật có chất liệu tách biệt cho từng phần (vải, da, tóc, đồng, đá, vỏ sò, lông, lửa, sương...). Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02, CHG-03).
 - HA-15. Giáp của Cụ Trầm nứt và lộ lửa đồng từ giai đoạn 2, mặt nạ Vô Thanh nứt từ giai đoạn 3; trước đó còn nguyên (CHG-03).
 - HA-16. Bốn người dân làng (bác hàng xóm, chị hàng rau, trai làng, bà cụ) khác nhau về tuổi, khuôn mặt và trang phục, không ai dùng chung file. Năm loại quái phân biệt được qua dáng (CHG-03).
+- HA-17. Khi Ngân ngồi (`sit`, `knock-sit`), váy phủ theo hai đùi và gối, võng ở giữa, gấu chạm đất; đứng dậy thì váy về dáng đứng (CHG-04).
 
 ## Out Of Scope
 Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí.
 
 ## Change Log
+
+### CHG-04 (28/12/2026): sửa váy Ngân và váy chị hàng rau
+- **Trước:** Ngân ngồi thì cả vạt váy bị xương bẻ thành một khối phồng cứng. Chị hàng rau bước thì một mảng váy bị nhạt màu; váy Hồ Tinh và áo Vô Thanh lúc ra đòn cũng vậy.
+- **Sau:** Ngân có dáng váy nặn riêng cho tư thế ngồi, lưu thành dáng phụ trong `ngan.glb` và chỉ bật ở `sit`, `knock-sit`. Chất liệu vải lấy hướng mặt thật ở chỗ bị xương kéo xiên, nên không còn bị coi nhầm là viền sáng.
+- **Lý do:** người dùng yêu cầu sửa nốt hai điểm tồn đọng của CHG-03.
+- **Tiêu chí:** thêm HA-17; ảnh trước và sau thuộc HA-14.
+- **Không đổi:** luật chơi, chuyển động của xương, chiều cao, lời thoại, hai file An và Mộc Tinh.
 
 ### CHG-03 (28/12/2026): nâng cấp hình 17 nhân vật còn lại
 - **Trước:** chỉ An và Mộc Tinh có hình chi tiết, đứng cạnh nhân vật khác thấy chênh.

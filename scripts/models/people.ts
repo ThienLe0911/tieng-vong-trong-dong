@@ -106,7 +106,8 @@ export class Figure {
     this.p.tube(mat, pts.map(([a, y]) => ({ p: arr(this.skin(a, y, o.off ?? 0.006)), r, w: this.trunk(y) })), { seg: o.seg ?? 5, div: o.div ?? pts.length * 2, color, front: [0, 0.3, 1], crease: 50, start: 'flat', end: 'flat' });
   }
   /** Váy hoặc vạt áo buông từ hông. `at` trả về [nửa ngang, nửa dày, lệch trước] theo v. */
-  skirt(mat: string, o: { y0: number; y1: number; at: (v: number) => [number, number, number]; nu: number; nv: number; color: Paint; pleat?: (a: number, v: number) => number; hem?: (a: number) => number; a0?: number; a1?: number; k?: number; group?: string; bands?: number[] }) {
+  /** `sit`: chỗ của vải khi ngồi, theo góc, chiều dài 0..1 và điểm lúc đứng. */
+  skirt(mat: string, o: { sit?: (a: number, v: number) => THREE.Vector3; y0: number; y1: number; at: (v: number) => [number, number, number]; nu: number; nv: number; color: Paint; pleat?: (a: number, v: number) => number; hem?: (a: number) => number; a0?: number; a1?: number; k?: number; group?: string; bands?: number[] }) {
     // Chỗ đổi màu có hai hàng điểm sát nhau để viền sắc nét.
     const rows = [...Array.from({ length: o.nv + 1 }, (_, i) => i / o.nv).filter((v) => !o.bands?.some((b) => Math.abs(b - v) < 0.3 / o.nv)), ...(o.bands ?? []).flatMap((b) => [b - 0.0006, b + 0.0006])].sort((a, b) => a - b);
     this.p.grid(mat, o.nu, rows.length - 1, (u, t) => {
@@ -116,7 +117,7 @@ export class Figure {
       const m = 1 + (o.pleat?.(a, v) ?? 0);
       const y = o.y0 - v * (o.y0 - o.y1 + (o.hem?.(a) ?? 0));
       const p = vec(Math.sin(a) * rx * m, y, Math.cos(a) * rz * m + cz);
-      return { p, c: o.color(a, v, p), w: this.legs(p.x, y, o.k), uv: [a * 0.2, y] };
+      return { p, c: o.color(a, v, p), w: this.legs(p.x, y, o.k), uv: [a * 0.2, y], ...(o.sit ? { alt: o.sit(a, v) } : {}) };
     }, { crease: 70, ...(o.group ? { group: o.group } : {}) });
   }
   /** Trọng số dọc cánh tay: vai, bắp tay, khuỷu, cẳng tay. */

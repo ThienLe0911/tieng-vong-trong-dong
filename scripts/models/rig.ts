@@ -51,6 +51,8 @@ export class Puppet {
   bones: Bone[] = [];
   parts: Part[] = [];
   clips: Clip[] = [];
+  /** Động tác bật dáng phụ (morph) của lưới, nếu model có. */
+  moulded: string[] = [];
   readonly name: string;
   constructor(name: string) {
     this.name = name;
@@ -73,6 +75,21 @@ export class Puppet {
   clip(name: string, dur: number, pose: (t: number) => Pose) {
     this.clips.push({ name, dur, pose });
     return this;
+  }
+
+  /** Ma trận đưa điểm ở tư thế nghỉ sang tư thế của một động tác tại `t` (0..1). */
+  posed(clip: string, t: number): Map<string, THREE.Matrix4> {
+    const pose = this.clips.find((c) => c.name === clip)!.pose(t);
+    const world = new Map<string, THREE.Matrix4>();
+    const rest = new Map<string, THREE.Vector3>();
+    for (const b of this.bones) {
+      const at = new THREE.Vector3(...b.pos);
+      rest.set(b.name, b.parent ? rest.get(b.parent)!.clone().add(at) : at.clone());
+      if (!b.parent) at.add(new THREE.Vector3(...(pose.$root ?? [0, 0, 0])));
+      const m = new THREE.Matrix4().compose(at, new THREE.Quaternion().setFromEuler(new THREE.Euler(...(pose[b.name] ?? [0, 0, 0]), 'YXZ')), new THREE.Vector3(1, 1, 1));
+      world.set(b.name, b.parent ? world.get(b.parent)!.clone().multiply(m) : m);
+    }
+    return new Map([...world].map(([n, m]) => [n, m.multiply(new THREE.Matrix4().makeTranslation(rest.get(n)!.clone().negate()))]));
   }
 
   async write(path: string) {
@@ -107,7 +124,8 @@ export class Puppet {
       const skin = doc.createSkin(this.name).setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(inv).setBuffer(buf));
       for (const b of this.bones) skin.addJoint(nodes.get(b.name)!);
       body.setSkin(skin);
-      for (const c of this.clips) this.writeClip(doc, buf, nodes, c);
+      if (this.moulded.length) mesh.setWeights([0]);
+      for (const c of this.clips) this.writeClip(doc, buf, nodes, c, body);
     }
     await MeshoptEncoder.ready;
     await doc.transform(dedup(), resample(), prune({ keepAttributes: true }), ...this.steps(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
@@ -170,7 +188,7 @@ export class Puppet {
     }
   }
 
-  private writeClip(doc: Document, buf: ReturnType<Document['createBuffer']>, nodes: Map<string, GNode>, c: Clip) {
+  private writeClip(doc: Document, buf: ReturnType<Document['createBuffer']>, nodes: Map<string, GNode>, c: Clip, body: GNode) {
     const n = Math.max(2, Math.round(c.dur * 20) + 1);
     const times = Float32Array.from({ length: n }, (_, i) => (i / (n - 1)) * c.dur);
     const time = doc.createAccessor().setType('SCALAR').setArray(times).setBuffer(buf);
@@ -180,6 +198,10 @@ export class Puppet {
       const s = doc.createAnimationSampler().setInput(time).setOutput(doc.createAccessor().setType(path === 'rotation' ? 'VEC4' : 'VEC3').setArray(data).setBuffer(buf)).setInterpolation('LINEAR');
       anim.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s));
     };
+    if (this.moulded.includes(c.name)) {
+      const s = doc.createAnimationSampler().setInput(time).setOutput(doc.createAccessor().setType('SCALAR').setArray(new Float32Array(n).fill(1)).setBuffer(buf)).setInterpolation('LINEAR');
+      anim.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(body).setTargetPath('weights').setSampler(s));
+    }
     const q = new THREE.Quaternion();
     for (const b of this.bones) {
       const rot = new Float32Array(n * 4);
