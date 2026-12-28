@@ -136,7 +136,7 @@ export function surface(src: THREE.MeshStandardMaterial, tint: Tint, bend = fals
         // Kênh alpha của đỉnh là độ đặc; mép khối tan dần, vân sương trôi lên.
         float fog = fbm(vec2(vSkin.x * 0.9 + 0.25 * sin(uTime * 0.3), vSkin.y * 0.55 - uTime * 0.22)) + 0.5 * fbm(vSkin * 1.7 + vec2(uTime * 0.12, -uTime * 0.35));
         outgoingLight = mix(outgoingLight, vColor.rgb * (0.95 + 0.35 * fog), 0.55);
-        diffuseColor.a *= vColor.a * smoothstep(0.0, 0.62, abs(dot(plain, eye))) * clamp(0.72 + 0.75 * fog, 0.0, 1.0);` : ''}
+        diffuseColor.a *= smoothstep(0.0, 0.5, abs(dot(plain, eye))) * clamp(vColor.a * (1.2 + 0.9 * fog * (1.0 - 0.6 * vColor.a)), 0.0, 1.0);` : ''}
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `${src.name}${bend ? '+' : ''}`;
