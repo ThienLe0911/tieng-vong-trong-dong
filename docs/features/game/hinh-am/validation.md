@@ -10,6 +10,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-02 | Hỏng một file model thì game vẫn chơi được với khối thay thế | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-03 | Ải 1–5: chân chạm đất, có động tác, camera không xuyên vật cản | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-03 | Đứng, đi, chạy: chân của mọi model có xương chạm đất, không lún, không lơ lửng | Đúng | `unit/hinh-am.test.ts` | Đạt |
+| HA-03 | Vô Thanh, Hồ Tinh: khuỵu người khi ra đòn, chuyển giai đoạn: gấu áo và mũi chân không cắm xuống đất | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-03 | Xem ảnh mọi quái, boss và cảnh truyện: không đứng chữ T, không lún | Đúng | Xem ảnh | Đạt (đã xem ảnh) |
 | HA-04 | Ải 1–5: chân chạm đất, có động tác, camera không xuyên vật cản | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-04 | Dừng trước vật cản thấp hơn tầm nhìn, bỏ qua vật ở ngoài tầm cao | Biên | `unit/chien-dau.test.ts` | Đạt |
@@ -39,6 +40,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 
 ## Test đã sửa và lý do
 
+- `[HA-03]` ải 5 (Playwright) đỏ khi làm CHG-03: lúc khuỵu người chuyển giai đoạn, chân Vô Thanh cắm xuống đất 19–21 cm. Bản cũ cũng lún như vậy, chỉ là phép đo chưa trúng nhịp. Giữ nguyên mốc, sửa gấu áo và bàn chân của Vô Thanh, Hồ Tinh, thêm ca đo mọi đòn của hai boss này.
 - `[HA-13]` đổi phạm vi theo CHG-03: trước khóa 17 file chưa nâng cấp, nay chính 17 file đó phải đổi nên ca này khóa `an.glb` và `moc-tinh.glb`, hai file người dùng đã duyệt. Mã băm lấy từ `main` trước khi làm.
 - `[HA-11]` đổi mốc "chi tiết hơn bản cũ" từ một số cố định 3.900 (gấp ba bản cũ của An) sang gấp ba số tam giác cũ của từng model, vì trần của mỗi loại khác nhau.
 - CHG-02 không sửa ca cũ nào. Lúc làm, `[HA-03]` bắt được đầu rễ Mộc Tinh cắm xuống đất 44 cm khi đi và `[HA-12]` bắt được An thấp hơn bản cũ 3%; đã sửa model, giữ nguyên mốc.

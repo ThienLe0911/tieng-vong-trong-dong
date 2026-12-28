@@ -174,7 +174,7 @@ export class Figure {
     }), { seg: o.seg ?? 10, div: o.div ?? ys.length * 2, color: o.color, start: 'round', end: o.end ?? 'open', group: `chan${n}`, ...(o.shape ? { shape: o.shape } : {}) });
   }
   /** Bàn chân trần hoặc đi giày. Đế chạm y = 0. */
-  foot(n: Side, s: number, o: { mat?: string; color: Paint; sole: Tone; k?: number; toes?: Tone; strap?: Tone }) {
+  foot(n: Side, s: number, o: { mat?: string; color: Paint; sole: Tone; k?: number; lift?: number; toes?: Tone; strap?: Tone }) {
     const K = this.J[`shin${n}`]!;
     const S: Weights = [[`shin${n}`, 1]];
     const q = o.k ?? 1;
@@ -184,7 +184,7 @@ export class Figure {
       const w = 0.045 * q * Math.pow(Math.sin(Math.min(1, v * 1.2 + 0.12) * PI * 0.5), 0.6) * (1 - (o.toes ? 0.05 : 0.42) * smooth(0.65, 1, v)) * (v === 0 || v === 1 ? 0.45 : 1);
       const top = (0.075 * (1 - smooth(0.2, 0.75, v)) + (o.toes ? 0.028 : 0.04)) * q * (v === 0 ? 0.65 : v === 1 ? 0.6 : 1);
       const y = Math.cos(a) > 0 ? 0.018 + Math.cos(a) * top : 0.018 + Math.cos(a) * 0.018;
-      const p = vec(K.x + s * 0.01 * v + Math.sin(a) * w, Math.max(0, y), z);
+      const p = vec(K.x + s * 0.01 * v + Math.sin(a) * w, Math.max(0, y) + (o.lift ?? 0), z);
       return { p, c: y < 0.02 ? o.sole : o.color(a, v, p), w: S, uv: [a * 0.04, z] };
     }, { crease: 50, group: `chan${n}` });
     if (o.toes) for (let i = 0; i < 5; i++) {

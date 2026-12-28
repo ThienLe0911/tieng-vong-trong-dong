@@ -48,8 +48,8 @@ export function buildVoThanh(id: string): Sculpt {
 
   // Áo dài ba tầng, tầng trong xanh xám, càng ra ngoài càng trắng và càng ngắn.
   const LAYER = [
-    { y1: 0.02, r: [0.25, 0.24], n: 10, amp: 0.075, k: 0.045, salt: 1, c: (x: number): Tone => mix(W3, W2, 0.45 + 0.5 * x), a0: -PI, a1: PI, nu: 34 },
-    { y1: 0.15, r: [0.275, 0.262], n: 8, amp: 0.07, k: 0.12, salt: 2, c: (x: number): Tone => cloth(x - 0.45), a0: 0.42, a1: TAU - 0.42, nu: 34 },
+    { y1: 0.09, r: [0.25, 0.24], n: 10, amp: 0.075, k: 0.035, salt: 1, c: (x: number): Tone => mix(W3, W2, 0.45 + 0.5 * x), a0: -PI, a1: PI, nu: 34 },
+    { y1: 0.19, r: [0.275, 0.262], n: 8, amp: 0.07, k: 0.1, salt: 2, c: (x: number): Tone => cloth(x - 0.45), a0: 0.42, a1: TAU - 0.42, nu: 34 },
     { y1: 0.46, r: [0.262, 0.248], n: 7, amp: 0.06, k: 0.2, salt: 3, c: (x: number): Tone => cloth(x + 0.1), a0: 0.62, a1: TAU - 0.62, nu: 30 },
   ];
   for (const [i, L] of LAYER.entries()) f.skirt('voan', {
@@ -97,7 +97,7 @@ export function buildVoThanh(id: string): Sculpt {
       return { p: vec(o.x + Math.sin(a) * 0.075 * (1 - 0.3 * v), o.y + 0.05 - v * (0.36 + rag(u * TAU, 5, 0.1, 9 + s)), o.z + Math.cos(a) * 0.1 * (1 - 0.2 * v) - 0.03 * v), c: cloth(0.6 * Math.sin(u * 16) + 0.3, 0.2 * v), w: [[`fore${n}`, 1]], uv: [u * 0.2, v * 0.36] };
     }, { group: `vat${n}`, crease: 70 });
     f.hand(n, s, (a, v) => mix('#c9d2dd', W3, 0.35 + 0.3 * Math.cos(a * 2) + 0.45 * smooth(0.6, 1, v)), { k: 1.08, curl: 1.5, len: 1.35, claw: { color: '#2a3242', len: 0.03 } });
-    f.foot(n, s, { mat: 'voan', color: () => W2, sole: W3, k: 0.95 });
+    f.foot(n, s, { mat: 'voan', color: () => W2, sole: W3, k: 0.7, lift: 0.055 });
   }
 
   // ---------- Đầu: khăn trùm rỗng, mặt nạ nằm trong ----------

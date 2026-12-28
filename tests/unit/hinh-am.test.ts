@@ -57,6 +57,25 @@ describe('Model', () => {
     }
     expect(bad).toEqual([]);
   });
+  it.each(['vo-thanh', 'ho-tinh'])('[HA-03] %s khuỵu người khi ra đòn, chuyển giai đoạn: gấu áo và mũi chân không cắm xuống đất', async (id) => {
+    await MeshoptDecoder.ready;
+    const buf = readFileSync(`${DIR}${id}.glb`);
+    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as never).parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) as ArrayBuffer, '');
+    for (const name of ['phase', 'atk1', 'atk2', 'atk3', 'e', 'stun']) {
+      const clip = g.animations.find((c) => c.name === name);
+      if (!clip) continue;
+      const mixer = new THREE.AnimationMixer(g.scene);
+      mixer.clipAction(clip).play();
+      for (let i = 0; i < 24; i++) {
+        mixer.setTime((clip.duration * i) / 24);
+        g.scene.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(g.scene, true);
+        // Cùng mốc với ca đo trong trận (e2e).
+        expect(b.min.y, name).toBeGreaterThan(-0.04 - 0.05 * (b.max.y - b.min.y));
+      }
+      mixer.stopAllAction();
+    }
+  });
   it('[HA-09] mọi nhân vật trong manifest là bản chính thức dựng bằng code, file có thật và có hình riêng', async () => {
     await MeshoptDecoder.ready;
     const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });

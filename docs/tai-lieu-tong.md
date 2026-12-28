@@ -7,9 +7,9 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 172 trên 172 ca đạt |
+| Test luật chơi (Vitest) | 253 trên 253 ca đạt |
 | Test chơi thật (Playwright) | 29 trên 29 ca đạt |
-| Tiêu chí trong spec | 70: 68 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Tiêu chí trong spec | 72: 70 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -367,7 +367,7 @@ Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-0
 | An | 1.280 → 9.946 | 10.000 | 106 → 273 KB | [cận cảnh](images/nang-cap/an-can-canh.jpg), [lúc chơi](images/nang-cap/an-luc-choi.jpg), [ra đòn](images/nang-cap/an-ra-don.jpg) |
 | Mộc Tinh | 1.260 → 13.985 | 14.000 | 96 → 376 KB | [cận cảnh](images/nang-cap/moc-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/moc-tinh-luc-choi.jpg), [ra đòn](images/nang-cap/moc-tinh-ra-don.jpg) |
 | Hồ Tinh | 1.088 → 13.995 | 14.000 | 131 → 392 KB | [cận cảnh](images/nang-cap/ho-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ho-tinh-luc-choi.jpg) |
-| Cụ Trầm trong Giáp Đồng | 1.102 → 13.878 | 14.000 | 82 → 347 KB | [cận cảnh](images/nang-cap/cu-tram-giap-dong-can-canh.jpg), [lúc chơi](images/nang-cap/cu-tram-giap-dong-luc-choi.jpg) |
+| Cụ Trầm trong Giáp Đồng | 1.102 → 13.878 | 14.000 | 82 → 347 KB | [cận cảnh](images/nang-cap/cu-tram-giap-dong-can-canh.jpg), [lúc chơi](images/nang-cap/cu-tram-giap-dong-luc-choi.jpg), [lúc nứt](images/nang-cap/cu-tram-giap-dong-nut.jpg) |
 | Ngư Tinh | 1.840 → 11.714 | 14.000 | 58 → 284 KB | [cận cảnh](images/nang-cap/ngu-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ngu-tinh-luc-choi.jpg) |
 | Vô Thanh | 1.000 → 12.754 | 14.000 | 109 → 284 KB | [cận cảnh](images/nang-cap/vo-thanh-can-canh.jpg), [lúc chơi](images/nang-cap/vo-thanh-luc-choi.jpg) |
 | Màn Câm | 1.212 → 9.812 | 14.000 | 35 → 126 KB | [cận cảnh](images/nang-cap/man-cam-can-canh.jpg), [lúc chơi](images/nang-cap/man-cam-luc-choi.jpg) |
@@ -402,7 +402,7 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 172/172 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 253/253 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 17/17 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |

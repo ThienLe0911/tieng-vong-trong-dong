@@ -73,7 +73,7 @@ export function buildHoTinh(id: string): Sculpt {
     f.flesh(n, 0.34, (a, v) => mix(FUR, INK, smooth(0.45, 0.95, v) + 0.15 * noise(a * 3, v * 9)), 0.92, { mat: 'long' });
     f.hand(n, s, (_, v) => mix(INK, FUR_DARK, 0.25 * (1 - v)), { mat: 'long', k: 1.0, len: 1.15, curl: 1.4, claw: { color: '#f2dfb8', len: 0.05 } });
     p.tube('dong', [0.05, 0.036, 0.022].map((o, i) => ({ p: f.j(`hand${n}`, 0, o), r: i === 1 ? 0.037 : 0.033 })), { seg: 9, div: 2, w: [[`fore${n}`, 1]], color: GOLD, start: 'flat', end: 'flat', group: `tay${n}` });
-    f.foot(n, s, { mat: 'long', color: () => INK, sole: INK, k: 0.95 });
+    f.foot(n, s, { mat: 'long', color: () => INK, sole: INK, k: 0.7, lift: 0.05 });
     // Cầu vai lông.
     for (let i = 0; i < 7; i++) {
       const a = s * wide(i / 6, 0.7, 2.5);
