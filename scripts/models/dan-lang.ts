@@ -74,8 +74,11 @@ export function buildHangXom(id: string): Sculpt {
     mouth: { color: '#9c4a3a', w: 0.22, curve: 0.05, h: 1 },
   });
   hairCap(p, C, { line: hairline(0.5, -0.06, -0.72), color: '#6d6a66', light: '#c9c6c0', nu: 20, nv: 3, lift: 0.8, k: [1.08, 1, 1.02] });
-  for (const s of [1, -1]) lock(p, C, [[0.004 * s, -0.047, 0.137], [0.036 * s, -0.045, 0.133], [0.064 * s, -0.058, 0.118], [0.08 * s, -0.052, 0.105]], 0.0115, '#77736e', '#d8d5ce', { seg: 5, div: 6, group: 'ria' });
-  for (let i = -2; i <= 2; i++) { const q = F.surf(i * 0.13, -0.84, 0.002).sub(C); lock(p, C, [arr(q), [q.x * 1.05, q.y - 0.02, q.z + 0.008], [q.x * 0.8, q.y - 0.05 + Math.abs(i) * 0.008, q.z + 0.006]], 0.0095, '#77736e', '#d8d5ce', { div: 3, group: 'ria' }); }
+  for (const s of [1, -1]) {
+    lock(p, C, [[0.004 * s, -0.047, 0.137], [0.036 * s, -0.045, 0.133], [0.064 * s, -0.058, 0.118], [0.08 * s, -0.052, 0.105]], 0.0115, '#77736e', '#d8d5ce', { seg: 5, div: 6, group: 'ria' });
+    F.cling();
+  }
+  for (let i = -2; i <= 2; i++) { const q = F.surf(i * 0.13, -0.84, 0.002).sub(C); lock(p, C, [arr(q), [q.x * 1.05, q.y - 0.02, q.z + 0.008], [q.x * 0.8, q.y - 0.05 + Math.abs(i) * 0.008, q.z + 0.006]], 0.0095, '#77736e', '#d8d5ce', { div: 3, group: 'ria' }); F.cling(); }
   cone(p, C, 1.89, 0.33, 18);
   humanClips(p, BASE, PEOPLE, HUMAN.hip);
   return p;

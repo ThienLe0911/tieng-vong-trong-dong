@@ -7,9 +7,9 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 261 trên 261 ca đạt |
-| Test chơi thật (Playwright) | 29 trên 29 ca đạt |
-| Tiêu chí trong spec | 73: 71 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Test luật chơi (Vitest) | 292 trên 292 ca đạt |
+| Test chơi thật (Playwright) | 30 trên 30 ca đạt |
+| Tiêu chí trong spec | 76: 74 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -364,25 +364,25 @@ Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-0
 
 | Nhân vật | Tam giác trước → sau | Trần | File trước → sau | Ảnh trước và sau |
 |---|---|---|---|---|
-| An | 1.280 → 9.946 | 10.000 | 106 → 273 KB | [cận cảnh](images/nang-cap/an-can-canh.jpg), [lúc chơi](images/nang-cap/an-luc-choi.jpg), [ra đòn](images/nang-cap/an-ra-don.jpg) |
-| Mộc Tinh | 1.260 → 13.985 | 14.000 | 96 → 376 KB | [cận cảnh](images/nang-cap/moc-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/moc-tinh-luc-choi.jpg), [ra đòn](images/nang-cap/moc-tinh-ra-don.jpg) |
-| Hồ Tinh | 1.088 → 13.995 | 14.000 | 131 → 392 KB | [cận cảnh](images/nang-cap/ho-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ho-tinh-luc-choi.jpg) |
-| Cụ Trầm trong Giáp Đồng | 1.102 → 13.878 | 14.000 | 82 → 347 KB | [cận cảnh](images/nang-cap/cu-tram-giap-dong-can-canh.jpg), [lúc chơi](images/nang-cap/cu-tram-giap-dong-luc-choi.jpg), [lúc nứt](images/nang-cap/cu-tram-giap-dong-nut.jpg) |
+| An | 1.280 → 9.946 | 10.000 | 106 → 284 KB | [cận cảnh](images/nang-cap/an-can-canh.jpg), [lúc chơi](images/nang-cap/an-luc-choi.jpg), [ra đòn](images/nang-cap/an-ra-don.jpg) |
+| Mộc Tinh | 1.260 → 13.985 | 14.000 | 96 → 367 KB | [cận cảnh](images/nang-cap/moc-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/moc-tinh-luc-choi.jpg), [ra đòn](images/nang-cap/moc-tinh-ra-don.jpg) |
+| Hồ Tinh | 1.088 → 13.995 | 14.000 | 131 → 404 KB | [cận cảnh](images/nang-cap/ho-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ho-tinh-luc-choi.jpg) |
+| Cụ Trầm trong Giáp Đồng | 1.102 → 13.878 | 14.000 | 82 → 378 KB | [cận cảnh](images/nang-cap/cu-tram-giap-dong-can-canh.jpg), [lúc chơi](images/nang-cap/cu-tram-giap-dong-luc-choi.jpg), [lúc nứt](images/nang-cap/cu-tram-giap-dong-nut.jpg) |
 | Ngư Tinh | 1.840 → 11.714 | 14.000 | 58 → 284 KB | [cận cảnh](images/nang-cap/ngu-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ngu-tinh-luc-choi.jpg) |
 | Vô Thanh | 1.000 → 12.862 | 14.000 | 109 → 286 KB | [cận cảnh](images/nang-cap/vo-thanh-can-canh.jpg), [lúc chơi](images/nang-cap/vo-thanh-luc-choi.jpg) |
 | Màn Câm | 1.212 → 9.812 | 14.000 | 35 → 126 KB | [cận cảnh](images/nang-cap/man-cam-can-canh.jpg), [lúc chơi](images/nang-cap/man-cam-luc-choi.jpg) |
-| Cụ Trầm | 812 → 8.812 | 10.000 | 54 → 209 KB | [cận cảnh](images/nang-cap/tram-can-canh.jpg) |
-| Ngân | 976 → 9.452 | 10.000 | 65 → 250 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg), [váy lúc ngồi](images/nang-cap/vay-ngan-ngoi.jpg) |
-| Đốm | 462 → 4.026 | 5.000 | 16 → 77 KB | [cận cảnh](images/nang-cap/dom-can-canh.jpg) |
+| Cụ Trầm | 812 → 8.812 | 10.000 | 54 → 243 KB | [cận cảnh](images/nang-cap/tram-can-canh.jpg) |
+| Ngân | 976 → 9.452 | 10.000 | 65 → 268 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg), [váy lúc ngồi](images/nang-cap/vay-ngan-ngoi.jpg) |
+| Đốm | 462 → 4.026 | 5.000 | 16 → 84 KB | [cận cảnh](images/nang-cap/dom-can-canh.jpg) |
 | Ma Rễ | 488 → 4.995 | 5.000 | 39 → 155 KB | [cận cảnh](images/nang-cap/ma-re-can-canh.jpg), [lúc chơi](images/nang-cap/ma-re-luc-choi.jpg) |
 | Nấm Câm | 388 → 4.545 | 5.000 | 13 → 84 KB | [cận cảnh](images/nang-cap/nam-cam-can-canh.jpg), [lúc chơi](images/nang-cap/nam-cam-luc-choi.jpg) |
 | Bóng Cáo | 496 → 4.188 | 5.000 | 36 → 110 KB | [cận cảnh](images/nang-cap/bong-cao-can-canh.jpg), [lúc chơi](images/nang-cap/bong-cao-luc-choi.jpg) |
 | Lính Vỏ Ốc | 662 → 4.802 | 5.000 | 45 → 143 KB | [cận cảnh](images/nang-cap/linh-vo-oc-can-canh.jpg), [lúc chơi](images/nang-cap/linh-vo-oc-luc-choi.jpg) |
 | Tượng Đất | 336 → 4.148 | 5.000 | 34 → 120 KB | [cận cảnh](images/nang-cap/tuong-dat-can-canh.jpg), [lúc chơi](images/nang-cap/tuong-dat-luc-choi.jpg) |
-| Bác hàng xóm | 808 → 5.981 | 6.000 | 53 → 151 KB | [cận cảnh](images/nang-cap/hang-xom-can-canh.jpg) |
-| Chị hàng rau | 800 → 5.948 | 6.000 | 53 → 154 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg), [váy lúc bước](images/nang-cap/vay-chi-hang-rau.jpg) |
-| Trai làng | 808 → 5.934 | 6.000 | 53 → 150 KB | [cận cảnh](images/nang-cap/lang-nam-can-canh.jpg) |
-| Bà cụ (file mới) | 800 → 5.350 | 6.000 | 53 → 135 KB | [cận cảnh](images/nang-cap/lang-ba-can-canh.jpg) |
+| Bác hàng xóm | 808 → 5.981 | 6.000 | 53 → 174 KB | [cận cảnh](images/nang-cap/hang-xom-can-canh.jpg) |
+| Chị hàng rau | 800 → 5.948 | 6.000 | 53 → 173 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg), [váy lúc bước](images/nang-cap/vay-chi-hang-rau.jpg) |
+| Trai làng | 808 → 5.934 | 6.000 | 53 → 167 KB | [cận cảnh](images/nang-cap/lang-nam-can-canh.jpg) |
+| Bà cụ (file mới) | 800 → 5.350 | 6.000 | 53 → 155 KB | [cận cảnh](images/nang-cap/lang-ba-can-canh.jpg) |
 | Hình nộm | 252 → 1.819 | 2.000 | 8 → 44 KB | [cận cảnh](images/nang-cap/hinh-nom-can-canh.jpg) |
 
 Kết 2: [cả làng](images/nang-cap/ket-2-ca-lang.jpg), [mâm cơm cuối](images/nang-cap/ket-2-mam-com.jpg).
@@ -398,13 +398,25 @@ Tải của cảnh nặng nhất, đo trong game (1280×720, tính cả lượt 
 
 Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ nhưng vẫn chưa bằng nửa cảnh quái ở ải 1. Số tam giác không thay được khung hình đo thật trên máy yếu.
 
+### Biểu cảm mặt theo lời thoại (CHG-05)
+
+| Phần | Cách làm |
+|---|---|
+| Ai có | An, Cụ Trầm (cả lúc bị nhốt trong giáp), Ngân, bốn dân làng, Hồ Tinh, Đốm |
+| Hình mặt | Sáu hình phụ trong file GLB: nói, cười, buồn, giận, ngạc nhiên, nhắm mắt. Không thêm tam giác, mỗi file nặng thêm từ 6 đến 33 KB |
+| Sắc mặt | Ghi kèm từng câu trong `src/core/data/script.ts`: thường, vui, dịu, buồn, lo, giận, quyết tâm, ngạc nhiên, mỉa mai. Câu "khóc, rồi cười" đổi mặt giữa chừng |
+| Miệng | Mỗi chữ mở một lần, nguyên âm rộng thì mở to hơn, ngậm ở dấu câu (`src/core/speech.ts`). Game không có giọng đọc nên miệng đi theo chữ |
+| Máy quay | Lúc một người có mặt đang nói thì quay từ ngực trở lên, ở phía trước mặt. Trước đây lấy cả người từ xa nên không thấy nét mặt |
+
+Ảnh: [sáu sắc mặt của từng người](images/nang-cap/mat-bang-sac-thai.jpg), [cảnh truyện trước và sau](images/nang-cap/mat-truoc-sau.jpg).
+
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 261/261 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 292/292 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
-| Playwright, bản kiểm thử | 17/17 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
+| Playwright, bản kiểm thử | 18/18 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
 | Xem ảnh | Đã xem cả 6 bối cảnh, 6 boss, 5 loại quái, mọi cảnh truyện, mọi màn hình menu | |
 
@@ -435,6 +447,6 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 ### Tồn đọng
 
-- Nhân vật chưa có biểu cảm mặt theo lời thoại.
+- Mộc Tinh và Ngư Tinh nói mà miệng chưa cử động. Vô Thanh thì đúng kịch bản: mặt nạ không có miệng, lời hiện bằng chữ.
 - Đo khung hình lúc giao tranh dày trên laptop phổ thông; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
 - Ngoài phạm vi bản đầu theo kịch bản: điện thoại, chơi mạng, lồng tiếng.

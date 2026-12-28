@@ -46,16 +46,26 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-10. Bài hát của Đốm thiếu bốn nốt; Kết 2 đủ nốt.
 - HA-11. Mỗi model không vượt trần: An 10.000 tam giác, boss 14.000, Cụ Trầm và Ngân 10.000, dân làng 6.000, Đốm và mỗi quái 5.000, hình nộm 2.000; mỗi file dưới 600 KB, cả thư mục model dưới 6 MB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02, CHG-03).
 - HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03).
-- HA-13. File GLB của An và Mộc Tinh đã duyệt ở CHG-02 giữ nguyên từng byte khi nâng cấp các nhân vật khác (CHG-03).
+- HA-13. File GLB của Mộc Tinh đã duyệt ở CHG-02 giữ nguyên từng byte (CHG-03). An lúc mặt bình thường giữ nguyên hình đã duyệt: cùng số tam giác, cùng diện tích và vị trí của từng chất liệu (CHG-05).
 - HA-14. Mỗi nhân vật có chất liệu tách biệt cho từng phần (vải, da, tóc, đồng, đá, vỏ sò, lông, lửa, sương...). Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02, CHG-03).
 - HA-15. Giáp của Cụ Trầm nứt và lộ lửa đồng từ giai đoạn 2, mặt nạ Vô Thanh nứt từ giai đoạn 3; trước đó còn nguyên (CHG-03).
 - HA-16. Bốn người dân làng (bác hàng xóm, chị hàng rau, trai làng, bà cụ) khác nhau về tuổi, khuôn mặt và trang phục, không ai dùng chung file. Năm loại quái phân biệt được qua dáng (CHG-03).
 - HA-17. Khi Ngân ngồi (`sit`, `knock-sit`), váy phủ theo hai đùi và gối, võng ở giữa, gấu chạm đất; đứng dậy thì váy về dáng đứng (CHG-04).
+- HA-18. An, Cụ Trầm (cả lúc bị nhốt trong giáp), Ngân, bốn dân làng, Hồ Tinh và Đốm có đủ sáu hình mặt phụ: nói, cười, buồn, giận, ngạc nhiên, nhắm mắt. Trên mặt người, mỗi hình đổi đúng chỗ của nó: nói thì miệng mở, cười thì khóe miệng lên, buồn thì khóe miệng xuống và đầu mày lên, giận thì đầu mày xuống, ngạc nhiên thì cả mày lên, nhắm thì mắt khép. Không thêm tam giác (CHG-05).
+- HA-19. Sắc mặt đi theo lời thoại: mỗi câu trong kịch bản dạng dữ liệu ghi sẵn sắc mặt của người nói, câu có ghi chú đổi giọng ("khóc, rồi cười") thì đổi mặt giữa câu. Miệng người đang nói mở theo từng tiếng của câu, ngậm ở dấu câu và ngậm hẳn trước khi câu tắt; người không nói thì ngậm. Dấu ba chấm không phải là tiếng (CHG-05).
+- HA-20. Trên màn hình, mặt chuyển dần chứ không giật, thỉnh thoảng chớp mắt, hết cảnh truyện thì về bình thường. Máy quay lúc một người có mặt đang nói đứng đủ gần để thấy nét mặt, không xuyên vật cản (CHG-05).
 
 ## Out Of Scope
-Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí.
+Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ), Mộc Tinh, Ngư Tinh và quái. Khớp miệng theo từng âm vị, vì game không có giọng đọc.
 
 ## Change Log
+
+### CHG-05 (28/12/2026): biểu cảm mặt theo lời thoại
+- **Trước:** mặt nhân vật đứng yên suốt cảnh truyện, chỉ có phụ đề cho biết ai nói và nói với tâm trạng gì.
+- **Sau:** mặt có sáu hình phụ trong file GLB. Sắc mặt ghi kèm từng câu trong `script.ts`, miệng cử động theo từng tiếng của câu. Máy quay lúc có người nói lại gần hơn để thấy mặt.
+- **Lý do:** người dùng yêu cầu làm tiếp điểm tồn đọng này.
+- **Tiêu chí:** thêm HA-18, HA-19, HA-20. HA-13 đổi phạm vi: `an.glb` phải đổi vì An là người nói nhiều nhất, nên thay khóa từng byte bằng khóa hình lúc mặt bình thường. `moc-tinh.glb` vẫn khóa từng byte.
+- **Không đổi:** lời thoại, thời gian mỗi câu, luật chơi, động tác, chiều cao, số tam giác, ánh sáng.
 
 ### CHG-04 (28/12/2026): sửa váy Ngân và váy chị hàng rau
 - **Trước:** Ngân ngồi thì cả vạt váy bị xương bẻ thành một khối phồng cứng. Chị hàng rau bước thì một mảng váy bị nhạt màu; váy Hồ Tinh và áo Vô Thanh lúc ra đòn cũng vậy.

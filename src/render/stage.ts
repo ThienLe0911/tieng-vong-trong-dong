@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ENEMIES, SKILLS } from '../core/data/balance.ts';
 import { levelDef } from '../core/data/levels.ts';
-import type { Actor } from '../core/cutscene.ts';
+import type { Actor, Cutscene } from '../core/cutscene.ts';
 import type { ActorId, Mood } from '../core/data/script.ts';
 import { TAU, along, angleDiff, dist, yawTo, type Vec } from '../core/math.ts';
 import type { Session, SessionEvent } from '../core/session.ts';
@@ -219,6 +219,7 @@ export class Stage {
         const slot = this.actor(a.id === 'an' ? 'an' : `u:${a.id}`, model);
         this.place(slot, a, y, a.yaw, dt);
         slot.view.play(a.anim);
+        this.express(slot.view, a.id, cut);
         slot.view.setGhost(a.ghost);
         slot.view.setCracked(cracked(s, a.id));
         if (water !== null) slot.view.mirror(this.scene, a.id !== 'bong-tram' && !a.ghost, water);
@@ -244,6 +245,7 @@ export class Stage {
       const slot = this.actor('an', 'an');
       this.place(slot, p, this.level.geo.height(p), p.yaw, dt, p.state === 'dodge' || p.state === 'q' ? 60 : 30);
       slot.view.play(cut ? IDLE : p.anim);
+      this.express(slot.view, 'an', cut);
       if (water !== null) slot.view.mirror(this.scene, true, water);
       const g = slot.view.group.position;
       if (!cut) focus = { x: g.x, y: g.y, z: g.z };
@@ -281,7 +283,7 @@ export class Stage {
 
     // Camera.
     if (menu) this.rig.menu(this.level, { x: 0, y: 0, z: -6 }, dt);
-    else if (cut) this.rig.scene(this.level, cut, (a) => this.heightOf(a.id), (p) => s.height(p), focus, dt, extra);
+    else if (cut) this.rig.scene(this.level, cut, (a) => this.heightOf(a.id), (a) => this.lib.get(ALIAS[a.id] ?? a.id).face, (p) => s.height(p), focus, dt, extra);
     else {
       const b = w.boss;
       this.rig.play(this.level, focus, b ? { height: this.heightOf(b.id), near: dist(b, w.player) } : null, dt);
@@ -292,6 +294,11 @@ export class Stage {
       mark: menu ? null : s.tutorialMark,
       quiet: w.boss?.silent ?? false,
     });
+  }
+
+  /** Sắc mặt và miệng theo câu đang nói; ngoài cảnh truyện thì bình thường. */
+  private express(v: ActorView, id: ActorId, cut: Cutscene | null) {
+    v.express(cut?.lookOf(id) ?? 'thuong', cut?.mouthOf(id) ?? 0);
   }
 
   private heightOf(id: ActorId): number {
@@ -372,6 +379,7 @@ export class Stage {
     this.domGlow.visible = show;
     if (!show) return;
     const slot = this.actor('dom', 'dom');
+    this.express(slot.view, 'dom', s.cut);
     const p = s.world.player;
     let want: THREE.Vector3;
     let yaw: number;
@@ -684,7 +692,7 @@ export class Stage {
       actors: [...this.slots].map(([key, v]) => {
         v.view.group.updateMatrixWorld(true);
         const b = new THREE.Box3().setFromObject(v.view.body, true);
-        return { key, model: v.view.id, anim: v.view.anim.name, bottom: b.min.y, top: b.max.y, floor: this.level.geo.height(v.view.group.position) };
+        return { key, model: v.view.id, anim: v.view.anim.name, bottom: b.min.y, top: b.max.y, floor: this.level.geo.height(v.view.group.position), face: v.view.faceNow(c) };
       }),
     };
   }

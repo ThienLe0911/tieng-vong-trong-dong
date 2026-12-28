@@ -6,12 +6,15 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
+import { measure, type Measure } from './do-hinh.ts';
 import { ActorView, crackedAt, type ModelLibrary } from '../../src/render/models.ts';
 
 const DIR = 'public/models/';
 /** Số đo của bản trước nâng cấp, lấy từ file GLB ở commit gộp PR đầu tiên. */
 const goc = JSON.parse(readFileSync('tests/unit/nang-cap-goc.json', 'utf8')) as {
   frozen: Record<string, string>;
+  /** An đã duyệt ở CHG-02, lúc mặt bình thường. */
+  an: Measure;
   before: Record<string, { height: number; tris: number; clips: Record<string, { dur: number; bones: Record<string, number[]> }> }>;
 };
 type Id = string;
@@ -114,9 +117,17 @@ describe('Nâng cấp hình nhân vật', () => {
     expect(files.map((f) => f.slice(0, -4)).sort()).toEqual([...ALL].sort());
     expect(readdirSync(DIR).reduce((n, f) => n + statSync(DIR + f).size, 0)).toBeLessThan(6 * 1024 * 1024);
   });
-  it('[HA-13] file An và Mộc Tinh đã duyệt giữ nguyên từng byte', () => {
-    const now = Object.fromEntries(['an.glb', 'moc-tinh.glb'].map((f) => [f, createHash('sha256').update(readFileSync(DIR + f)).digest('hex')]));
-    expect(now).toEqual(goc.frozen);
+  it('[HA-13] file Mộc Tinh đã duyệt giữ nguyên từng byte', () => {
+    expect({ 'moc-tinh.glb': createHash('sha256').update(readFileSync(`${DIR}moc-tinh.glb`)).digest('hex') }).toEqual(goc.frozen);
+  });
+  it('[HA-13] An lúc mặt bình thường giữ nguyên hình đã duyệt', async () => {
+    const now = measure(await doc('an'));
+    expect(Object.keys(now).sort()).toEqual(Object.keys(goc.an).sort());
+    for (const [m, was] of Object.entries(goc.an)) {
+      expect(now[m]!.tris, m).toBe(was.tris);
+      expect(Math.abs(now[m]!.area / was.area - 1), `${m} diện tích`).toBeLessThan(0.003);
+      now[m]!.center.forEach((v, i) => expect(Math.abs(v - was.center[i]!), `${m} tâm`).toBeLessThan(0.001));
+    }
   });
 
   it('[HA-15] giáp Cụ Trầm, mặt nạ Vô Thanh có mảnh lành và khe nứt tách riêng, nhân vật khác không có', async () => {
@@ -166,7 +177,11 @@ describe('Nâng cấp hình nhân vật', () => {
     for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { expect(apart(s[i]!, s[j]!), `${ids[i]} và ${ids[j]}`).toBeGreaterThan(min); }
   });
   it('[HA-16] bà cụ cùng khổ người với chị hàng rau nhưng không phải bản đổi màu: khuôn mặt, tóc và đồ mang theo khác', async () => {
-    const count = async (id: string) => Object.fromEntries((await doc(id)).listMeshes().flatMap((m) => m.listPrimitives()).map((p) => [p.getMaterial()!.getName(), p.getAttribute('POSITION')!.getCount()]));
+    const count = async (id: string) => {
+      const n: Record<string, number> = {};
+      for (const p of (await doc(id)).listMeshes().flatMap((m) => m.listPrimitives())) n[p.getMaterial()!.getName()] = (n[p.getMaterial()!.getName()] ?? 0) + p.getAttribute('POSITION')!.getCount();
+      return n;
+    };
     const [nu, ba] = [await count('lang-nu'), await count('lang-ba')];
     expect(ba['nc-rom'], 'bà cụ không cắp giỏ').toBeUndefined();
     expect(ba['nc-toc']! / nu['nc-toc']!).not.toBeCloseTo(1, 1);

@@ -1,4 +1,7 @@
 /** Đốm, chim Lạc đồng hành bằng đồng với một cánh sứt, và hình nộm rơm để An tập đánh. */
+import * as THREE from 'three';
+import type { Shape } from '../../src/render/face.ts';
+import { bend } from './mien.ts';
 import { PI, TAU, arr, curve, vec, wide } from './people.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
@@ -22,14 +25,28 @@ export function buildDom(id: string): Sculpt {
     shape: (a, v) => 1 + 0.035 * Math.sin(v * 60 + Math.abs(Math.sin(a * 5)) * 2) * smooth(0.95, 0.8, v),
   });
   const H = vec(0, 0.192, 0.292);
-  for (const [dy, s, c] of [[0.004, 1, GOLD], [-0.012, 0.8, BR]] as const) p.tube('dong', [{ p: [0, H.y + dy, H.z + 0.02], r: [0.026 * s, 0.017 * s] }, { p: [0, H.y + dy * 1.4 - 0.004, H.z + 0.1], r: [0.014 * s, 0.01 * s] }, { p: [0, H.y + dy * 0.8 - 0.012, H.z + 0.22 * (0.75 + 0.25 * s)], r: [0.008 * s, 0.006 * s] }, { p: [0, H.y - 0.022, H.z + 0.318 * (0.8 + 0.2 * s)], r: 0.0015 }], { seg: 6, div: 6, w: W, front: [0, 1, 0], color: (_, v) => mix(c, DARK, 0.7 * smooth(0.5, 1, v)), group: 'mo' });
+  /** Xoay quanh trục ngang tại một điểm. */
+  const nod = (q: THREE.Vector3, o: THREE.Vector3, a: number) => q.sub(o).applyAxisAngle(vec(1, 0, 0), a).add(o);
+  for (const [dy, s, c] of [[0.004, 1, GOLD], [-0.012, 0.8, BR]] as const) {
+    p.tube('dong', [{ p: [0, H.y + dy, H.z + 0.02], r: [0.026 * s, 0.017 * s] }, { p: [0, H.y + dy * 1.4 - 0.004, H.z + 0.1], r: [0.014 * s, 0.01 * s] }, { p: [0, H.y + dy * 0.8 - 0.012, H.z + 0.22 * (0.75 + 0.25 * s)], r: [0.008 * s, 0.006 * s] }, { p: [0, H.y - 0.022, H.z + 0.318 * (0.8 + 0.2 * s)], r: 0.0015 }], { seg: 6, div: 6, w: W, front: [0, 1, 0], color: (_, v) => mix(c, DARK, 0.7 * smooth(0.5, 1, v)), group: 'mo' });
+    bend(p, (e, q) => nod(q, vec(0, H.y, H.z + 0.02), e === 'noi' ? (dy < 0 ? 0.3 : -0.07) : e === 'ngac' && dy < 0 ? 0.16 : 0));
+  }
   for (const s of [1, -1]) {
     // Mắt tròn sáng có vành, trông lúc nào cũng hơi giận dỗi.
     const E = vec(s * 0.04, H.y + 0.008, H.z + 0.008);
     p.tube('dong', Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * TAU; return { p: [E.x - s * 0.001, E.y + Math.sin(a) * 0.018, E.z + Math.cos(a) * 0.018] as V3, r: 0.0045 }; }), { seg: 4, div: 10, w: W, color: GOLD, front: [1, 0, 0], ao: 0 });
+    const wink = (e: Shape, q: THREE.Vector3) => { const k = e === 'nham' ? 0.12 : e === 'cuoi' ? 0.7 : e === 'gian' ? 0.75 : e === 'ngac' ? 1.18 : 1; q.y = E.y + (q.y - E.y) * k - (k < 1 ? 0.004 * (1 - k) : 0); return q; };
     p.blob('dong', arr(E), [0.008, 0.0145, 0.0145], { color: LIT, glow: 1, w: W, detail: 1, ao: 0 });
+    bend(p, wink);
     p.blob('dong', [E.x + s * 0.006, E.y + 0.001, E.z + 0.004], [0.004, 0.007, 0.007], { color: '#0a1a1c', w: W, detail: 1, ao: 0 });
+    bend(p, wink);
     p.tube('dong', [{ p: [E.x + s * 0.002, E.y + 0.026, E.z - 0.022], r: 0.004 }, { p: [E.x + s * 0.006, E.y + 0.019, E.z + 0.006], r: 0.0065 }, { p: [E.x - s * 0.008, E.y + 0.01, E.z + 0.028], r: 0.003 }], { seg: 4, div: 3, w: W, color: DARK, ao: 0, front: [0, 1, 0] });
+    // Gờ mày nhấc lên khi vui hay ngạc nhiên, chúi xuống khi giận, đầu mày nhấc khi buồn.
+    bend(p, (e, q) => {
+      if (e === 'ngac' || e === 'cuoi') q.y += e === 'ngac' ? 0.011 : 0.006;
+      if (e === 'nham') q.y -= 0.007;
+      return e === 'gian' ? nod(q, E, 0.3) : e === 'buon' ? nod(q, vec(E.x, E.y + 0.012, E.z - 0.012), -0.5) : q;
+    });
     // Chân co dưới bụng.
     p.tube('dong', [{ p: [s * 0.045, -0.07, -0.03], r: 0.016 }, { p: [s * 0.05, -0.098, -0.07], r: 0.009 }, { p: [s * 0.05, -0.1, -0.15], r: 0.007 }], { seg: 5, div: 3, w: W, color: BR, front: [0, 1, 0], group: 'chan' });
     for (let i = 0; i < 3; i++) p.tube('dong', [{ p: [s * 0.05, -0.1, -0.15], r: 0.006 }, { p: [s * (0.05 + (i - 1) * 0.02), -0.106, -0.2], r: 0.001 }], { seg: 4, div: 1, w: W, color: GOLD, front: [0, 1, 0], group: 'chan' });

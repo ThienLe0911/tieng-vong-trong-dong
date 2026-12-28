@@ -1,6 +1,7 @@
 /** An: thợ đúc đồng 19 tuổi. Áo chàm xắn tay, tạp dề da cháy sém, tóc búi, dùi trống đồng. */
 import * as THREE from 'three';
 import { HUMAN, humanBones, humanClips } from './human.ts';
+import { moves, type Moves } from './mien.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Key, type Tone, type Vert, type Weights } from './sculpt.ts';
 
@@ -319,6 +320,7 @@ function head(p: Sculpt, C: THREE.Vector3) {
     P.addScaledVector(d, k * F + off);
     return P.add(C);
   };
+  const M = moves(surf, { x: 0.395, y: 0.005, w: 0.198, h: 0.118, low: 0.084, tilt: 0.022, lid: [0, 0] }, 0.185);
   p.grid('da', 24, 15, (u, v) => {
     const t = (u - 0.5) * 2;
     const lon = (0.62 * t + 0.38 * t * t * t) * 2.1;
@@ -326,20 +328,20 @@ function head(p: Sculpt, C: THREE.Vector3) {
     const blush = (bump(lon - 0.62, 0.22) + bump(lon + 0.62, 0.22)) * bump(lat + 0.27, 0.15);
     const nose = bump(lon, 0.16) * bump(lat + 0.24, 0.12);
     const sock = (bump(lon - 0.4, 0.22) + bump(lon + 0.4, 0.22)) * bump(lat - 0.07, 0.1);
-    return { p: surf(lon, lat), c: mix(mix(SKIN, '#d9694a', blush * 0.45 + nose * 0.35), SKIN_WARM, sock * 0.45 + 0.55 * smooth(-0.75, -1.2, lat)), w, uv: [lon * 0.11, lat * 0.13] };
+    return { p: surf(lon, lat), mien: M.skin(lon, lat, 0), c: mix(mix(SKIN, '#d9694a', blush * 0.45 + nose * 0.35), SKIN_WARM, sock * 0.45 + 0.55 * smooth(-0.75, -1.2, lat)), w, uv: [lon * 0.11, lat * 0.13] };
   }, { group: g, ao: 0.7, flip: true });
   // Hình phẳng dán trên mặt: toạ độ (lon, lat).
-  const patch = (mat: string, cx: number, cy: number, ring: (a: number) => [number, number], n: number, off: number, color: (k: number, a: number) => Tone, glow = 0) => {
-    const V0: Vert = { p: surf(cx, cy, off * 1.25), c: color(0, 0), w, g: glow };
+  const patch = (mat: string, cx: number, cy: number, ring: (a: number) => [number, number], n: number, off: number, color: (k: number, a: number) => Tone, glow = 0, move: Moves = M.skin) => {
+    const V0: Vert = { p: surf(cx, cy, off * 1.25), mien: move(cx, cy, off * 1.25), c: color(0, 0), w, g: glow };
     const V1 = Array.from({ length: n + 1 }, (_, i) => {
       const a = (i / n) * PI * 2;
       const [x, y] = ring(a);
-      return { p: surf(cx + x, cy + y, off), c: color(1, a), w, g: glow } satisfies Vert;
+      return { p: surf(cx + x, cy + y, off), mien: move(cx + x, cy + y, off), c: color(1, a), w, g: glow } satisfies Vert;
     });
     p.faces(mat, Array.from({ length: n }, (_, i) => [V0, V1[i]!, V1[i + 1]!]), { crease: 80, ao: 0, group: g });
   };
   /** Vệt cong dày mỏng khác nhau: mi, mày, môi. */
-  const stroke = (pts: [x: number, y: number, h: number][], n: number, off: number, color: Tone, mat = 'toc') =>
+  const stroke = (pts: [x: number, y: number, h: number][], n: number, off: number, color: Tone, mat = 'toc', move: Moves = M.skin) =>
     p.grid(mat, n, 1, (u, v) => {
       const f = u * (pts.length - 1);
       const i = Math.min(pts.length - 2, Math.floor(f));
@@ -347,28 +349,29 @@ function head(p: Sculpt, C: THREE.Vector3) {
       const e = t * t * (3 - 2 * t);
       const [a, b] = [pts[i]!, pts[i + 1]!];
       const [x, y, h] = [0, 1, 2].map((k) => a[k]! + (b[k]! - a[k]!) * (k ? e : t)) as [number, number, number];
-      return { p: surf(x, y + (v - 0.5) * h, off), c: color, w };
+      return { p: surf(x, y + (v - 0.5) * h, off), mien: move(x, y + (v - 0.5) * h, off, v), c: color, w };
     }, { ao: 0, group: g, crease: 80, flip: pts[pts.length - 1]![0] > pts[0]![0] });
   for (const s of [1, -1]) {
     const ex = 0.395 * s;
     const ey = 0.005;
+    const Y = M.eye(s);
     const lid = (a: number): [number, number] => [Math.cos(a) * 0.198, Math.sin(a) * (Math.sin(a) > 0 ? 0.118 : 0.084) + 0.022 * Math.cos(a) * s];
-    patch('da', ex, ey, lid, 14, 0.0022, (k) => (k ? '#d9cdbd' : '#fbf5ea'), 0.12);
-    patch('da', ex - 0.012 * s, ey + 0.006, (a) => [Math.cos(a) * 0.1, Math.sin(a) * 0.104], 12, 0.0036, (k, a) => (k ? '#2a130a' : mix('#8a4a20', '#2a130a', a)), 0.05);
-    patch('da', ex - 0.012 * s, ey + 0.006, (a) => [Math.cos(a) * 0.05, Math.sin(a) * 0.056], 8, 0.0046, () => '#0c0605');
-    patch('da', ex + 0.016, ey + 0.04, (a) => [Math.cos(a) * 0.027, Math.sin(a) * 0.029], 6, 0.0056, () => '#ffffff', 0.7);
+    patch('da', ex, ey, lid, 14, 0.0022, (k) => (k ? '#d9cdbd' : '#fbf5ea'), 0.12, Y.white);
+    patch('da', ex - 0.012 * s, ey + 0.006, (a) => [Math.cos(a) * 0.1, Math.sin(a) * 0.104], 12, 0.0036, (k, a) => (k ? '#2a130a' : mix('#8a4a20', '#2a130a', a)), 0.05, Y.ball);
+    patch('da', ex - 0.012 * s, ey + 0.006, (a) => [Math.cos(a) * 0.05, Math.sin(a) * 0.056], 8, 0.0046, () => '#0c0605', 0, Y.ball);
+    patch('da', ex + 0.016, ey + 0.04, (a) => [Math.cos(a) * 0.027, Math.sin(a) * 0.029], 6, 0.0056, () => '#ffffff', 0.7, Y.ball);
     const X = (k: number) => ex + k * 0.203 * s;
-    stroke([[X(-1.02), ey - 0.022, 0.012], [X(-0.55), ey + 0.08, 0.034], [X(0), ey + 0.122, 0.042], [X(0.6), ey + 0.104, 0.048], [X(1.2), ey + 0.06, 0.018]], 10, 0.005, '#140c0a');
-    stroke([[X(-0.6), ey - 0.076, 0.006], [X(0.2), ey - 0.093, 0.01], [X(0.95), ey - 0.03, 0.012]], 6, 0.0032, '#8a4a34', 'da');
+    stroke([[X(-1.02), ey - 0.022, 0.012], [X(-0.55), ey + 0.08, 0.034], [X(0), ey + 0.122, 0.042], [X(0.6), ey + 0.104, 0.048], [X(1.2), ey + 0.06, 0.018]], 10, 0.005, '#140c0a', 'toc', Y.lash);
+    stroke([[X(-0.6), ey - 0.076, 0.006], [X(0.2), ey - 0.093, 0.01], [X(0.95), ey - 0.03, 0.012]], 6, 0.0032, '#8a4a34', 'da', Y.under);
     stroke([[0.16 * s, 0.222, 0.036], [0.36 * s, 0.272, 0.052], [0.57 * s, 0.268, 0.04], [0.74 * s, 0.21, 0.012]], 7, 0.0038, '#2a1c18');
     p.blob('da', [C.x + 0.105 * s, C.y - 0.012, C.z - 0.012], [0.013, 0.031, 0.02], { color: (d) => mix(SKIN, SKIN_WARM, 0.35 + 0.5 * Math.max(0, d.z)), w, detail: 1, group: g });
     p.blob('dong', [C.x + 0.111 * s, C.y - 0.05, C.z - 0.006], 0.009, { color: GOLD, w, detail: 0, ao: 0, crease: 0 });
     // Bóng cánh mũi.
     patch('da', 0.052 * s, -0.292, (a) => [Math.cos(a) * 0.022, Math.sin(a) * 0.013], 6, 0.0012, () => '#8f4f36');
   }
-  stroke([[-0.185, -0.488, 0.008], [-0.09, -0.468, 0.036], [0, -0.478, 0.028], [0.09, -0.468, 0.036], [0.185, -0.488, 0.008]], 10, 0.0022, '#a8483a', 'da');
-  stroke([[-0.165, -0.502, 0.008], [0, -0.53, 0.052], [0.165, -0.502, 0.008]], 8, 0.0026, '#c4604c', 'da');
-  stroke([[-0.2, -0.488, 0.01], [-0.08, -0.497, 0.009], [0.08, -0.497, 0.009], [0.2, -0.488, 0.01]], 8, 0.0044, '#5c211b', 'da');
+  stroke([[-0.185, -0.488, 0.008], [-0.09, -0.468, 0.036], [0, -0.478, 0.028], [0.09, -0.468, 0.036], [0.185, -0.488, 0.008]], 10, 0.0022, '#a8483a', 'da', M.upperLip);
+  stroke([[-0.165, -0.502, 0.008], [0, -0.53, 0.052], [0.165, -0.502, 0.008]], 8, 0.0026, '#c4604c', 'da', M.lowerLip);
+  stroke([[-0.2, -0.488, 0.01], [-0.08, -0.497, 0.009], [0.08, -0.497, 0.009], [0.2, -0.488, 0.01]], 8, 0.0044, '#5c211b', 'da', M.gap);
 
   // ---------- Tóc chải ngược về búi ----------
   const pole = new THREE.Vector3(0, 0.8, -0.6).normalize();

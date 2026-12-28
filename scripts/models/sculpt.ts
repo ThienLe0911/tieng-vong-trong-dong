@@ -1,7 +1,8 @@
 /** Bộ nặn: khối thuôn liền mạch, trọng số xương mượt, màu và độ khuất theo từng đỉnh. */
-import type { Transform } from '@gltf-transform/core';
+import type { Material, Transform } from '@gltf-transform/core';
 import { weld } from '@gltf-transform/functions';
 import * as THREE from 'three';
+import { SHAPES } from '../../src/render/face.ts';
 import { Puppet, type Fill, type V3 } from './rig.ts';
 
 export type Weights = [bone: string, k: number][];
@@ -15,6 +16,8 @@ export interface Vert {
   uv?: [number, number];
   /** Chỗ của đỉnh trong dáng phụ, tính theo toạ độ nhân vật lúc đang ở tư thế đó. */
   alt?: THREE.Vector3;
+  /** Chỗ của đỉnh ở từng sắc mặt, theo thứ tự SHAPES. */
+  mien?: THREE.Vector3[];
 }
 export interface SkinOpt {
   /** Góc (độ) lớn hơn mức này thì thành cạnh sắc. 0 là phẳng từng mặt. */
@@ -118,6 +121,7 @@ export class Sculpt extends Puppet {
       if (seen.has(v)) continue;
       seen.add(v);
       v.p.multiplyScalar(k);
+      for (const q of v.mien ?? []) q.multiplyScalar(k);
       if (v.uv) v.uv = [v.uv[0] * k, v.uv[1] * k];
     }
     for (const b of this.bones) b.pos = [b.pos[0] * k, b.pos[1] * k, b.pos[2] * k];
@@ -131,7 +135,7 @@ export class Sculpt extends Puppet {
     const map = new Map<Vert, Vert>();
     const copy = (v: Vert) => {
       let n = map.get(v);
-      if (!n) map.set(v, (n = { ...v, w, p: v.p.clone().multiplyScalar(k).add(V(at)), ...(v.uv ? { uv: [v.uv[0] * k, v.uv[1] * k] as [number, number] } : {}) }));
+      if (!n) map.set(v, (n = { ...v, w, p: v.p.clone().multiplyScalar(k).add(V(at)), ...(v.mien ? { mien: v.mien.map((q) => q.clone().multiplyScalar(k).add(V(at))) } : {}), ...(v.uv ? { uv: [v.uv[0] * k, v.uv[1] * k] as [number, number] } : {}) }));
       return n;
     };
     for (const s of o.shells) this.shells.push({ ...s, group: `ghep-${s.group}`, tris: s.tris.map((t) => ({ v: [copy(t.v[0]), copy(t.v[1]), copy(t.v[2])] })) });
@@ -181,6 +185,12 @@ export class Sculpt extends Puppet {
       const k = smooth(y0, y1, v.p.y);
       v.w = [[lo, 1 - k], [hi, k]];
     }
+    return this;
+  }
+
+  /** Cho khối vừa thêm đi theo sắc mặt: từ chỗ lúc thường ra chỗ ở từng sắc mặt. */
+  express(at: (p: THREE.Vector3) => THREE.Vector3[]) {
+    for (const t of this.shells[this.shells.length - 1]!.tris) for (const v of t.v) v.mien ??= at(v.p);
     return this;
   }
 
@@ -264,11 +274,20 @@ export class Sculpt extends Puppet {
     return [weld()];
   }
 
-  protected override fill({ doc, buf, mesh, index, rigged }: Fill) {
+  protected override fill({ doc, buf, mesh, face, index, rigged }: Fill) {
     const occ = this.occlusion();
-    const byMat = new Map<string, Shell[]>();
-    for (const s of this.shells) byMat.set(s.mat, [...(byMat.get(s.mat) ?? []), s]);
-    for (const [name, shells] of byMat) {
+    // Phần mặt có hình phụ nằm ở lưới riêng, để phần thân không phải chở theo.
+    const parts = new Map<string, { name: string; shells: Shell[]; mien: boolean }>();
+    for (const s of this.shells) {
+      const mien = s.tris.some((t) => t.v.some((v) => v.mien));
+      const key = `${s.mat}${mien ? '*' : ''}`;
+      const e = parts.get(key);
+      if (e) e.shells.push(s);
+      else parts.set(key, { name: s.mat, shells: [s], mien });
+    }
+    const mats = new Map<string, Material>();
+    for (const { name, shells, mien } of parts.values()) {
+      const looks: number[][] = SHAPES.map(() => []);
       const pos: number[] = [];
       const nor: number[] = [];
       const col: number[] = [];
@@ -298,13 +317,15 @@ export class Sculpt extends Puppet {
               jo.push(w[k] ? index.get(w[k]![0])! : 0);
               we.push(w[k] ? w[k]![1] / sum : 0);
             }
+            if (mien) SHAPES.forEach((_, k) => { const q = v.mien?.[k]; looks[k]!.push(...(q ? [q.x - v.p.x, q.y - v.p.y, q.z - v.p.z] : [0, 0, 0])); });
             const o = moved && v.alt ? this.offset(v, n, M[i * 3 + j]!, w.map(([b, k]) => [b, k / sum])) : null;
             altP.push(...(o ? o.p.toArray() : [0, 0, 0]));
             altN.push(...(o ? o.n.toArray() : [0, 0, 0]));
           }),
         );
       }
-      const mat = doc.createMaterial(`nc-${name}`).setRoughnessFactor(ROUGH[name]!).setMetallicFactor(['dong', 'lanh', 'nut'].includes(name) ? 0.8 : 0).setDoubleSided(THIN.includes(name));
+      const mat = mats.get(name) ?? doc.createMaterial(`nc-${name}`).setRoughnessFactor(ROUGH[name]!).setMetallicFactor(['dong', 'lanh', 'nut'].includes(name) ? 0.8 : 0).setDoubleSided(THIN.includes(name));
+      mats.set(name, mat);
       const acc = (type: 'VEC2' | 'VEC3' | 'VEC4', a: Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf);
       const prim = doc
         .createPrimitive()
@@ -314,8 +335,9 @@ export class Sculpt extends Puppet {
         .setAttribute('COLOR_0', acc('VEC4', new Float32Array(col)))
         .setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(uv)));
       if (rigged) prim.setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(jo))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(we)));
-      if (this.pose) prim.addTarget(doc.createPrimitiveTarget('dang-phu').setAttribute('POSITION', acc('VEC3', new Float32Array(altP))).setAttribute('NORMAL', acc('VEC3', new Float32Array(altN))));
-      mesh.addPrimitive(prim);
+      if (mien) SHAPES.forEach((s, k) => prim.addTarget(doc.createPrimitiveTarget(s).setAttribute('POSITION', acc('VEC3', new Float32Array(looks[k]!)))));
+      else if (this.pose) prim.addTarget(doc.createPrimitiveTarget('dang-phu').setAttribute('POSITION', acc('VEC3', new Float32Array(altP))).setAttribute('NORMAL', acc('VEC3', new Float32Array(altN))));
+      (mien ? face : mesh).addPrimitive(prim);
     }
   }
 

@@ -4,6 +4,7 @@ import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, resample } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import * as THREE from 'three';
+import { SHAPES } from '../../src/render/face.ts';
 
 export type V3 = [number, number, number];
 export interface Bone {
@@ -30,6 +31,8 @@ export interface Fill {
   doc: Document;
   buf: GBuffer;
   mesh: Mesh;
+  /** Phần mặt có các hình phụ theo sắc mặt. */
+  face: Mesh;
   /** Vị trí xương lúc nghỉ, toạ độ của nhân vật. */
   world: Map<string, THREE.Vector3>;
   index: Map<string, number>;
@@ -111,9 +114,15 @@ export class Puppet {
     const rigged = this.clips.length > 0;
     const index = new Map(this.bones.map((b, i) => [b.name, i]));
     const mesh = doc.createMesh(this.name);
-    this.fill({ doc, buf, mesh, world, index, rigged });
+    const face = doc.createMesh(`${this.name}-mat`);
+    this.fill({ doc, buf, mesh, face, world, index, rigged });
     const body = doc.createNode(`${this.name}-mesh`).setMesh(mesh);
     scene.addChild(body);
+    const front = face.listPrimitives().length ? doc.createNode(`${this.name}-mat`).setMesh(face) : null;
+    if (front) {
+      face.setWeights(SHAPES.map(() => 0)).setExtras({ targetNames: [...SHAPES] });
+      scene.addChild(front);
+    } else face.dispose();
     if (rigged) {
       scene.addChild(nodes.get(this.bones[0]!.name)!);
       const inv = new Float32Array(this.bones.length * 16);
@@ -124,6 +133,7 @@ export class Puppet {
       const skin = doc.createSkin(this.name).setInverseBindMatrices(doc.createAccessor().setType('MAT4').setArray(inv).setBuffer(buf));
       for (const b of this.bones) skin.addJoint(nodes.get(b.name)!);
       body.setSkin(skin);
+      front?.setSkin(skin);
       if (this.moulded.length) mesh.setWeights([0]);
       for (const c of this.clips) this.writeClip(doc, buf, nodes, c, body);
     }

@@ -61,7 +61,7 @@ describe('Lời thoại', () => {
 });
 
 describe('Chạy cảnh', () => {
-  const line = (text: string): Step => ({ k: 'line', who: 'an', text });
+  const line = (text: string): Step => ({ k: 'line', who: 'an', look: 'thuong', text });
   it('[CT-03] sang câu bằng một lần bấm; giữ phím không nhảy nhiều câu', () => {
     const { c, run } = make([line('một'), line('hai'), line('ba')]);
     run(0.3);
