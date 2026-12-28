@@ -28,6 +28,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 ## Test đã sửa và lý do
 
 - `[HA-09]` đổi theo CHG-01: trước đòi `source` là `meshy` và đang ghi "Chưa đạt"; nay kiểm mọi nhân vật dùng bản chính thức dựng bằng code, file có thật, có hình riêng, và menu không còn báo bản dựng thử. Người dùng đổi yêu cầu, không phải đổi test cho xanh.
+- `[HA-03]` ải 2 từng đỏ trên CI: khi phi, Bóng Cáo nhấc cả bốn chân cao 21 cm, quá mốc 20 cm, nhưng chỉ lộ khi đo trúng nhịp đó. Giữ nguyên mốc, siết ca đo model còn 17 cm và đo dày gấp đôi để luôn bắt được, rồi sửa nhịp phi.
 - `[HA-03]` thêm ca đo chân của từng model ở động tác đứng, đi, chạy. Ca này phát hiện búa của Giáp Đồng cắm nửa mét xuống đất khi đi; đã sửa model.
 - `[HA-03]` lúc đầu báo lún 22 m vì phép đo đọc ma trận xương của khung hình trước. Sửa phép đo (`Stage.inspect`), không sửa game.
 - `[HA-03]` lúc đầu đòi mọi nhân vật có tên động tác. Theo spec, Đốm, Ngư Tinh, Nấm Câm, Màn Câm chuyển động bằng code, nên ca chỉ xét dạng có xương. Ngưỡng lún tính theo chiều cao, vì rễ của Mộc Tinh cao 5 m cắm nhẹ xuống đất.

@@ -45,12 +45,12 @@ describe('Model', () => {
         if (!clip) continue;
         const mixer = new THREE.AnimationMixer(g.scene);
         mixer.clipAction(clip).play();
-        for (let i = 0; i < 12; i++) {
-          mixer.setTime((clip.duration * i) / 12);
+        for (let i = 0; i < 24; i++) {
+          mixer.setTime((clip.duration * i) / 24);
           g.scene.updateMatrixWorld(true);
           const b = new THREE.Box3().setFromObject(g.scene, true);
           const h = b.max.y - b.min.y;
-          if (b.min.y < -0.04 - 0.04 * h || b.min.y > 0.25) bad.push(`${id} ${name}: ${b.min.y.toFixed(2)}`);
+          if (b.min.y < -0.04 - 0.04 * h || b.min.y > 0.17) bad.push(`${id} ${name}: ${b.min.y.toFixed(2)}`);
         }
         mixer.stopAllAction();
       }
