@@ -171,6 +171,7 @@ const RUNG: LevelScript = {
     fx('dong-dat'),
     N('Cây chiên đàn giữa rừng cựa mình, nhổ rễ đứng dậy. Mảnh trống găm trong ngực.'),
     cam(null),
+    anim('moc-tinh', 'idle'),
     L('moc-tinh', 'gian', 'TRẢ… LẠI… IM… LẶNG…'),
   ],
   bossOutro: [
@@ -266,6 +267,7 @@ const GHENH: LevelScript = {
     put('ngu-tinh', ['boss', 0, -16.2], { face: 0 }),
     fx('dong-dat'),
     wait(0.6),
+    cam(null),
     L('ngu-tinh', 'gian', 'BIỂN. PHẢI. NGỦ.'),
   ],
   bossOutro: [

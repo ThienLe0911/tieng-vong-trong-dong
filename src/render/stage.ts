@@ -283,7 +283,7 @@ export class Stage {
 
     // Camera.
     if (menu) this.rig.menu(this.level, { x: 0, y: 0, z: -6 }, dt);
-    else if (cut) this.rig.scene(this.level, cut, (a) => this.heightOf(a.id), (a) => this.lib.get(ALIAS[a.id] ?? a.id).face, (p) => s.height(p), focus, dt, extra);
+    else if (cut) this.rig.scene(this.level, cut, (a) => this.heightOf(a.id), (a) => this.lib.get(ALIAS[a.id] ?? a.id).face, (a) => this.slots.get(`u:${a.id}`)?.view.bigFace() ?? null, (p) => s.height(p), focus, dt, extra);
     else {
       const b = w.boss;
       this.rig.play(this.level, focus, b ? { height: this.heightOf(b.id), near: dist(b, w.player) } : null, dt);

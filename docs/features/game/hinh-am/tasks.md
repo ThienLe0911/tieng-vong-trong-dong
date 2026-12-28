@@ -8,6 +8,7 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] CHG-03: nâng cấp hình 17 nhân vật còn lại, thêm bà cụ riêng, giáp và mặt nạ nứt theo giai đoạn, nạp sẵn chất liệu khi vào ải
 - [x] CHG-04: dáng váy riêng khi Ngân ngồi, sửa mảng váy bị nhạt khi bước
 - [x] CHG-05: sáu hình mặt phụ, sắc mặt theo từng câu, miệng theo từng tiếng, máy quay gần mặt người nói
+- [x] CHG-06: miệng và sắc mặt của Mộc Tinh, Ngư Tinh, máy quay nhắm vào mặt boss
 - [x] Manifest, nạp model, khối thay thế khi hỏng file
 - [x] Sáu bối cảnh
 - [x] Camera theo người chơi và camera cảnh truyện

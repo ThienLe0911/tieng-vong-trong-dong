@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -12,9 +11,8 @@ import { ActorView, crackedAt, type ModelLibrary } from '../../src/render/models
 const DIR = 'public/models/';
 /** Số đo của bản trước nâng cấp, lấy từ file GLB ở commit gộp PR đầu tiên. */
 const goc = JSON.parse(readFileSync('tests/unit/nang-cap-goc.json', 'utf8')) as {
-  frozen: Record<string, string>;
-  /** An đã duyệt ở CHG-02, lúc mặt bình thường. */
-  an: Measure;
+  /** Hình đã duyệt trước khi có biểu cảm, lúc mặt bình thường. */
+  thuong: Record<string, Measure>;
   before: Record<string, { height: number; tris: number; clips: Record<string, { dur: number; bones: Record<string, number[]> }> }>;
 };
 type Id = string;
@@ -117,14 +115,13 @@ describe('Nâng cấp hình nhân vật', () => {
     expect(files.map((f) => f.slice(0, -4)).sort()).toEqual([...ALL].sort());
     expect(readdirSync(DIR).reduce((n, f) => n + statSync(DIR + f).size, 0)).toBeLessThan(6 * 1024 * 1024);
   });
-  it('[HA-13] file Mộc Tinh đã duyệt giữ nguyên từng byte', () => {
-    expect({ 'moc-tinh.glb': createHash('sha256').update(readFileSync(`${DIR}moc-tinh.glb`)).digest('hex') }).toEqual(goc.frozen);
-  });
-  it('[HA-13] An lúc mặt bình thường giữ nguyên hình đã duyệt', async () => {
-    const now = measure(await doc('an'));
-    expect(Object.keys(now).sort()).toEqual(Object.keys(goc.an).sort());
-    for (const [m, was] of Object.entries(goc.an)) {
-      expect(now[m]!.tris, m).toBe(was.tris);
+  it.each(['an', 'moc-tinh', 'ngu-tinh'])('[HA-13] %s lúc mặt bình thường giữ nguyên hình đã duyệt', async (id) => {
+    const now = measure(await doc(id));
+    const old = goc.thuong[id]!;
+    expect(Object.keys(now).sort()).toEqual(Object.keys(old).sort());
+    for (const [m, was] of Object.entries(old)) {
+      // Lửa trong họng Mộc Tinh: 14 tam giác, lúc ngậm miệng gần như không có diện tích.
+      expect(now[m]!.tris - was.tris, m).toBe(id === 'moc-tinh' && m === 'nc-vo-cay' ? 14 : 0);
       expect(Math.abs(now[m]!.area / was.area - 1), `${m} diện tích`).toBeLessThan(0.003);
       now[m]!.center.forEach((v, i) => expect(Math.abs(v - was.center[i]!), `${m} tâm`).toBeLessThan(0.001));
     }

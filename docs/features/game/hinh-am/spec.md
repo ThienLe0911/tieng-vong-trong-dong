@@ -46,19 +46,26 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-10. Bài hát của Đốm thiếu bốn nốt; Kết 2 đủ nốt.
 - HA-11. Mỗi model không vượt trần: An 10.000 tam giác, boss 14.000, Cụ Trầm và Ngân 10.000, dân làng 6.000, Đốm và mỗi quái 5.000, hình nộm 2.000; mỗi file dưới 600 KB, cả thư mục model dưới 6 MB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02, CHG-03).
 - HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03).
-- HA-13. File GLB của Mộc Tinh đã duyệt ở CHG-02 giữ nguyên từng byte (CHG-03). An lúc mặt bình thường giữ nguyên hình đã duyệt: cùng số tam giác, cùng diện tích và vị trí của từng chất liệu (CHG-05).
+- HA-13. An, Mộc Tinh và Ngư Tinh lúc mặt bình thường giữ nguyên hình đã duyệt: cùng số tam giác, cùng diện tích và vị trí của từng chất liệu (CHG-05, CHG-06). Riêng Mộc Tinh được thêm 14 tam giác lửa trong họng, lúc ngậm miệng thì giấu sau thớ gỗ.
 - HA-14. Mỗi nhân vật có chất liệu tách biệt cho từng phần (vải, da, tóc, đồng, đá, vỏ sò, lông, lửa, sương...). Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02, CHG-03).
 - HA-15. Giáp của Cụ Trầm nứt và lộ lửa đồng từ giai đoạn 2, mặt nạ Vô Thanh nứt từ giai đoạn 3; trước đó còn nguyên (CHG-03).
 - HA-16. Bốn người dân làng (bác hàng xóm, chị hàng rau, trai làng, bà cụ) khác nhau về tuổi, khuôn mặt và trang phục, không ai dùng chung file. Năm loại quái phân biệt được qua dáng (CHG-03).
 - HA-17. Khi Ngân ngồi (`sit`, `knock-sit`), váy phủ theo hai đùi và gối, võng ở giữa, gấu chạm đất; đứng dậy thì váy về dáng đứng (CHG-04).
-- HA-18. An, Cụ Trầm (cả lúc bị nhốt trong giáp), Ngân, bốn dân làng, Hồ Tinh và Đốm có đủ sáu hình mặt phụ: nói, cười, buồn, giận, ngạc nhiên, nhắm mắt. Trên mặt người, mỗi hình đổi đúng chỗ của nó: nói thì miệng mở, cười thì khóe miệng lên, buồn thì khóe miệng xuống và đầu mày lên, giận thì đầu mày xuống, ngạc nhiên thì cả mày lên, nhắm thì mắt khép. Không thêm tam giác (CHG-05).
+- HA-18. An, Cụ Trầm (cả lúc bị nhốt trong giáp), Ngân, bốn dân làng, Hồ Tinh, Đốm, Mộc Tinh và Ngư Tinh có đủ sáu hình mặt phụ: nói, cười, buồn, giận, ngạc nhiên, nhắm mắt. Trên mặt người, mỗi hình đổi đúng chỗ của nó: nói thì miệng mở, cười thì khóe miệng lên, buồn thì khóe miệng xuống và đầu mày lên, giận thì đầu mày xuống, ngạc nhiên thì cả mày lên, nhắm thì mắt khép. Không thêm tam giác (CHG-05). Mộc Tinh nói thì hàm gỗ hạ xuống, lộ lò than trong miệng. Ngư Tinh vốn há miệng: giận hay buồn thì hàm khép lên, mỗi tiếng lại há ra (CHG-06).
 - HA-19. Sắc mặt đi theo lời thoại: mỗi câu trong kịch bản dạng dữ liệu ghi sẵn sắc mặt của người nói, câu có ghi chú đổi giọng ("khóc, rồi cười") thì đổi mặt giữa câu. Miệng người đang nói mở theo từng tiếng của câu, ngậm ở dấu câu và ngậm hẳn trước khi câu tắt; người không nói thì ngậm. Dấu ba chấm không phải là tiếng (CHG-05).
-- HA-20. Trên màn hình, mặt chuyển dần chứ không giật, thỉnh thoảng chớp mắt, hết cảnh truyện thì về bình thường. Máy quay lúc một người có mặt đang nói đứng đủ gần để thấy nét mặt, không xuyên vật cản (CHG-05).
+- HA-20. Trên màn hình, mặt chuyển dần chứ không giật, thỉnh thoảng chớp mắt, hết cảnh truyện thì về bình thường. Máy quay lúc một người có mặt đang nói đứng đủ gần để thấy nét mặt, không xuyên vật cản (CHG-05). Với Mộc Tinh và Ngư Tinh, máy nhắm vào mặt chứ không lấy cả người (CHG-06).
 
 ## Out Of Scope
-Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ), Mộc Tinh, Ngư Tinh và quái. Khớp miệng theo từng âm vị, vì game không có giọng đọc.
+Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ) và quái. Khớp miệng theo từng âm vị, vì game không có giọng đọc.
 
 ## Change Log
+
+### CHG-06 (28/12/2026): Mộc Tinh và Ngư Tinh cử động miệng khi nói
+- **Trước:** hai boss này nói mà miệng đứng yên, máy quay đứng xa hơn 10 m. Câu "BIỂN. PHẢI. NGỦ." còn bị giữ ở góc xa của lời dẫn trước đó.
+- **Sau:** cả hai có sáu hình mặt phụ như các nhân vật khác, miệng theo từng tiếng, máy quay lại gần mặt.
+- **Lý do:** người dùng yêu cầu làm tiếp điểm tồn đọng của CHG-05.
+- **Tiêu chí:** HA-18, HA-19, HA-20 mở rộng cho hai boss. HA-13 thay khóa từng byte của `moc-tinh.glb` bằng khóa hình lúc mặt bình thường, áp dụng cho cả Ngư Tinh.
+- **Không đổi:** lời thoại, thời gian mỗi câu, luật chơi, động tác, chiều cao, ánh sáng, máy quay lúc đánh. Số tam giác giữ nguyên, trừ 14 tam giác lửa trong họng Mộc Tinh (tổng 13.999, dưới trần 14.000).
 
 ### CHG-05 (28/12/2026): biểu cảm mặt theo lời thoại
 - **Trước:** mặt nhân vật đứng yên suốt cảnh truyện, chỉ có phụ đề cho biết ai nói và nói với tâm trạng gì.

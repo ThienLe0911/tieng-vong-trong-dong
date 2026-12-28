@@ -4,7 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import type { Look } from '../core/data/script.ts';
-import { LOOKS, SHAPES, type Shape } from './face.ts';
+import { BIG_FACE, LOOKS, SHAPES, type Shape } from './face.ts';
 import { MOTIONS, type Motion } from './motion.ts';
 import { BEND, isSurface, surface } from './surface.ts';
 
@@ -292,6 +292,15 @@ export class ActorView {
     const head = (this.body.getObjectByName('head') ?? this.group).getWorldPosition(new THREE.Vector3());
     const to = Math.atan2(cam.x - head.x, cam.z - head.z) - this.group.rotation.y;
     return { ...this.mood, far: head.distanceTo(cam), aside: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(to), Math.cos(to)))) };
+  }
+  /** Mặt của boss lớn đang ở đâu trên màn chơi. */
+  bigFace() {
+    const f = BIG_FACE[this.id];
+    if (!f) return null;
+    this.group.updateMatrixWorld(true);
+    const from = (f.bone && this.body.getObjectByName(f.bone)) || this.group;
+    const p = from.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(...f.at).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.group.rotation.y));
+    return { x: p.x, y: p.y, z: p.z, far: f.far, up: f.up };
   }
   private face(dt: number) {
     if (!this.faces.length) return;

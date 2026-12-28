@@ -14,7 +14,7 @@ import { LOOKS, SHAPES, type Shape } from '../../src/render/face.ts';
 import { ActorView, type ModelLibrary } from '../../src/render/models.ts';
 
 const HUMANS = ['an', 'tram', 'ngan', 'hang-xom', 'lang-nu', 'lang-ba', 'lang-nam'];
-const FACES = [...HUMANS, 'cu-tram', 'ho-tinh', 'dom'];
+const FACES = [...HUMANS, 'cu-tram', 'ho-tinh', 'dom', 'moc-tinh', 'ngu-tinh'];
 
 async function load(id: string) {
   await MeshoptDecoder.ready;
@@ -30,7 +30,7 @@ const facesOf = (root: THREE.Object3D) => {
   });
   return out;
 };
-interface Dot { mat: string; ball: boolean; lon: number; lat: number; rest: THREE.Vector3; at: Record<Shape, THREE.Vector3> }
+interface Dot { mat: string; ball: boolean; glow: number; lon: number; lat: number; rest: THREE.Vector3; at: Record<Shape, THREE.Vector3> }
 /** Mọi đỉnh của mặt, chỗ lúc bình thường và ở từng sắc mặt. */
 async function dots(id: string): Promise<Dot[]> {
   const g = await load(id);
@@ -46,7 +46,7 @@ async function dots(id: string): Promise<Dot[]> {
     return Array.from({ length: m.geometry.getAttribute('position').count }, (_, i) => {
       const rest = read(i, null);
       const d = rest.clone().sub(C).divide(new THREE.Vector3(0.109, 0.134, 0.116)).normalize();
-      return { mat: (m.material as THREE.Material).name, ball: col.getW(i) < 0.97, lon: Math.atan2(d.x, d.z), lat: Math.asin(d.y), rest, at: Object.fromEntries(SHAPES.map((s) => [s, read(i, s)])) as Record<Shape, THREE.Vector3> };
+      return { mat: (m.material as THREE.Material).name, ball: col.getW(i) < 0.97, glow: 1 - col.getW(i), lon: Math.atan2(d.x, d.z), lat: Math.asin(d.y), rest, at: Object.fromEntries(SHAPES.map((s) => [s, read(i, s)])) as Record<Shape, THREE.Vector3> };
     });
   });
 }
@@ -97,8 +97,48 @@ describe('Hình mặt phụ', () => {
       expect(low, id).toBeLessThan(-0.015);
     }
   });
+  it('[HA-18] Mộc Tinh nói thì hàm gỗ hạ xuống, lộ than trong miệng, nửa mặt trên đứng yên', async () => {
+    const all = await dots('moc-tinh');
+    const drop = (ds: Dot[]) => mean(ds.map((d) => d.at.noi.y - d.rest.y));
+    const top = Math.max(...all.map((d) => d.rest.y));
+    const chin = all.filter((d) => d.rest.z > 0.45 && d.rest.y < top - 0.98);
+    const brow = all.filter((d) => d.rest.z > 0.4 && d.rest.y > top - 0.6);
+    const coal = all.filter((d) => d.glow > 0.72 && d.glow < 0.78);
+    for (const g of [chin, brow, coal]) expect(g.length, 'có đỉnh để đo').toBeGreaterThan(3);
+    expect(drop(chin)).toBeLessThan(-0.12);
+    expect(Math.abs(drop(brow))).toBeLessThan(0.005);
+    // Bề cao của dải lửa ở cột giữa.
+    const mid = Math.min(...coal.map((d) => Math.abs(d.rest.x)));
+    const tall = (s: Shape | null) => spread(coal.filter((d) => Math.abs(d.rest.x - coal.find((q) => Math.abs(q.rest.x) === mid)!.rest.x) < 0.01).map((d) => (s ? d.at[s] : d.rest).y));
+    expect(tall(null), 'ngậm miệng: lửa chỉ là sợi chỉ').toBeLessThan(0.03);
+    expect(tall('noi'), 'há miệng: lửa bùng lên').toBeGreaterThan(0.2);
+  });
+  it('[HA-18] Ngư Tinh giận hay buồn thì khép hàm, mỗi tiếng lại há ra; hàm trên đứng yên', async () => {
+    const all = await dots('ngu-tinh');
+    const tip = all.filter((d) => d.rest.z > 3.4 && d.rest.y < 0.3);
+    const snout = all.filter((d) => d.rest.z > 3.4 && d.rest.y > 1.1);
+    const move = (ds: Dot[], s: Shape) => (expect(ds.length, 'có đỉnh để đo').toBeGreaterThan(3), mean(ds.map((d) => d.at[s].y - d.rest.y)));
+    for (const s of ['gian', 'buon'] as const) {
+      expect(move(tip, s), `${s}: khép`).toBeGreaterThan(0.3);
+      expect(move(tip, s) + move(tip, 'noi'), `${s}: há khi nói`).toBeLessThan(0.05);
+    }
+    if (snout.length) expect(Math.abs(move(snout, 'noi'))).toBeLessThan(0.005);
+  });
+  it('[HA-18] hai boss nhắm thì mắt sáng khép lại thành khe', async () => {
+    for (const id of ['moc-tinh', 'ngu-tinh']) for (const s of [1, -1]) {
+      const eye = (await dots(id)).filter((d) => d.glow > 0.8 && d.rest.x * s > 0);
+      expect(eye.length, id).toBeGreaterThan(5);
+      // Mắt xếch nên khe mắt nằm nghiêng: trừ độ nghiêng rồi mới đo bề dày.
+      const thick = (ps: THREE.Vector3[]) => {
+        const [mx, my] = [mean(ps.map((q) => q.x)), mean(ps.map((q) => q.y))];
+        const k = mean(ps.map((q) => (q.x - mx) * (q.y - my))) / mean(ps.map((q) => (q.x - mx) ** 2));
+        return spread(ps.map((q) => q.y - my - k * (q.x - mx)));
+      };
+      expect(thick(eye.map((d) => d.at.nham)), id).toBeLessThan(0.45 * thick(eye.map((d) => d.rest)));
+    }
+  });
   it('[HA-18] nhân vật ngoài danh sách không mang hình mặt', async () => {
-    for (const id of ['vo-thanh', 'moc-tinh', 'ngu-tinh', 'ma-re']) expect(facesOf((await load(id)).scene)).toEqual([]);
+    for (const id of ['vo-thanh', 'man-cam', 'ma-re']) expect(facesOf((await load(id)).scene)).toEqual([]);
   });
 });
 

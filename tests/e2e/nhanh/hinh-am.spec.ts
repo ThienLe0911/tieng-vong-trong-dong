@@ -124,3 +124,37 @@ test('[HA-19][HA-20] cảnh mở đầu: người nói mở miệng, người ng
   expect(find('Thầy xem').seen['an']!.cuoi).toBeGreaterThan(0.9);
   expect(find('…Ừ. Đãng').seen['tram']!.buon).toBeGreaterThan(0.9);
 });
+
+for (const [L, id] of [[1, 'moc-tinh'], [3, 'ngu-tinh']] as const) {
+  test(`[HA-19][HA-20] ${id} mở miệng theo lời, đổi sắc mặt, máy quay lại gần`, async ({ game }) => {
+    await game.open(at(L, 'cp'));
+    await game.button(/Chơi tiếp/).click();
+    await game.run(`s.phase === 'scene' && s.actors.includes('${id}')`);
+    const rows = await game.hook<{ text: string; who: string; low: number; high: number; mood: number; far: number; aside: number }[]>(`
+      h.idle(1);
+      const out = [];
+      for (let i = 0; i < 60 * 30 && h.state().phase === 'scene'; i++) {
+        g.tick(); g.stage.update(g.session, 1 / 60, false);
+        const c = h.state().caption;
+        if (!c || i % 2) continue;
+        const k = h.inspect();
+        const a = k.actors.find((x) => x.model === '${id}');
+        if (!a) continue;
+        let b = out[out.length - 1];
+        if (!b || b.text !== c.text) out.push(b = { text: c.text, who: c.who || '', low: 9, high: 0, mood: 0, far: 99, aside: 0 });
+        b.low = Math.min(b.low, a.face.noi); b.high = Math.max(b.high, a.face.noi); b.mood = Math.max(b.mood, a.face.gian);
+        b.far = Math.min(b.far, a.face.far); b.aside = a.face.aside;
+      }
+      return out;`);
+    const said = rows.filter((r) => r.who === id);
+    expect(said.length, JSON.stringify(rows.map((r) => r.text))).toBe(1);
+    for (const r of said) {
+      expect(r.high, r.text).toBeGreaterThan(0.6);
+      expect(r.low, 'ngậm lại giữa các tiếng').toBeLessThan(0.25);
+      expect(r.mood, 'giận').toBeGreaterThan(0.9);
+      expect(r.far, 'máy quay gần mặt').toBeLessThan(9);
+      expect(r.aside, 'máy quay trước mặt').toBeLessThan(65);
+    }
+    for (const r of rows.filter((x) => x.who !== id)) expect(r.high, r.text).toBeLessThan(0.05);
+  });
+}
