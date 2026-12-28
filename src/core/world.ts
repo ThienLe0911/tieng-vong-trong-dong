@@ -31,12 +31,17 @@ export interface Player extends Vec {
   stage: number;
   /** Thời gian còn lại để nối đòn kế. */
   chain: number;
+  /** Còn bao lâu mới được ra đòn kế (tính từ lúc ra đòn trước). */
+  rest: number;
   cds: Record<CdKey, number>;
   guard: number;
   shield: number;
   moving: boolean;
   vx: number;
   vz: number;
+  /** Vận tốc bước chân do người chơi bấm (m/giây), để phần vẽ biết chân chạy hướng nào. */
+  gx: number;
+  gz: number;
   done: boolean;
   anim: Anim;
 }
@@ -196,12 +201,15 @@ export class World {
       t: 0,
       stage: 0,
       chain: 0,
+      rest: 0,
       cds: { dodge: 0, q: 0, e: 0, r: 0, f: 0 },
       guard: 0,
       shield: 0,
       moving: false,
       vx: 0,
       vz: 0,
+      gx: 0,
+      gz: 0,
       done: false,
       anim: { name: 'idle', seq: 0, dur: 0 },
     };
@@ -304,6 +312,8 @@ export class World {
     p.t = 0;
     p.done = false;
     p.vx = p.vz = 0;
+    p.gx = p.gz = 0;
+    p.rest = 0;
     this.setAnim(p, anim, dur);
   }
 
@@ -315,6 +325,7 @@ export class World {
     if (p.state === 'dead') return;
     p.t += STEP;
     p.chain = Math.max(0, p.chain - STEP);
+    p.rest = Math.max(0, p.rest - STEP);
 
     const len = Math.hypot(i.mx, i.mz);
     const mx = len > 1 ? i.mx / len : i.mx;
@@ -330,7 +341,7 @@ export class World {
     } else if (pressed) this.pending = { key: pressed, t: PLAYER.buffer };
 
     if (this.pending) {
-      this.tryAct(this.pending.key, want, moving);
+      this.tryAct(this.pending.key, want, moving, i.aim);
       if (this.pending) {
         this.pending.t -= STEP;
         if (this.pending.t <= 0) this.pending = null;
@@ -338,28 +349,38 @@ export class World {
     }
 
     p.moving = false;
+    p.gx = p.gz = 0;
     switch (p.state) {
       case 'free': {
         if (moving) {
           p.yaw = turn(p.yaw, want, 14 * STEP);
-          p.x += mx * PLAYER.speed * STEP;
-          p.z += mz * PLAYER.speed * STEP;
-          p.moving = true;
+          this.walk(mx * PLAYER.speed, mz * PLAYER.speed);
         }
         this.setAnim(p, moving ? 'run' : 'idle');
         break;
       }
       case 'attack': {
         const h = COMBO.hits[p.stage]!;
-        p.x += p.vx * STEP;
-        p.z += p.vz * STEP;
+        if (moving) {
+          // Hướng bấm thắng cú lao: chỉ mượn phần cú lao cùng chiều với hướng bấm.
+          const v = Math.max(PLAYER.speed * h.move * Math.min(1, len), (p.vx * mx + p.vz * mz) / Math.hypot(mx, mz));
+          const k = v / Math.hypot(mx, mz);
+          this.walk(mx * k, mz * k);
+          const t = this.aimTarget([p.yaw]);
+          p.yaw = turn(p.yaw, t ? yawTo(p, t) : want, 14 * STEP);
+        } else {
+          p.x += p.vx * STEP;
+          p.z += p.vz * STEP;
+        }
         if (p.t >= h.at) p.vx = p.vz = 0;
         if (!p.done && p.t >= h.at) {
           p.done = true;
           this.strikeArc(p, p.yaw, h.range, h.half, { dmg: h.dmg * this.dmgMul, kind: 'atk', from: p, stage: p.stage, knock: h.knock });
         }
-        if (p.t >= h.dur) {
-          p.chain = COMBO.window;
+        // Đã chạm rồi mà chỉ muốn đi thì bỏ phần thu đòn; `rest` giữ nhịp ra đòn như cũ.
+        const leave = p.done && moving && !i.attackHeld && this.pending?.key !== 'attack';
+        if (p.t >= h.dur || leave) {
+          p.chain = COMBO.window + Math.max(0, h.dur - p.t);
           p.stage = (p.stage + 1) % COMBO.hits.length;
           this.free();
         }
@@ -410,6 +431,15 @@ export class World {
     this.settle(p, PLAYER.radius);
   }
 
+  private walk(gx: number, gz: number) {
+    const p = this.player;
+    p.x += gx * STEP;
+    p.z += gz * STEP;
+    p.gx = gx;
+    p.gz = gz;
+    p.moving = true;
+  }
+
   private free() {
     const p = this.player;
     p.state = 'free';
@@ -417,15 +447,18 @@ export class World {
     p.vx = p.vz = 0;
   }
 
-  private tryAct(key: CdKey | 'attack', want: number, moving: boolean) {
+  private tryAct(key: CdKey | 'attack', want: number, moving: boolean, aim: number) {
     const p = this.player;
     const attacking = p.state === 'attack';
     if (key === 'attack') {
-      if (p.state !== 'free') return;
+      if (p.state !== 'free' || p.rest > 0) return;
+      // Đang đi thì tìm mục tiêu cả theo hướng camera và hướng đang đánh, để lùi hay đi ngang vẫn đánh được.
+      const t = this.aimTarget(moving ? (p.chain > 0 ? [want, aim, p.yaw] : [want, aim]) : [want]);
       if (p.chain <= 0) p.stage = 0;
       const h = COMBO.hits[p.stage]!;
       this.enter('attack', `atk${p.stage + 1}`, h.dur);
-      const t = this.aimTarget(want);
+      // Cộng một bước để nhịp ra đòn bằng đúng lúc chờ hết đòn trước.
+      p.rest = h.dur + STEP;
       p.yaw = t ? yawTo(p, t) : want;
       const gap = t ? Math.max(0, dist(p, t) - t.r - 1.1) : h.lunge * 0.5;
       const v = Math.min(h.lunge, gap) / h.at;
@@ -451,7 +484,7 @@ export class World {
       this.emit({ type: 'dodge' });
       return;
     }
-    const target = this.aimTarget(want, key === 'f' ? SKILLS.f.range : 7);
+    const target = this.aimTarget([want], key === 'f' ? SKILLS.f.range : 7);
     p.yaw = target ? yawTo(p, target) : want;
     this.enter(key, key, SKILLS[key].dur);
     this.emit({ type: 'skill', id: key, x: p.x, z: p.z, yaw: p.yaw });
@@ -467,14 +500,14 @@ export class World {
     }
   }
 
-  /** Mục tiêu gần nhất trong tầm và gần hướng muốn đánh. */
-  private aimTarget(want: number, range = PLAYER.aimRange): (Vec & { r: number }) | null {
+  /** Mục tiêu gần nhất trong tầm và gần một trong các hướng muốn đánh. */
+  private aimTarget(wants: number[], range = PLAYER.aimRange): (Vec & { r: number }) | null {
     const p = this.player;
     let best = Infinity;
     let out: (Vec & { r: number }) | null = null;
     for (const t of this.targets()) {
       const d = dist(p, t) - t.r;
-      const a = Math.abs(angleDiff(want, yawTo(p, t)));
+      const a = Math.min(...wants.map((w) => Math.abs(angleDiff(w, yawTo(p, t)))));
       if (d > range || (a > PLAYER.aimHalf && d > 1.4)) continue;
       const score = d + a * 1.6;
       if (score < best) {

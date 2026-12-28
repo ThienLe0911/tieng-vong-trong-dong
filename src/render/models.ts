@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import type { Look } from '../core/data/script.ts';
+import { Body } from './body.ts';
 import { BIG_FACE, LOOKS, SHAPES, type Shape } from './face.ts';
 import { MOTIONS, type Motion } from './motion.ts';
 import { BEND, isSurface, surface } from './surface.ts';
@@ -51,7 +52,8 @@ const FALLBACK: Record<string, string[]> = {
 };
 /** Một lần chớp mắt (giây). */
 const BLINK = 0.2;
-const HOLD = new Set(['die', 'kneel', 'sit']);
+/** Nhân vật mà nửa trên và nửa dưới phát động tác riêng. */
+const LAYERED = new Set(['an']);
 
 interface Loaded {
   entry: ModelEntry;
@@ -221,10 +223,9 @@ export class ActorView {
   readonly motion: Motion | undefined;
   /** Độ lệch do chuyển động bằng code. */
   readonly pivot = new THREE.Group();
-  private mixer: THREE.AnimationMixer | null = null;
+  private rig: Body | null = null;
   private clips: Map<string, THREE.AnimationClip>;
   private map: Record<string, string>;
-  private current: THREE.AnimationAction | null = null;
   private seq = -1;
   anim: Anim = { name: '', seq: -1, dur: 0 };
   animT = 0;
@@ -267,7 +268,7 @@ export class ActorView {
     this.showCracks();
     this.pivot.add(this.body);
     this.group.add(this.pivot);
-    if (src.clips.size) this.mixer = new THREE.AnimationMixer(this.body);
+    if (src.clips.size) this.rig = new Body(this.body, (n) => this.find(n), LAYERED.has(id));
   }
 
   setGhost(on: boolean) {
@@ -345,18 +346,18 @@ export class ActorView {
     this.seq = a.seq;
     this.anim = a;
     this.animT = 0;
-    if (!this.mixer) return;
-    const clip = this.find(a.name);
-    if (!clip) return;
-    const act = this.mixer.clipAction(clip);
-    const once = a.dur > 0 || HOLD_ONCE.has(a.name);
-    act.reset();
-    act.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
-    act.clampWhenFinished = true;
-    act.timeScale = a.dur > 0 ? THREE.MathUtils.clamp(clip.duration / a.dur, 0.5, 4) : 1;
-    if (this.current && this.current !== act) act.crossFadeFrom(this.current, a.name === 'hit' ? 0.05 : 0.13, false);
-    act.play();
-    this.current = act;
+    this.rig?.play(a.name, a.dur, a.name === 'hit' ? 0.05 : 0.13);
+  }
+  /** Vận tốc bước chân trong thế giới (m/giây), hoặc null khi chân đi theo động tác. */
+  stride(go: { gx: number; gz: number } | null) {
+    if (!go) return this.rig?.stride(null);
+    const c = Math.cos(this.group.rotation.y);
+    const n = Math.sin(this.group.rotation.y);
+    this.rig?.stride({ x: go.gx * c - go.gz * n, z: go.gx * n + go.gz * c });
+  }
+  /** Để kiểm thử: chân đang phát động tác gì. */
+  get legs() {
+    return this.rig?.legs ?? '';
   }
 
   update(dt: number) {
@@ -364,21 +365,7 @@ export class ActorView {
     this.animT += dt;
     this.tint.uTime.value = this.time;
     this.tint.uFlash.value = Math.max(0, this.tint.uFlash.value - dt * 7);
-    if (this.mixer) {
-      // Động tác một lần chạy xong thì về đứng thở.
-      const c = this.current;
-      if (c && c.loop === THREE.LoopOnce && !HOLD.has(this.anim.name) && c.time >= c.getClip().duration - 0.01) {
-        const idle = this.find('idle');
-        if (idle && idle !== c.getClip()) {
-          const act = this.mixer.clipAction(idle).reset();
-          act.setLoop(THREE.LoopRepeat, Infinity);
-          act.timeScale = 1;
-          act.crossFadeFrom(c, 0.2, false).play();
-          this.current = act;
-        }
-      }
-      this.mixer.update(dt);
-    }
+    this.rig?.update(dt);
     if (this.motion) MOTIONS[this.motion](this, dt);
     this.face(dt);
   }
@@ -419,10 +406,9 @@ export class ActorView {
   dispose() {
     this.group.removeFromParent();
     for (const m of this.mirrors) m.removeFromParent();
-    this.mixer?.stopAllAction();
+    this.rig?.stop();
     this.body.traverse((o) => {
       if (o instanceof THREE.Mesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.dispose();
     });
   }
 }
-const HOLD_ONCE = new Set(['die']);

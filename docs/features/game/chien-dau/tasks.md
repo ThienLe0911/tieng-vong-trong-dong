@@ -9,3 +9,6 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] Mở khóa chiêu theo ải, Dùi của thầy
 - [x] Trúng đòn, gục
 - [x] Hình và tiếng của từng đòn
+- [x] CHG-07: vừa di chuyển vừa đánh, chạy cắt phần thu đòn, giữ nhịp ra đòn
+- [x] CHG-07: thân trên đánh, thân dưới chạy theo hướng đi
+- [x] CHG-07: người chơi máy vừa đi vừa đánh, đo trước và sau

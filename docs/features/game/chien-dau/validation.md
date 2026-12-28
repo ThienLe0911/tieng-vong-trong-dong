@@ -16,6 +16,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | CD-03 | Bất tử trong lúc lướt và mất máu nếu không né | Đúng | `unit/chien-dau.test.ts` | Đạt |
 | CD-03 | Đang hồi thì bấm không có tác dụng, đủ 1,5 giây thì né lại được | Sai | `unit/chien-dau.test.ts` | Đạt |
 | CD-03 | Né cắt ngang được đòn đánh | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-03 | Vừa đi vừa đánh thì né và chiêu vẫn cắt đòn như cũ | Đúng | `unit/chien-dau.test.ts` | Đạt |
 | CD-04 | Bấm Q và Space thì chiêu vào hồi trên HUD | Đúng | `e2e/that/choi-that.spec.ts` | Đạt |
 | CD-04 | Nhịp Lửa lao tới, gây sát thương rồi cháy tiếp, hồi 5 giây | Đúng | `unit/chien-dau.test.ts` | Đạt |
 | CD-04 | Cháy hạ được quái yếu và vẫn trả lại tiếng | Đúng | `unit/chien-dau.test.ts` | Đạt |
@@ -29,7 +30,28 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | CD-08 | Tăng sát thương và giảm đúng 20% mọi thời gian hồi | Đúng | `unit/chien-dau.test.ts` | Đạt |
 | CD-09 | Máu không âm, gục rồi thì không nhận lệnh | Sai | `unit/chien-dau.test.ts` | Đạt |
 | CD-10 | Không bị trúng dồn trong khoảng bất tử ngắn | Biên | `unit/chien-dau.test.ts` | Đạt |
+| CD-11 | Giữ phím D và giữ chuột thật: An vừa đi vừa đánh, thả chuột thì chạy tiếp ngay | Biên | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
+| CD-11 | Mỗi đòn trong chuỗi: giữ phím thì đi theo hướng bấm, chậm hơn lúc chạy | Biên | `unit/chien-dau.test.ts` | Đạt |
+| CD-11 | Bấm lùi thì không bị cú lao kéo về phía quái; bấm tới thì không chậm hơn cú lao | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-11 | Không bấm di chuyển thì vẫn lao tới như cũ và dừng khi đòn chạm | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-12 | Vừa lùi hoặc đi ngang vừa đánh: mặt hướng vào quái, đòn trúng | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-12 | Vòng quanh quái cả vòng mà camera đứng yên: mọi đòn đều trúng | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-12 | Chạy khỏi quái ở sau lưng, camera cũng nhìn đi chỗ khác, thì đánh theo hướng chạy | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-12 | Vừa đi vừa đánh suốt trận thì vẫn tới Kết 1 và Kết 2 | Đúng | `unit/choi-xuyen-suot.test.ts` | Đạt |
+| CD-13 | Cả ba đòn: đã chạm rồi chỉ di chuyển thì chạy đủ tốc độ ngay; đòn chưa chạm thì không hủy | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-13 | Đứng yên thì phần thu đòn vẫn chạy hết | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-13 | Cắt thu đòn thì chuỗi vẫn giữ đúng cửa sổ cũ, quá lâu thì về đòn 1 | Biên | `unit/chien-dau.test.ts` | Đạt |
+| CD-14 | Mẹo chạy cắt thu đòn rồi đánh liên tục không nhanh hơn đứng đánh | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-15 | Giữ phím D và giữ chuột thật: An vừa đi vừa đánh, thả chuột thì chạy tiếp ngay | Biên | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
+| CD-15 | Giữ chuột vừa chạy: đòn ra đều như đứng yên, không lẫn động tác chạy cả người | Đúng | `unit/chien-dau.test.ts` | Đạt |
+| CD-16 | Giữ phím D và giữ chuột thật: An vừa đi vừa đánh, thả chuột thì chạy tiếp ngay | Biên | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
+| CD-16 | Đánh đứng yên thì cả người theo đúng động tác đánh như bản phát cả người | Đúng | `unit/than-nguoi.test.ts` | Đạt |
+| CD-16 | Đi tám hướng lúc đánh: chân bước dọc hướng đi, thân trên vẫn đánh về phía mặt | Đúng | `unit/than-nguoi.test.ts` | Đạt |
+| CD-16 | Chuyển qua lại giữa chạy, đánh, đổi hướng, dừng: không khớp nào giật hơn lúc đánh cả người | Đúng | `unit/than-nguoi.test.ts` | Đạt |
+| CD-16 | Góc xương không cộng dồn khi động tác đứng yên | Biên | `unit/than-nguoi.test.ts` | Đạt |
 
 ## Test đã sửa và lý do
 
 - `[CD-02]` lúc đầu đo quãng đường quái bị đẩy trong khi quái cũng đang tự đi, nên kết quả lệch. Sửa để đo khoảng cách ngay sau đòn, đúng với "đòn 3 hất lùi" trong spec.
+- CHG-07 không sửa ca cũ nào về hành vi; `[CD-08]` chỉ thêm trường `attackHeld` mới vào lệnh bấm để đúng kiểu.
+- `[CD-16]` ca chuyển động tác: pha vung có sẵn trong động tác đánh xoay ngực tới 0,5 radian mỗi khung hình, nên thân trên được so với bản phát cả người, còn hông, cột sống và chân dùng mốc 0,35 radian.

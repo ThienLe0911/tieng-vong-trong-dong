@@ -49,7 +49,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-18 | Hai boss nhắm thì mắt sáng khép lại thành khe | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-18 | Nhân vật ngoài danh sách không mang hình mặt | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-18 | Xem bảng sáu sắc mặt của An, Cụ Trầm, Ngân, bốn dân làng, Hồ Tinh, Đốm (`mat-bang-sac-thai.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
-| HA-18 | CHG-06: xem bảng sáu sắc mặt của Mộc Tinh, Ngư Tinh (`mat-hai-boss.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
+| HA-18 | CHG-06: xem bảng sáu sắc mặt của Mộc Tinh, Ngư Tinh (`mat-hai-boss.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
 | HA-19 | Cảnh mở đầu: người nói mở miệng, người nghe ngậm miệng, sắc mặt đúng câu, máy quay đứng gần trước mặt | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-19 | Mộc Tinh và Ngư Tinh: mở miệng theo lời, đổi sắc mặt, máy quay lại gần | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-19 | Mọi câu ghi sẵn một sắc mặt có thật; ghi chú diễn xuất khớp với sắc mặt | Đúng | `unit/bieu-cam.test.ts` | Đạt |
@@ -66,7 +66,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-20 | Dáng váy lúc ngồi của Ngân và sắc mặt không đè lên nhau | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Nhân vật không có mặt phụ vẫn chạy bình thường | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Xem ảnh câu thoại ở mở đầu, cả năm ải và hai kết: máy quay ở trước mặt người nói, không bị ai che, phụ đề không đè lên mặt (`mat-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
-| HA-20 | CHG-06: xem các câu của Mộc Tinh, Ngư Tinh trước và sau trận: thấy rõ miệng, phụ đề không che mặt (`mieng-hai-boss-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
+| HA-20 | CHG-06: xem các câu của Mộc Tinh, Ngư Tinh trước và sau trận: thấy rõ miệng, phụ đề không che mặt (`mieng-hai-boss-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
 
 ## Test đã sửa và lý do
 

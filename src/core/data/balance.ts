@@ -19,10 +19,11 @@ export const PLAYER = {
 export const COMBO = {
   /** Ngừng quá lâu thì quay về đòn 1. */
   window: 0.5,
+  /** `move`: vừa đánh vừa đi thì còn bao nhiêu phần tốc độ chạy. */
   hits: [
-    { dmg: 11, at: 0.14, dur: 0.36, range: 2.5, half: 1.15, knock: 1.2, lunge: 1.0 },
-    { dmg: 12, at: 0.14, dur: 0.38, range: 2.5, half: 1.25, knock: 1.2, lunge: 1.0 },
-    { dmg: 22, at: 0.24, dur: 0.62, range: 3.0, half: 1.5, knock: 9, lunge: 1.4 },
+    { dmg: 11, at: 0.14, dur: 0.36, range: 2.5, half: 1.15, knock: 1.2, lunge: 1.0, move: 0.7 },
+    { dmg: 12, at: 0.14, dur: 0.38, range: 2.5, half: 1.25, knock: 1.2, lunge: 1.0, move: 0.7 },
+    { dmg: 22, at: 0.24, dur: 0.62, range: 3.0, half: 1.5, knock: 9, lunge: 1.4, move: 0.45 },
   ],
 };
 

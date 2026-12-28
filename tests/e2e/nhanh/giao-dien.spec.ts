@@ -88,3 +88,31 @@ test('[ML-01] máy yếu: menu tự hạ độ phân giải để nút bấm kh�
   await expect.poll(() => game.hook<number>('return g.stage.info.scale'), { timeout: 30_000 }).toBeLessThanOrEqual(0.76);
   expect((await game.state()).inMenu).toBe(true);
 });
+
+test('[CD-11][CD-15][CD-16] giữ phím D và giữ chuột thật: An vừa đi vừa đánh, thả chuột thì chạy tiếp ngay', async ({ game, page }) => {
+  await game.open(at(1));
+  await game.button(/Chơi tiếp/).click();
+  await game.run("s.phase === 'play'");
+  await game.hook(`h.stop(); g.session.world.enemies = [];
+    const w = g.session.world, log = (window.__log = []);
+    const step = w.step.bind(w);
+    w.step = (i) => { const p = w.player; step(i); log.push({ state: p.state, x: p.x, z: p.z, v: Math.hypot(p.gx, p.gz), legs: g.stage.slots.get('an')?.view.legs }); };`);
+  const log = () => game.hook<{ state: string; x: number; z: number; v: number; legs: string }[]>('return window.__log');
+  await page.keyboard.down('KeyD');
+  await page.mouse.move(400, 300);
+  await page.mouse.down();
+  await expect.poll(async () => (await log()).filter((l) => l.state === 'attack').length, { timeout: 60_000 }).toBeGreaterThan(80);
+  const held = await log();
+  await page.mouse.up();
+  await game.hook('window.__log.length = 0');
+  await expect.poll(async () => (await log()).filter((l) => l.state === 'free' && l.v > 6).length, { timeout: 60_000 }).toBeGreaterThan(10);
+  await page.keyboard.up('KeyD');
+  const from = held.findIndex((l) => l.state === 'attack');
+  const fight = held.slice(from + 2);
+  expect(fight.every((l) => l.state === 'attack' || l.state === 'free')).toBe(true);
+  expect(Math.min(...fight.map((l) => l.v)), 'không lúc nào khựng lại').toBeGreaterThan(2.5);
+  // An chạy sát rìa đường nên chỉ đòi rời chỗ thật, không đòi đủ quãng đường.
+  expect(Math.hypot(fight.at(-1)!.x - fight[0]!.x, fight.at(-1)!.z - fight[0]!.z)).toBeGreaterThan(1);
+  expect(fight.filter((l) => l.state === 'attack').length / fight.length).toBeGreaterThan(0.9);
+  expect(new Set(fight.slice(10).map((l) => l.legs))).toEqual(new Set(['run']));
+});

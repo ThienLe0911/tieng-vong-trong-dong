@@ -281,7 +281,7 @@ export class Ui {
     const rows: [string, string][] = [
       ['W A S D', 'Di chuyển'],
       ['Chuột', 'Xoay camera (hoặc phím mũi tên)'],
-      ['Chuột trái', 'Đánh, bấm liên tiếp để ra chuỗi 3 đòn (hoặc phím J)'],
+      ['Chuột trái', 'Đánh, giữ để ra chuỗi 3 đòn, vừa chạy vừa đánh được (hoặc phím J)'],
       ['Space', 'Né, không trúng đòn trong lúc lướt'],
       ['Q', 'Nhịp Lửa: lao tới bổ dùi, gây cháy'],
       ['E', 'Sóng Trống: đẩy lùi và làm choáng, phá khiên. Mở sau ải 1'],
