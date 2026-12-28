@@ -46,6 +46,8 @@ const MATERIALS: Record<Id, string[]> = {
   'hinh-nom': ['go', 'rom', 'da-thuoc', 'vai'],
 };
 const ALL = Object.keys(LIMIT);
+/** CHG-08 viết lại động tác của An, trừ các động tác cốt truyện. */
+const kept = (id: Id, clip: string) => id !== 'an' || ['die', 'sit', 'kneel', 'work'].includes(clip);
 /** Trước CHG-03, người dân thứ ba dùng chung file với `lang-nu`, nên lấy mốc của file đó. */
 const before = (id: Id) => goc.before[id === 'lang-ba' ? 'lang-nu' : id]!;
 
@@ -94,6 +96,7 @@ describe('Nâng cấp hình nhân vật', () => {
       for (const c of g.animations) {
         const was = old.clips[c.name]!;
         expect(c.duration, c.name).toBeCloseTo(was.dur, 2);
+        if (!kept(id, c.name)) continue;
         const m = new THREE.AnimationMixer(g.scene);
         m.clipAction(c).play();
         m.setTime(c.duration * 0.45);

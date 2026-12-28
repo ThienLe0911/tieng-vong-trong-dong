@@ -25,6 +25,8 @@ export interface Clip {
   name: string;
   dur: number;
   pose: (t: number) => Pose;
+  /** Số mẫu mỗi giây. */
+  rate: number;
 }
 
 export interface Fill {
@@ -56,6 +58,8 @@ export class Puppet {
   clips: Clip[] = [];
   /** Động tác bật dáng phụ (morph) của lưới, nếu model có. */
   moulded: string[] = [];
+  /** Xương phụ đung đưa lúc chạy, không nằm trong động tác. */
+  loose = new Set<string>();
   readonly name: string;
   constructor(name: string) {
     this.name = name;
@@ -75,8 +79,8 @@ export class Puppet {
     this.parts.push({ bone, geo: g, color, glow: o.glow ?? false, vary: o.vary ?? 0.05 });
     return this;
   }
-  clip(name: string, dur: number, pose: (t: number) => Pose) {
-    this.clips.push({ name, dur, pose });
+  clip(name: string, dur: number, pose: (t: number) => Pose, rate = 20) {
+    this.clips.push({ name, dur, pose, rate });
     return this;
   }
 
@@ -199,7 +203,7 @@ export class Puppet {
   }
 
   private writeClip(doc: Document, buf: ReturnType<Document['createBuffer']>, nodes: Map<string, GNode>, c: Clip, body: GNode) {
-    const n = Math.max(2, Math.round(c.dur * 20) + 1);
+    const n = Math.max(2, Math.round(c.dur * c.rate) + 1);
     const times = Float32Array.from({ length: n }, (_, i) => (i / (n - 1)) * c.dur);
     const time = doc.createAccessor().setType('SCALAR').setArray(times).setBuffer(buf);
     const poses = Array.from({ length: n }, (_, i) => c.pose(i / (n - 1)));
@@ -214,6 +218,7 @@ export class Puppet {
     }
     const q = new THREE.Quaternion();
     for (const b of this.bones) {
+      if (this.loose.has(b.name)) continue;
       const rot = new Float32Array(n * 4);
       poses.forEach((p, i) => q.setFromEuler(new THREE.Euler(...(p[b.name] ?? [0, 0, 0]), 'YXZ')).toArray(rot, i * 4));
       track(nodes.get(b.name)!, 'rotation', rot);

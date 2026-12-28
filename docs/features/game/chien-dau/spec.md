@@ -56,7 +56,7 @@ Không có.
 - CD-13. Đòn đã chạm mà người chơi chỉ di chuyển thì An chạy đủ tốc độ ngay, chuỗi đòn được giữ. Đòn chưa chạm thì không bị hủy (CHG-07).
 - CD-14. Khoảng cách giữa hai lần ra đòn không ngắn hơn thời lượng đòn trước, kể cả khi chạy cắt phần thu đòn rồi bấm đánh liên tục (CHG-07).
 - CD-15. Giữ chuột vừa chạy thì các đòn ra đều như lúc đứng yên, giữa hai đòn không khựng và không lẫn động tác chạy cả người (CHG-07).
-- CD-16. Trên màn hình, vừa đi vừa đánh thì hông và chân phát động tác chạy theo hướng đi so với hướng mặt, từ cột sống trở lên phát động tác đánh, chuyển qua lại có trộn dần. Đánh đứng yên dùng động tác cả người (CHG-07).
+- CD-16. Trên màn hình, vừa đi vừa đánh thì hông và chân phát động tác chạy theo hướng đi so với hướng mặt, từ cột sống trở lên phát động tác đánh, chuyển qua lại có trộn dần. Đánh đứng yên thì thân trên theo đúng động tác đánh, bàn chân bám đất (CHG-07, CHG-08).
 
 ## Out Of Scope
 Khóa mục tiêu bằng phím, tay cầm, đổi phím.
