@@ -1,0 +1,88 @@
+import { at, expect, test } from '../base.ts';
+
+interface Look {
+  camera: { y: number; ground: number; clear: number };
+  actors: { key: string; model: string; anim: string; bottom: number; top: number; floor: number }[];
+}
+/** Model đứng bằng chân; loài bay, bơi và sương không xét. */
+const FEET = ['an', 'moc-tinh', 'ho-tinh', 'cu-tram', 'vo-thanh', 'ngan', 'ma-re', 'bong-cao', 'linh-vo-oc', 'tuong-dat', 'tram', 'dan-lang'];
+
+for (const L of [1, 2, 3, 4, 5]) {
+  test(`[HA-03][HA-04] ải ${L}: chân chạm đất, có động tác, camera không xuyên vật cản`, async ({ game }) => {
+    await game.open(at(L));
+    await game.button(/Chơi tiếp/).click();
+    // Mỗi lần đo đều vẽ tiếp 0,5 giây, để các động tác kịp hòa vào nhau như lúc chơi thật.
+    let seen = 0;
+    let views = 0;
+    let hidden = 0;
+    const models = new Set<string>();
+    await game.hook('h.bot({ echoes: true }, 0)');
+    for (let i = 0; i < 28; i++) {
+      const s = await game.hook<{ phase: string; look: Look }>(`h.advance(216); for (let i = 0; i < 30; i++) { g.tick(); g.stage.update(g.session, 1 / 60, false); } const s = h.state(); return { phase: s.phase, state: s.player.state, look: h.inspect() };`);
+      if (s.phase === 'clear' || s.phase === 'ending') break;
+      if (s.phase !== 'play') continue;
+      expect(s.look.camera.y, 'camera trên mặt đất').toBeGreaterThan(s.look.camera.ground + 0.1);
+      views++;
+      if (s.look.camera.clear < 0.97) hidden++;
+      for (const a of s.look.actors) {
+        // Đốm, Ngư Tinh, Nấm Câm và Màn Câm chuyển động bằng code nên không có clip.
+        if (!FEET.includes(a.model)) continue;
+        expect(a.anim, `${a.key} đứng chữ T`).not.toBe('');
+        if (!['idle', 'walk', 'run'].includes(a.anim)) continue;
+        models.add(a.model);
+        seen++;
+        // Cho phép lệch theo vóc người: rễ của Mộc Tinh cao 5 m vẫn cắm nhẹ xuống đất.
+        expect(a.bottom - a.floor, `${a.key} lún đất`).toBeGreaterThan(-0.04 - 0.05 * (a.top - a.bottom));
+        expect(a.bottom - a.floor, `${a.key} lơ lửng`).toBeLessThan(0.2);
+      }
+    }
+    // Khi An lao nhanh sát cột, camera có thể trễ đúng một nhịp; không được thành thường xuyên.
+    expect(hidden, 'số lần có vật cản giữa camera và An').toBeLessThanOrEqual(1);
+    expect(views).toBeGreaterThan(8);
+    expect(seen).toBeGreaterThan(5);
+    expect(models.size).toBeGreaterThan(0);
+  });
+}
+
+test('[HA-06] ải 1 có nhạc; ải 5 chỉ có tiếng thở và bước chân', async ({ game }) => {
+  await game.open(at(1));
+  await game.button(/Chơi tiếp/).click();
+  await game.run("s.phase === 'play'");
+  await game.hook('h.idle(1)');
+  await expect.poll(async () => (await game.state()).audio.music).toBe(true);
+  await expect.poll(async () => (await game.state()).audio.rms).toBeGreaterThan(0.0005);
+  await game.page.keyboard.press('Escape');
+  await game.button('Về menu').click();
+  await game.hook('g.play({ v: 1, cleared: [0, 1, 2, 3, 4], echoes: [], endings: [], at: { level: 5, cp: "start" } })');
+  await game.run("s.phase === 'play'");
+  await game.hook('h.idle(1)');
+  await expect.poll(async () => (await game.state()).audio.beds).toEqual(['tho']);
+  expect((await game.state()).audio.music).toBe(false);
+});
+
+test('[HA-06][DB-07] giai đoạn im lặng của Vô Thanh tắt hẳn tiếng, vùng báo trước vẫn hiện', async ({ game }) => {
+  await game.open(at(5, 'cp'));
+  await game.button(/Chơi tiếp/).click();
+  await game.run('s.boss && s.boss.silent');
+  await game.hook('h.idle(1); g.session.world.player.hp = 100');
+  await expect.poll(async () => (await game.state()).audio.hushed).toBe(true);
+  await game.page.waitForTimeout(900);
+  for (let i = 0; i < 6; i++) {
+    const s = await game.state();
+    if (s.boss?.silent) expect(s.audio.rms).toBeLessThan(1e-4);
+    await game.page.waitForTimeout(120);
+  }
+});
+
+test.describe('thiếu model', () => {
+  test.use({ expectErrors: /ma-re|404|Failed to load/ });
+  test('[HA-02] hỏng một file model thì game vẫn chơi được với khối thay thế', async ({ game, page }) => {
+    await page.route('**/ma-re*.glb', (r) => r.fulfill({ status: 404, body: '' }));
+    await game.open(at(1));
+    await game.button(/Chơi tiếp/).click();
+    await game.run("s.phase === 'play' && s.enemies > 0");
+    expect(await game.hook('return g.lib.missing')).toEqual(['ma-re']);
+    const t = (await game.state()).time;
+    await game.run(`s.time > ${t + 5}`);
+  });
+});
