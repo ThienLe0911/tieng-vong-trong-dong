@@ -6,15 +6,47 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
+import { ActorView, crackedAt, type ModelLibrary } from '../../src/render/models.ts';
 
 const DIR = 'public/models/';
 /** Số đo của bản trước nâng cấp, lấy từ file GLB ở commit gộp PR đầu tiên. */
 const goc = JSON.parse(readFileSync('tests/unit/nang-cap-goc.json', 'utf8')) as {
   frozen: Record<string, string>;
-  before: Record<string, { height: number; clips: Record<string, { dur: number; bones: Record<string, number[]> }> }>;
+  before: Record<string, { height: number; tris: number; clips: Record<string, { dur: number; bones: Record<string, number[]> }> }>;
 };
-const LIMIT = { an: 10_000, 'moc-tinh': 14_000 };
-const MATERIALS = { an: ['da', 'toc', 'vai', 'da-thuoc', 'dong', 'go'], 'moc-tinh': ['vo-cay', 'reu', 'la', 'dong'] };
+type Id = string;
+const LIMIT: Record<Id, number> = {
+  an: 10_000, 'moc-tinh': 14_000,
+  'ho-tinh': 14_000, 'cu-tram': 14_000, 'ngu-tinh': 14_000, 'vo-thanh': 14_000, 'man-cam': 14_000,
+  tram: 10_000, ngan: 10_000, dom: 5_000,
+  'ma-re': 5_000, 'nam-cam': 5_000, 'bong-cao': 5_000, 'linh-vo-oc': 5_000, 'tuong-dat': 5_000,
+  'hang-xom': 6_000, 'lang-nu': 6_000, 'lang-nam': 6_000, 'lang-ba': 6_000, 'hinh-nom': 2_000,
+};
+const MATERIALS: Record<Id, string[]> = {
+  an: ['vai', 'da', 'da-thuoc', 'dong', 'toc', 'go'],
+  'moc-tinh': ['vo-cay', 'dong', 'la', 'reu'],
+  'ho-tinh': ['vai', 'long', 'dong', 'toc', 'lua'],
+  'cu-tram': ['dong', 'da', 'toc', 'vai', 'go', 'lanh', 'nut'],
+  'ngu-tinh': ['da-tang', 'da', 'dong', 'reu'],
+  'vo-thanh': ['voan', 'dong', 'da', 'toc', 'lanh', 'nut'],
+  'man-cam': ['suong', 'vai'],
+  tram: ['vai', 'da', 'da-thuoc', 'dong', 'toc'],
+  ngan: ['voan', 'da', 'vai', 'dong', 'da-thuoc', 'toc'],
+  dom: ['dong'],
+  'ma-re': ['go', 'reu'],
+  'nam-cam': ['nam', 'reu'],
+  'bong-cao': ['long', 'lua'],
+  'linh-vo-oc': ['da-tang', 'vo-so', 'reu', 'go', 'da'],
+  'tuong-dat': ['dat-nung'],
+  'hang-xom': ['da', 'vai', 'da-thuoc', 'go', 'toc', 'rom'],
+  'lang-nu': ['vai', 'da', 'da-thuoc', 'rom', 'la', 'toc'],
+  'lang-ba': ['vai', 'da', 'da-thuoc', 'toc'],
+  'lang-nam': ['da', 'vai', 'dong', 'vo-so', 'toc', 'la'],
+  'hinh-nom': ['go', 'rom', 'da-thuoc', 'vai'],
+};
+const ALL = Object.keys(LIMIT);
+/** Trước CHG-03, người dân thứ ba dùng chung file với `lang-nu`, nên lấy mốc của file đó. */
+const before = (id: Id) => goc.before[id === 'lang-ba' ? 'lang-nu' : id]!;
 
 async function doc(id: string) {
   await MeshoptDecoder.ready;
@@ -26,13 +58,13 @@ async function scene(id: string) {
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as never).parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) as ArrayBuffer, '');
 }
 
-describe('Nâng cấp An và Mộc Tinh', () => {
-  for (const id of ['an', 'moc-tinh'] as const) {
+describe('Nâng cấp hình nhân vật', () => {
+  for (const id of ALL) {
     it(`[HA-11] ${id}: trong trần tam giác và dung lượng, chi tiết gấp ít nhất ba lần bản cũ`, async () => {
       const prims = (await doc(id)).listMeshes().flatMap((m) => m.listPrimitives());
       const tris = prims.reduce((n, p) => n + (p.getIndices()?.getCount() ?? p.getAttribute('POSITION')!.getCount()) / 3, 0);
-      expect(tris).toBeLessThanOrEqual(LIMIT[id]);
-      expect(tris).toBeGreaterThan(3900);
+      expect(tris).toBeLessThanOrEqual(LIMIT[id]!);
+      expect(tris).toBeGreaterThan(before(id).tris * 3);
       expect(statSync(`${DIR}${id}.glb`).size).toBeLessThan(600 * 1024);
     });
     it(`[HA-11] ${id}: không có số hỏng, pháp tuyến dài 1, trọng số xương cộng lại bằng 1`, async () => {
@@ -54,7 +86,7 @@ describe('Nâng cấp An và Mộc Tinh', () => {
     });
     it(`[HA-12] ${id}: giữ nguyên động tác, chuyển động xương và chiều cao`, async () => {
       const g = await scene(id);
-      const old = goc.before[id]!;
+      const old = before(id);
       g.scene.updateMatrixWorld(true);
       expect(Math.abs(new THREE.Box3().setFromObject(g.scene, true).max.y / old.height - 1)).toBeLessThan(0.02);
       expect(g.animations.map((c) => c.name).sort()).toEqual(Object.keys(old.clips).sort());
@@ -74,11 +106,70 @@ describe('Nâng cấp An và Mộc Tinh', () => {
     });
     it(`[HA-14] ${id}: mỗi chất liệu một vật liệu riêng`, async () => {
       const names = (await doc(id)).listMaterials().map((m) => m.getName());
-      for (const m of MATERIALS[id]) expect(names).toContain(`nc-${m}`);
+      for (const m of MATERIALS[id]!) expect(names).toContain(`nc-${m}`);
     });
   }
-  it('[HA-13] file của mọi nhân vật khác giữ nguyên từng byte', () => {
-    const now = Object.fromEntries(readdirSync(DIR).filter((f) => f.endsWith('.glb') && f !== 'an.glb' && f !== 'moc-tinh.glb').sort().map((f) => [f, createHash('sha256').update(readFileSync(DIR + f)).digest('hex')]));
+  it('[HA-11] cả thư mục model nhẹ hơn 6 MB và không sót file nào ngoài bảng trần', () => {
+    const files = readdirSync(DIR).filter((f) => f.endsWith('.glb'));
+    expect(files.map((f) => f.slice(0, -4)).sort()).toEqual([...ALL].sort());
+    expect(readdirSync(DIR).reduce((n, f) => n + statSync(DIR + f).size, 0)).toBeLessThan(6 * 1024 * 1024);
+  });
+  it('[HA-13] file An và Mộc Tinh đã duyệt giữ nguyên từng byte', () => {
+    const now = Object.fromEntries(['an.glb', 'moc-tinh.glb'].map((f) => [f, createHash('sha256').update(readFileSync(DIR + f)).digest('hex')]));
     expect(now).toEqual(goc.frozen);
+  });
+
+  it('[HA-15] giáp Cụ Trầm, mặt nạ Vô Thanh có mảnh lành và khe nứt tách riêng, nhân vật khác không có', async () => {
+    for (const id of ALL) {
+      const names = (await doc(id)).listMaterials().map((m) => m.getName());
+      const want = id === 'cu-tram' || id === 'vo-thanh';
+      expect(names.includes('nc-lanh'), `${id} lanh`).toBe(want);
+      expect(names.includes('nc-nut'), `${id} nut`).toBe(want);
+    }
+  });
+  it.each([['cu-tram', 1], ['vo-thanh', 2]] as const)('[HA-15] %s chỉ lộ vết nứt từ đúng giai đoạn', async (id, from) => {
+    const g = await scene(id);
+    const lib = { get: () => ({ root: g.scene, skinned: true, clips: new Map(), height: 1, entry: { file: `${id}.glb`, source: 'code' } }) } as unknown as ModelLibrary;
+    const view = new ActorView(lib, id);
+    const seen = () => {
+      const out: Record<string, boolean> = {};
+      view.body.traverse((o) => { if (o instanceof THREE.Mesh) out[(o.material as THREE.Material).name] = o.visible; });
+      return [out['nc-lanh'], out['nc-nut']];
+    };
+    expect(seen(), 'lúc mới dựng').toEqual([true, false]);
+    for (const phase of [0, 1, 2, 0]) {
+      view.setCracked(crackedAt(id, phase));
+      expect(seen(), `giai đoạn ${phase + 1}`).toEqual(phase >= from ? [false, true] : [true, false]);
+    }
+    expect(crackedAt('an', 9)).toBe(false);
+  });
+
+  // Bóng dáng: bề ngang và bề sâu ở 24 lát theo chiều cao, tính bằng mét.
+  const shape = async (id: string) => {
+    const g = await scene(id);
+    g.scene.updateMatrixWorld(true);
+    const bands = Array.from({ length: 24 }, () => new THREE.Box3());
+    const v = new THREE.Vector3();
+    g.scene.traverse((o) => {
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isMesh) return;
+      for (let i = 0; i < m.geometry.getAttribute('position').count; i++) {
+        m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld);
+        bands[Math.min(23, Math.max(0, Math.floor(v.y / 0.12)))]!.expandByPoint(v);
+      }
+    });
+    return bands.flatMap((b) => (b.isEmpty() ? [0, 0] : [b.max.x - b.min.x, b.max.z - b.min.z]));
+  };
+  const apart = (a: number[], b: number[]) => a.reduce((n, x, i) => n + Math.abs(x - b[i]!), 0) / a.length;
+  for (const [what, ids, min] of [['dân làng', ['hang-xom', 'lang-nu', 'lang-nam'], 0.04], ['quái', ['ma-re', 'nam-cam', 'bong-cao', 'linh-vo-oc', 'tuong-dat'], 0.12]] as const) it(`[HA-16] ${what}: bóng dáng từng cặp khác nhau rõ`, async () => {
+    const s = await Promise.all(ids.map(shape));
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { expect(apart(s[i]!, s[j]!), `${ids[i]} và ${ids[j]}`).toBeGreaterThan(min); }
+  });
+  it('[HA-16] bà cụ cùng khổ người với chị hàng rau nhưng không phải bản đổi màu: khuôn mặt, tóc và đồ mang theo khác', async () => {
+    const count = async (id: string) => Object.fromEntries((await doc(id)).listMeshes().flatMap((m) => m.listPrimitives()).map((p) => [p.getMaterial()!.getName(), p.getAttribute('POSITION')!.getCount()]));
+    const [nu, ba] = [await count('lang-nu'), await count('lang-ba')];
+    expect(ba['nc-rom'], 'bà cụ không cắp giỏ').toBeUndefined();
+    expect(ba['nc-toc']! / nu['nc-toc']!).not.toBeCloseTo(1, 1);
+    expect(ba['nc-da']).not.toBe(nu['nc-da']);
   });
 });

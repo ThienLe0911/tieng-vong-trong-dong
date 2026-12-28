@@ -186,6 +186,10 @@ function placeholder(): THREE.Object3D {
 }
 
 /** Một nhân vật đang hiện trên cảnh. */
+/** Từ giai đoạn mấy thì giáp hoặc mặt nạ nứt (đếm từ 0). */
+const CRACK: Partial<Record<string, number>> = { 'cu-tram': 1, 'vo-thanh': 2 };
+export const crackedAt = (id: string, phase: number) => phase >= (CRACK[id] ?? Infinity);
+
 export class ActorView {
   readonly group = new THREE.Group();
   readonly body: THREE.Object3D;

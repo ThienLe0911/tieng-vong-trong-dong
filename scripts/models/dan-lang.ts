@@ -1,6 +1,6 @@
 /** Ba người làng khác hẳn nhau: bác hàng xóm già bụng phệ, người đàn bà khăn mỏ quạ, trai làng đóng khố xăm mình. */
 import { HUMAN, humanClips } from './human.ts';
-import { Figure, PI, SIDES, TAU, arr, face, hairCap, hairline, lock, paint, vec, wide, type Paint } from './people.ts';
+import { Figure, PI, SIDES, TAU, arr, bun, face, hairCap, hairline, lock, paint, vec, wide, type Paint } from './people.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Tone, type Weights } from './sculpt.ts';
 import { PEOPLE, teeth } from './tram-ngan.ts';
@@ -82,12 +82,13 @@ export function buildHangXom(id: string): Sculpt {
 }
 
 // ---------- Người đàn bà ----------
-export function buildLangNu(id: string): Sculpt {
+/** `ba`: bà cụ tóc bạc, người đẫy, áo nâu sẫm, vấn khăn, đeo túi trầu; ngược lại là chị hàng rau trẻ, chít khăn mỏ quạ, cắp giỏ. */
+export function buildLangNu(id: string, ba = false): Sculpt {
   const p = new Sculpt(id);
-  const S = { skin: '#dca071', warm: '#b56a47' };
-  const f = new Figure(p, HUMAN, { w: [1.0, 1.02, 0.94, 0.9, 0.92, 0.9, 0.82, 0.8, 0.84, 0.88], d: [1.02, 1.02, 0.98, 0.98, 1.1, 1.14, 0.98, 0.95, 0.9, 0.9], fold: (a, y) => 1 + 0.012 * noise(Math.sin(a) * 5, y * 13 + a, 3) });
-  const YEM = '#c0503c';
-  f.wrap('vai', { nu: 20, nv: 11, y0: 0.9, color: (a, y) => mix(YEM, '#7e2c22', 0.3 + 0.4 * noise(a * 5, y * 10)) });
+  const S = ba ? { skin: '#c18a63', warm: '#8f5638' } : { skin: '#dca071', warm: '#b56a47' };
+  const f = new Figure(p, HUMAN, { w: ba ? [1.3, 1.36, 1.36, 1.3, 1.22, 1.12, 1.0, 0.92, 0.9, 0.9] : [1.0, 1.02, 0.94, 0.9, 0.92, 0.9, 0.82, 0.8, 0.84, 0.88], d: ba ? [1.36, 1.5, 1.6, 1.56, 1.48, 1.4, 1.24, 1.12, 1.0, 0.94] : [1.02, 1.02, 0.98, 0.98, 1.1, 1.14, 0.98, 0.95, 0.9, 0.9], fold: (a, y) => 1 + 0.012 * noise(Math.sin(a) * 5, y * 13 + a, 3) });
+  const YEM = ba ? '#e6dcc4' : '#c0503c';
+  f.wrap('vai', { nu: 20, nv: 11, y0: ba ? 0.965 : 0.9, color: (a, y) => mix(YEM, ba ? '#a3967a' : '#7e2c22', 0.3 + 0.4 * noise(a * 5, y * 10)) });
   // Cổ yếm và khoảng da hở.
   p.grid('da', 8, 4, (u, v) => {
     const a = (u - 0.5) * 2.5;
@@ -95,9 +96,9 @@ export function buildLangNu(id: string): Sculpt {
     return { p: f.skin(a, y, 0.004), c: mix(S.skin, S.warm, 0.25 + 0.3 * (1 - v)), w: f.trunk(y) };
   }, { flip: true });
   // Áo tứ thân nâu non, hai vạt trước buộc chéo, viền sáng.
-  const NON = '#8d6a3c';
-  const ao: (a: number, y: number) => Tone = (a, y) => mix(mix('#4a3520', NON, 0.7 + 0.6 * noise(a * 4, y * 8) + 0.2 * Math.sin(a * 9 + y * 12)), '#c9a468', 0.3 * smooth(1.2, 1.42, y));
-  const open = (y: number) => wide(smooth(1.0, 1.42, y), 0.12, 0.62);
+  const NON = ba ? '#6b3a35' : '#8d6a3c';
+  const ao: (a: number, y: number) => Tone = (a, y) => mix(mix(ba ? '#2c1719' : '#4a3520', NON, 0.7 + 0.6 * noise(a * 4, y * 8) + 0.2 * Math.sin(a * 9 + y * 12)), ba ? '#8d5148' : '#c9a468', 0.3 * smooth(1.2, 1.42, y));
+  const open = (y: number) => wide(smooth(1.0, 1.42, y), ba ? 0.1 : 0.12, ba ? 0.3 : 0.62);
   p.grid('vai', 20, 9, (u, v) => {
     const y = wide(v, 0.94, f.y1 - 0.006);
     const a = open(y) + u * (TAU - 2 * open(y));
@@ -106,46 +107,63 @@ export function buildLangNu(id: string): Sculpt {
   for (const s of [1, -1]) f.strip('vai', [1.0, 1.1, 1.2, 1.3, 1.38, 1.44].map((y) => [s * open(y), y] as const), [0.013, 0.006], '#e0c48c', { off: 0.018, div: 8 });
   // Váy đụp đen gấu cạp đỏ, hai vạt áo buông trước, vạt sau.
   f.skirt('vai', {
-    y0: 0.98, y1: 0.16, nu: 22, nv: 7, bands: [0.86, 0.91], at: (v) => [0.14 + 0.12 * v ** 0.75, 0.112 + 0.12 * v ** 0.75, -0.002], pleat: (a, v) => 0.06 * v * Math.sin(a * 8 + 0.6),
-    color: (a, v) => (v > 0.91 ? '#8a2f28' : v > 0.86 ? '#d8b066' : mix('#17181f', '#3d4354', 0.45 + 0.45 * Math.sin(a * 8 + 0.6) + 0.2 * noise(a * 3, v * 5))),
+    y0: 0.98, y1: 0.16, nu: 22, nv: 7, bands: [0.86, 0.91], at: (v) => [(ba ? 0.195 : 0.14) + (ba ? 0.05 : 0.12) * v ** 0.75, (ba ? 0.178 : 0.112) + (ba ? 0.05 : 0.12) * v ** 0.75, -0.002], pleat: (a, v) => 0.06 * v * Math.sin(a * 8 + 0.6),
+    color: (a, v) => (!ba && v > 0.91 ? '#8a2f28' : !ba && v > 0.86 ? '#d8b066' : mix(ba ? '#1d1712' : '#17181f', ba ? '#5b4a3a' : '#3d4354', 0.45 + 0.45 * Math.sin(a * 8 + 0.6) + 0.2 * noise(a * 3, v * 5))),
   });
-  f.skirt('vai', { a0: PI - 1.15, a1: PI + 1.15, y0: 0.98, y1: 0.46, nu: 10, nv: 4, bands: [0.94], k: 0.8, at: (v) => [0.156 + 0.11 * v ** 0.8, 0.128 + 0.115 * v ** 0.8, -0.004], pleat: (a, v) => 0.05 * v * Math.sin(a * 6), color: (a, v) => (v > 0.94 ? '#e0c48c' : ao(a, 1 - v * 0.5)) });
+  f.skirt('vai', { a0: PI - 1.15, a1: PI + 1.15, y0: 0.98, y1: 0.46, nu: 10, nv: 4, bands: [0.94], k: 0.8, at: (v) => [(ba ? 0.214 : 0.156) + (ba ? 0.05 : 0.11) * v ** 0.8, (ba ? 0.197 : 0.128) + (ba ? 0.05 : 0.115) * v ** 0.8, -0.004], pleat: (a, v) => 0.05 * v * Math.sin(a * 6), color: (a, v) => (v > 0.94 ? '#e0c48c' : ao(a, 1 - v * 0.5)) });
   for (const s of [1, -1]) p.grid('vai', 3, 6, (u, v) => {
     const x = s * (0.03 + 0.045 * v) + (u - 0.5) * (0.05 + 0.055 * v);
     const y = 0.96 - v * (s > 0 ? 0.42 : 0.34);
-    return { p: vec(x, y, 0.13 + 0.1 * v ** 0.7 + 0.008 * Math.sin(u * 6 + v * 4)), c: v > 0.93 ? '#e0c48c' : ao(u * 2, y), w: f.legs(x, y, 0.8), uv: [x, y] };
+    return { p: vec(x, y, (ba ? 0.2 : 0.13) + (ba ? 0.05 : 0.1) * v ** 0.7 + 0.008 * Math.sin(u * 6 + v * 4)), c: v > 0.93 ? '#e0c48c' : ao(u * 2, y), w: f.legs(x, y, 0.8), uv: [x, y] };
   }, { crease: 70 });
   // Thắt lưng hoa lý và hồng, nơ buông.
-  f.wrap('vai', { nu: 20, nv: 3, y0: 0.955, y1: 1.02, off: 0.022, color: (_, y) => (y > 0.99 ? '#d8708a' : '#8fb05a'), crease: 50 });
-  for (const [x, l, c] of [[0.03, 0.3, '#8fb05a'], [-0.03, 0.24, '#d8708a'], [0.0, 0.2, '#8fb05a']] as const) p.grid('vai', 1, 5, (u, v) => ({ p: vec(x * (1 + v) + (u - 0.5) * 0.036, 0.985 - v * l, 0.15 + 0.095 * v ** 0.7 + 0.006 * Math.sin(v * 7)), c: mix(c, '#3d3a24', 0.2 + 0.2 * Math.sin(v * 9)), w: f.legs(x, 0.985 - v * l, 0.6) }), { crease: 70 });
+  f.wrap('vai', { nu: 20, nv: 3, y0: 0.955, y1: 1.02, off: 0.022, color: (_, y) => (ba ? '#a8894f' : y > 0.99 ? '#d8708a' : '#8fb05a'), crease: 50 });
+  if (!ba) for (const [x, l, c] of [[0.03, 0.3, '#8fb05a'], [-0.03, 0.24, '#d8708a'], [0.0, 0.2, '#8fb05a']] as const) p.grid('vai', 1, 5, (u, v) => ({ p: vec(x * (1 + v) + (u - 0.5) * 0.036, 0.985 - v * l, 0.15 + 0.095 * v ** 0.7 + 0.006 * Math.sin(v * 7)), c: mix(c, '#3d3a24', 0.2 + 0.2 * Math.sin(v * 9)), w: f.legs(x, 0.985 - v * l, 0.6) }), { crease: 70 });
   const flesh: Paint = (a, v) => mix(S.skin, S.warm, 0.25 + 0.25 * noise(a * 2, v * 6));
   for (const [n, s] of SIDES) {
     f.leg('da', n, s, { y0: 0.4, y1: 0.05, r: [[0.5, 0.046], [0.3, 0.048], [0.05, 0.031]], color: flesh, seg: 7, div: 5 });
     f.foot(n, s, { color: flesh, sole: '#6b4a2c', toes: '#cf9268', strap: '#8a2f28', k: 0.92 });
-    f.sleeve('vai', n, s, { end: 0.47, yoke: 0.88, r: (t) => 0.05 + 0.012 * smooth(0.4, 1, t), color: (a, v) => (v > 0.95 ? '#e0c48c' : ao(a, 1 + v)), shape: (a, v) => 1 + 0.05 * Math.sin(v * 30 + Math.sin(a) * 2) * smooth(0.35, 0.8, v), seg: 9, div: 12 });
+    f.sleeve('vai', n, s, { end: 0.47, yoke: 0.88, r: (t) => (ba ? 0.066 : 0.05) + 0.012 * smooth(0.4, 1, t), color: (a, v) => (v > 0.95 ? '#e0c48c' : ao(a, 1 + v)), shape: (a, v) => 1 + 0.05 * Math.sin(v * 30 + Math.sin(a) * 2) * smooth(0.35, 0.8, v), seg: 9, div: 12 });
     f.flesh(n, 0.4, flesh, 0.9, { seg: 8 });
     f.hand(n, s, flesh, { k: 0.93, seg: 4 });
   }
   // Giỏ tre bên hông.
   const gio = (y: number) => 0.075 + 0.028 * Math.sin((y - 0.72) * 14);
-  p.grid('rom', 14, 7, (u, v) => { const a = u * TAU; const y = 0.72 + v * 0.17; const m = 1 + 0.05 * Math.cos(a * 14 + (Math.round(v * 7) % 2) * PI); return { p: vec(-0.225 + Math.sin(a) * gio(y) * m, y, 0.01 + Math.cos(a) * gio(y) * m), c: mix(STRAW_DARK, STRAW, Math.round(v * 7) % 2 ? 0.8 : 0.45), w: hipW, uv: [a * 0.08, y] }; }, { crease: 30, flip: true, group: 'gio' });
-  for (let i = 0; i < 4; i++) p.blob('la', [-0.225 + 0.045 * Math.sin(i * 2.4), 0.9 + 0.012 * (i % 2), 0.01 + 0.045 * Math.cos(i * 2.4)], [0.034, 0.03, 0.034], { color: i % 2 ? '#6fa040' : '#8dbb52', w: hipW, detail: 1, dent: (d) => 1 + 0.25 * noise(d.x * 4 + i, d.y * 4, d.z * 4), group: 'gio' });
+  if (!ba) p.grid('rom', 14, 7, (u, v) => { const a = u * TAU; const y = 0.72 + v * 0.17; const m = 1 + 0.05 * Math.cos(a * 14 + (Math.round(v * 7) % 2) * PI); return { p: vec(-0.225 + Math.sin(a) * gio(y) * m, y, 0.01 + Math.cos(a) * gio(y) * m), c: mix(STRAW_DARK, STRAW, Math.round(v * 7) % 2 ? 0.8 : 0.45), w: hipW, uv: [a * 0.08, y] }; }, { crease: 30, flip: true, group: 'gio' });
+  if (ba) {
+    // Túi trầu thêu bên hông.
+    p.blob('vai', [-0.275, 0.84, 0.05], [0.045, 0.065, 0.05], { color: (d) => mix('#b03a48', '#5e1c2a', 0.5 - 0.5 * d.y), w: hipW, detail: 2, dent: (d) => 1 - 0.35 * smooth(0.3, 1, d.y), group: 'gio' });
+    p.tube('da-thuoc', [{ p: [-0.235, 0.985, 0.05], r: 0.005 }, { p: [-0.275, 0.89, 0.05], r: 0.005 }], { seg: 4, div: 2, w: hipW, color: '#d8b066', group: 'gio' });
+  } else for (let i = 0; i < 4; i++) p.blob('la', [-0.225 + 0.045 * Math.sin(i * 2.4), 0.9 + 0.012 * (i % 2), 0.01 + 0.045 * Math.cos(i * 2.4)], [0.034, 0.03, 0.034], { color: i % 2 ? '#6fa040' : '#8dbb52', w: hipW, detail: 1, dent: (d) => 1 + 0.25 * noise(d.x * 4 + i, d.y * 4, d.z * 4), group: 'gio' });
 
   f.neck((_, v) => mix(S.skin, S.warm, 0.25 + 0.4 * smooth(0.5, 1, v)), 0.86);
   const C = vec(0, f.J['head']!.y + 0.1, 0.008);
-  face(p, C, {
+  if (ba) face(p, C, {
+    ...S, k: [1.06, 0.95, 1.02], jaw: 0.2, cheek: 0.014, nose: 1.1, blush: '#b8543f', nu: 18, nv: 12, age: 0.8,
+    eye: { w: 0.17, h: 0.08, low: 0.06, tilt: -0.015, y: -0.01 }, lid: [0.3, 0.2], lashK: 0.6,
+    brow: { color: '#a8a29a', h: 0.6, pts: [[0.16, 0.215, 0.03], [0.36, 0.255, 0.036], [0.58, 0.225, 0.03], [0.74, 0.15, 0.01]] },
+    mouth: { color: '#8c2f2c', w: 0.19, curve: 0.045, h: 0.9 }, ear: null,
+  });
+  else face(p, C, {
     ...S, k: [1.02, 0.96, 1], jaw: 0.14, cheek: 0.009, nose: 0.95, blush: '#d4573f', nu: 20, nv: 13, age: 0.22,
     eye: { w: 0.18, h: 0.1, low: 0.07, tilt: 0.012 }, lid: [0.14, 0.08], lashK: 0.9,
     brow: { color: '#2b1a16', h: 0.72, pts: [[0.16, 0.225, 0.034], [0.36, 0.268, 0.046], [0.58, 0.25, 0.034], [0.74, 0.18, 0.01]] },
     mouth: { color: '#a83c36', w: 0.19, curve: 0.034, h: 1.05 }, ear: null,
   });
-  // Khăn mỏ quạ: chóp nhọn giữa trán, trùm tai, thắt sau gáy; lộ hai mái tóc rẽ.
-  hairCap(p, C, { line: (l) => 0.66 + 0.06 * bump(l, 0.1) - 0.34 * smooth(0.3, 1.05, l) - 0.5 * smooth(1.05, 1.5, l), pole: [0, 1, 0.1], color: '#17110f', light: '#43302a', nu: 26, nv: 4, lift: 0.7 });
-  const kh = (l: number) => (l < 1.3 ? 0.9 - 0.2 * bump(l, 0.16) - 0.28 * smooth(0.25, 0.9, l) - 1.05 * smooth(0.85, 1.3, l) : -0.43 - 0.42 * smooth(1.4, 2.2, l));
-  hairCap(p, C, { line: kh, pole: [0, 1, -0.2], color: '#15161d', light: '#3b4257', nu: 30, nv: 6, lift: 1.5, k: [1.1, 1.045, 1.09], mat: 'vai' });
-  const kn = vec(0, C.y - 0.075, C.z - 0.15);
-  p.blob('vai', arr(kn), [0.028, 0.02, 0.02], { color: '#22263a', w: HEAD, detail: 1, group: 'dau' });
-  for (const s of [1, -1]) p.grid('vai', 2, 5, (u, v) => ({ p: vec(kn.x + s * (0.012 + 0.05 * v) + (u - 0.5) * (0.03 + 0.03 * v), kn.y - v * 0.15, kn.z - 0.012 - 0.02 * Math.sin(v * 3)), c: mix('#15161d', '#3b4257', 0.3 + 0.4 * Math.sin(v * 7 + u * 3)), w: [['head', 1 - 0.5 * v], ['chest', 0.5 * v]] }), { flip: true, group: 'khan' });
+  if (ba) {
+    // Tóc bạc rẽ ngôi, khăn nhung vấn quanh đầu, búi thấp sau gáy.
+    hairCap(p, C, { line: (l) => 0.74 + 0.05 * bump(l, 0.1) - 0.3 * smooth(0.3, 1.05, l) - 0.75 * smooth(1.05, 1.6, l), pole: [0, 1, 0.05], color: '#8f8a84', light: '#eeeae2', nu: 22, nv: 4, lift: 0.9 });
+    p.tube('vai', Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * TAU + PI; return { p: arr(C.clone().add(vec(Math.sin(a) * 0.099, 0.092 - 0.006 * Math.cos(a), Math.cos(a) * 0.106 - 0.006))), r: [0.03, 0.022] as [number, number] }; }), { seg: 6, div: 18, w: HEAD, front: [0, 1, 0], group: 'dau', color: (a, v) => mix('#2a1c2c', '#5d3f5c', 0.4 + 0.5 * Math.sin(v * 90 + a * 2)) });
+    bun(p, vec(0, C.y - 0.03, C.z - 0.135), [0.045, 0.045, 0.04], vec(0, 0.2, -1).normalize(), '#8f8a84', '#eeeae2', 1);
+  } else {
+    // Khăn mỏ quạ: chóp nhọn giữa trán, trùm tai, thắt sau gáy; lộ hai mái tóc rẽ.
+    hairCap(p, C, { line: (l) => 0.66 + 0.06 * bump(l, 0.1) - 0.34 * smooth(0.3, 1.05, l) - 0.5 * smooth(1.05, 1.5, l), pole: [0, 1, 0.1], color: '#17110f', light: '#43302a', nu: 26, nv: 4, lift: 0.7 });
+    const kh = (l: number) => (l < 1.3 ? 0.9 - 0.2 * bump(l, 0.16) - 0.28 * smooth(0.25, 0.9, l) - 1.05 * smooth(0.85, 1.3, l) : -0.43 - 0.42 * smooth(1.4, 2.2, l));
+    hairCap(p, C, { line: kh, pole: [0, 1, -0.2], color: '#15161d', light: '#3b4257', nu: 30, nv: 6, lift: 1.5, k: [1.1, 1.045, 1.09], mat: 'vai' });
+    const kn = vec(0, C.y - 0.075, C.z - 0.15);
+    p.blob('vai', arr(kn), [0.028, 0.02, 0.02], { color: '#22263a', w: HEAD, detail: 1, group: 'dau' });
+    for (const s of [1, -1]) p.grid('vai', 2, 5, (u, v) => ({ p: vec(kn.x + s * (0.012 + 0.05 * v) + (u - 0.5) * (0.03 + 0.03 * v), kn.y - v * 0.15, kn.z - 0.012 - 0.02 * Math.sin(v * 3)), c: mix('#15161d', '#3b4257', 0.3 + 0.4 * Math.sin(v * 7 + u * 3)), w: [['head', 1 - 0.5 * v], ['chest', 0.5 * v]] }), { flip: true, group: 'khan' });
+  }
   humanClips(p, BASE, PEOPLE, HUMAN.hip);
   return p;
 }

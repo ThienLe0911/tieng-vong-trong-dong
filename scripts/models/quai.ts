@@ -14,7 +14,7 @@ export function buildMaRe(id: string): Sculpt {
   const b = { hip: 0.6, torso: 0.56, neck: 0.06, shoulder: 0.25, arm: 0.4, fore: 0.42, hipW: 0.12 };
   humanBones(p, b);
   const J = (n: string) => p.joint(n);
-  const [LIGHT, BARK, DARK] = ['#b08a5c', '#6e4d33', '#2f2017'];
+  const [LIGHT, BARK, DARK] = ['#d2b080', '#8a6643', '#3a291c'];
   const SAP = '#b6ff5e';
   const bark = (n: number): Tone => mix(mix(DARK, BARK, smooth(-0.7, 0.1, n)), LIGHT, 0.75 * smooth(0.25, 1, n));
   const root = (keys: Key[], o: { seg?: number; div?: number; w?: Weights; group?: string; salt?: number; end?: 'round' | 'flat' }) => {

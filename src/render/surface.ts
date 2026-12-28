@@ -116,7 +116,7 @@ export function surface(src: THREE.MeshStandardMaterial, tint: Tint, bend = fals
         }`)
       .replace('#include <opaque_fragment>', `
         vec3 eye = normalize(vViewPosition);
-        float edge = 1.0 - saturate(dot(plain, eye));
+        float edge = 1.0 - min(1.0, abs(dot(plain, eye)));
         float rim = pow(edge, 2.6);
         ${S.metal ? `
         // Đồng: phản chiếu trời sáng ở trên, đất tối ở dưới, có một vệt sáng ngang.

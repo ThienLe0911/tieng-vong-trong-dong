@@ -31,6 +31,7 @@ await save(buildAn('an'));
 await save(buildTram('tram'));
 await save(buildHangXom('hang-xom'));
 await save(buildLangNu('lang-nu'));
+await save(buildLangNu('lang-ba', true));
 await save(buildLangNam('lang-nam'));
 await save(buildVoThanh('vo-thanh'));
 await save(buildNgan('ngan'));

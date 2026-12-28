@@ -11,13 +11,11 @@ import { makeDrum } from './drum.ts';
 import { ENEMY_DUST, Fx } from './fx.ts';
 import { Shape, box, cyl } from './geo.ts';
 import { LevelView } from './level-view.ts';
-import { ActorView, type ModelLibrary } from './models.ts';
+import { ActorView, crackedAt, type ModelLibrary } from './models.ts';
 
 /** Nhân vật trong kịch bản không có model riêng. */
 const ALIAS: Partial<Record<ActorId, string>> = { 'bong-tram': 'tram' };
-/** Từ giai đoạn mấy thì giáp hoặc mặt nạ nứt (đếm từ 0). */
-const CRACK: Partial<Record<string, number>> = { 'cu-tram': 1, 'vo-thanh': 2 };
-const cracked = (s: Session, id: string) => s.world.boss?.id === id && s.world.boss.phase >= (CRACK[id] ?? Infinity);
+const cracked = (s: Session, id: string) => s.world.boss?.id === id && crackedAt(id, s.world.boss.phase);
 const IDLE: Anim = { name: 'idle', seq: 0, dur: 0 };
 const damp = THREE.MathUtils.damp;
 
@@ -45,6 +43,7 @@ export class Stage {
   private level!: LevelView;
   private fx = new Fx();
   private slots = new Map<string, Slot>();
+  private warm: ActorView[] = [];
   private props = new Map<string, THREE.Object3D>();
   private mapKey = '';
   /** Trong ký ức: An và Đốm không có mặt. */
@@ -106,6 +105,23 @@ export class Stage {
     this.scene.background = new THREE.Color(L.fog);
     this.fx.height = (p) => this.level.geo.height(p);
     for (const s of this.slots.values()) s.view.tint.uRim.value.set(L.rim);
+    this.warmUp(id);
+  }
+
+  /** Dịch sẵn chất liệu của quái và boss lúc màn hình còn tối, để lần đầu chúng hiện ra không khựng. Giữ lại một bản ẩn, vì con cuối cùng chết thì shader bị bỏ. */
+  private warmUp(id: number) {
+    for (const v of this.warm) v.dispose();
+    const def = levelDef(id);
+    const kinds = new Set<string>(def.zones.flatMap((z) => z.groups.flat()));
+    if (def.boss) kinds.add(def.boss.id);
+    if (kinds.has('vo-thanh')) kinds.add('man-cam');
+    this.warm = [...kinds].map((k) => {
+      const v = new ActorView(this.lib, k);
+      v.group.visible = false;
+      this.scene.add(v.group);
+      return v;
+    });
+    if (kinds.size) this.renderer.compile(this.scene, this.rig.cam);
   }
 
   get view() {
