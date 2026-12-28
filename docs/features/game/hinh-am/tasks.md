@@ -9,6 +9,9 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] CHG-04: dáng váy riêng khi Ngân ngồi, sửa mảng váy bị nhạt khi bước
 - [x] CHG-05: sáu hình mặt phụ, sắc mặt theo từng câu, miệng theo từng tiếng, máy quay gần mặt người nói
 - [x] CHG-06: miệng và sắc mặt của Mộc Tinh, Ngư Tinh, máy quay nhắm vào mặt boss
+- [x] CHG-08: đo hoạt ảnh An bản cũ, thêm xương cổ, vai, bàn chân, tóc và vải
+- [x] CHG-08: viết lại mười hai động tác của An, đòn đánh có lấy đà và dư âm
+- [x] CHG-08: bộ phát riêng cho An, bàn chân bám đất, lò xo cho tóc và vải
 - [x] Manifest, nạp model, khối thay thế khi hỏng file
 - [x] Sáu bối cảnh
 - [x] Camera theo người chơi và camera cảnh truyện

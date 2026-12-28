@@ -142,7 +142,8 @@ export class HeroBody implements Rig {
   private gaitPose = pose();
   private out = pose();
   private last = pose();
-  private lastRate = quats();
+  /** Vận tốc góc của từng khớp ở khung hình trước (radian/giây). */
+  private lastRate = Object.fromEntries(ALL.map((n) => [n, V()])) as Record<Name, THREE.Vector3>;
   private speedAt = V();
   private easing = Object.fromEntries(ALL.map((n) => [n, new Ease()])) as Record<Name, Ease>;
   private easingAt = new Ease();
@@ -369,8 +370,7 @@ export class HeroBody implements Rig {
       if (change || (leg && freed)) {
         toVec(q0.copy(q).invert().premultiply(this.last.q[n]), a0);
         // Khung hình này đã đi thêm một đoạn theo đà cũ.
-        toVec(this.lastRate[n], a1);
-        e.start(a0, a1, rate);
+        e.start(a0, this.lastRate[n], rate);
       }
       if (e.live) q.premultiply(fromVec(e.next(dt, a2), q5));
     }
@@ -382,9 +382,7 @@ export class HeroBody implements Rig {
     for (const n of ALL) {
       const q = this.bones[n].quaternion;
       if (this.started) {
-        toVec(q0.copy(this.last.q[n]).invert().premultiply(q), a0).divideScalar(dt);
-        // Lưu vận tốc góc dưới dạng quay trong một giây chia nhỏ, để không vượt quá nửa vòng.
-        fromVec(a0.clampLength(0, 3), this.lastRate[n]);
+        toVec(q0.copy(this.last.q[n]).invert().premultiply(q), this.lastRate[n]).divideScalar(Math.max(dt, 1e-3)).clampLength(0, 25);
       }
       this.last.q[n].copy(q);
     }

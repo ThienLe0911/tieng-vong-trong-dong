@@ -68,7 +68,7 @@ Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu â
 
 ### CHG-08 (28/12/2026): hoạt ảnh An mượt hơn
 - **Trước:** An có 14 xương, tóc và vải đứng cứng theo thân. Bước chạy ngắn hơn quãng đường đi nên bàn chân trượt 17 đến 37% tùy hướng. Cả người chuyển cùng lúc, đòn đánh thiếu lấy đà và dư âm, đòn 3 chưa bổ xuống khi luật chơi đã tính trúng (đầu dùi còn trên cao 2,6 m).
-- **Sau:** An có 33 xương. Mười một động tác được viết lại, mỗi bộ phận có mốc riêng: hông đi trước, rồi ngực, vai, tay, dùi. Lúc chơi, bàn chân được đặt cố định trên mặt đất rồi mới tính góc đùi và cẳng, nên có bước bắt đầu, bước dừng, chạy tám hướng và nghiêng người khi rẽ. Đổi động tác thì giữ đà đang có thay vì trộn cố định.
+- **Sau:** An có 33 xương. Mười hai động tác được viết lại, mỗi bộ phận có mốc riêng: hông đi trước, rồi ngực, vai, tay, dùi. Lúc chơi, bàn chân được đặt cố định trên mặt đất rồi mới tính góc đùi và cẳng, nên có bước bắt đầu, bước dừng, chạy tám hướng và nghiêng người khi rẽ. Đổi động tác thì giữ đà đang có thay vì trộn cố định.
 - **Lý do:** người dùng chơi thử và nhận xét "Hoạt ảnh đang còn thô và cứng", muốn tách riêng tay, chân, đầu, thân để chỉnh từng hành động. Người dùng nhắc tới Live2D; đó là công cụ cho tranh 2D, nên ý này được làm bằng hệ xương 3D có sẵn, không thêm thư viện.
 - **Tiêu chí:** thêm HA-21 đến HA-26. HA-12 không còn khóa chuyển động của An, trừ bốn động tác cốt truyện. CD-16 của lát chiến đấu đổi câu "đánh đứng yên dùng động tác cả người" thành "thân trên theo động tác đánh, bàn chân bám đất".
 - **Không đổi:** luật chơi, sát thương, tầm đánh, tên và thời lượng động tác, thời điểm đòn chạm, hình An lúc đứng yên, chiều cao, số tam giác, các nhân vật khác.

@@ -7,9 +7,9 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 327 trên 327 ca đạt |
+| Test luật chơi (Vitest) | 353 trên 353 ca đạt |
 | Test chơi thật (Playwright) | 33 trên 33 ca đạt |
-| Tiêu chí trong spec | 82: 80 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Tiêu chí trong spec | 88: 86 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -360,7 +360,7 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 20 nhân vật, mỗi người một file GLB, tổng 3,7 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
 
-Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-02](features/game/hinh-am/spec.md#change-log), phần còn lại ở [CHG-03](features/game/hinh-am/spec.md#change-log). Luật chơi, vùng va chạm, chiều cao và động tác giữ nguyên.
+Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-02](features/game/hinh-am/spec.md#change-log), phần còn lại ở [CHG-03](features/game/hinh-am/spec.md#change-log). Luật chơi, vùng va chạm, chiều cao và động tác giữ nguyên; riêng động tác của An được viết lại ở CHG-08.
 
 | Nhân vật | Tam giác trước → sau | Trần | File trước → sau | Ảnh trước và sau |
 |---|---|---|---|---|
@@ -416,7 +416,7 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 | Phần | Cách làm |
 |---|---|
 | Luật | Đi theo hướng bấm trong lúc đánh, mặt vẫn hướng vào mục tiêu. Đòn đã chạm mà chỉ di chuyển thì bỏ phần thu đòn, chạy ngay. Nhịp ra đòn, sát thương, tầm đánh giữ nguyên |
-| Hình | An phát hai động tác cùng lúc: từ cột sống trở lên là động tác đánh, hông và chân là động tác chạy xoay theo hướng đi (`src/render/body.ts`). Nhân vật khác vẫn phát cả người |
+| Hình | Thân trên của An đánh, hông và chân đi theo hướng bấm. Cách làm hiện tại ở mục CHG-08 ngay dưới. Nhân vật khác vẫn phát cả người |
 | Người chơi máy | Có thêm chế độ vòng quanh mục tiêu mà đánh, đi được tới cả hai kết |
 
 Ảnh: [bốn hướng đi trong lúc đánh](images/nang-cap/vua-di-vua-danh.jpg).
@@ -431,11 +431,35 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 Người phản xạ tốt gần như không thấy khác về độ khó. Người phản xạ chậm thấy dễ hơn rõ, vì trong lúc đánh vẫn rời được vùng đỏ.
 
+### Hoạt ảnh của An (CHG-08)
+
+An có 33 xương thay vì 14: thêm cổ, hai vai, hai bàn chân, và xương phụ cho tóc, dải khăn đầu, đuôi thắt lưng, tạp dề. Mười hai động tác được viết lại trong `scripts/models/an-dong-tac.ts`.
+
+| Phần | Cách làm |
+|---|---|
+| Chân (`src/render/hero.ts`, `leg.ts`) | Đặt bàn chân cố định trên mặt đất rồi tính ngược góc đùi và cẳng. Có bước bắt đầu, bước dừng, chạy tám hướng, nghiêng người khi rẽ |
+| Đòn đánh | Mỗi bộ phận có mốc riêng: hông, ngực, vai, tay, rồi tới dùi. Cuối đòn này là đầu đòn sau |
+| Đổi động tác | Giữ đà của tư thế đang có rồi tắt dần, thay cho trộn cố định |
+| Tóc, khăn, tạp dề (`src/render/sway.ts`) | Lò xo tắt dần, có góc tối đa, chia nhỏ bước khi khung hình tụt |
+
+| Số đo | Trước | Sau |
+|---|---|---|
+| Bàn chân trượt khi chạy, tùy hướng | 17–37% quãng đường | dưới 1% |
+| Bàn chân trượt khi vừa đi vừa đánh | 16–30% | 1,5–4% |
+| Đế giày lún sâu nhất khi đánh; khi lướt | 7,7 cm; 12,7 cm | 0,4 cm; 3,4 cm |
+| Ngực xoay nhiều nhất giữa hai khung hình lúc vung | 0,51 radian | 0,24 radian |
+| Đầu dùi đòn 3 lúc tính trúng | cao 2,6 m, còn trên đầu | sát đất, trước mặt 1,3–1,5 m |
+| Thời gian tính xương mỗi khung hình (Node, máy cloud) | 0,007 ms | 0,04 ms |
+
+Vài khớp nay xoay nhanh hơn bản cũ giữa hai khung hình, là cố ý, và có trần trong HA-23: cổ tay cầm dùi lúc lấy đà (0,96 radian, trước 0,36) vì dùi vung theo cổ tay chứ không cứng theo cánh tay; cẳng tay trái lúc đẩy khiên đồng (0,60, trước 0,11); cẳng tay phải lúc lấy đà (0,54, trước 0,26); gối lúc bắt đầu chạy (0,46, trước 0,28) vì bước dài hơn.
+
+Ảnh: [trước và sau](images/nang-cap/an-hoat-anh.jpg). Quái và boss vẫn dùng hoạt ảnh cũ.
+
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 327/327 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 353/353 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 21/21 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |

@@ -67,9 +67,26 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-20 | Nhân vật không có mặt phụ vẫn chạy bình thường | Đúng | `unit/bieu-cam.test.ts` | Đạt |
 | HA-20 | Xem ảnh câu thoại ở mở đầu, cả năm ải và hai kết: máy quay ở trước mặt người nói, không bị ai che, phụ đề không đè lên mặt (`mat-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
 | HA-20 | CHG-06: xem các câu của Mộc Tinh, Ngư Tinh trước và sau trận: thấy rõ miệng, phụ đề không che mặt (`mieng-hai-boss-truoc-sau.jpg`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý merge ngày 28/12/2026 |
+| HA-21 | Có cổ, hai vai, hai bàn chân và xương phụ cho tóc, khăn, thắt lưng, tạp dề | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-22 | Chạy và vừa đi vừa đánh ở tám hướng: chân chạm đất không trượt | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-22 | Đi chậm cũng không trượt | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-22 | Đế giày không lún ở mọi động tác và mọi hướng đi | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-22 | Bị tường chặn thì chân vẫn bước tại chỗ, người không lệch khỏi chân | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-23 | Không khớp nào nhảy góc khi chạy, đánh, đổi hướng, dừng, lướt, dùng chiêu, trúng đòn | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-23 | Pha vung nhanh nhưng có trần riêng | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-23 | Xoay người tại chỗ và rẽ gấp lúc chạy: chân không giật, hông nghiêng vào trong | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-23 | Xem từng khung hình mọi động tác của An (đứng, đi, chạy tới, lùi, ngang, ba đòn, né, Q, E, R, F, trúng đòn, ngồi, quỳ, rèn, ngã), từ trước, bên và sau lưng (`an-hoat-anh.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; người dùng chưa xem |
+| HA-24 | Đứng yên và đi bốn hướng: lúc tính trúng, đầu dùi ở trước mặt | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-24 | Đầu dùi không chìm dưới đất ở đòn 3 và Nhịp Lửa | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-24 | Cuối đòn này là đầu đòn sau | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-25 | Tay không cắm vào thân ở mọi động tác, mọi hướng đi | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-25 | Vạt tạp dề luôn nằm trước mặt đùi | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-26 | Chạy thì đuôi thắt lưng và dải khăn bay về sau, dừng thì rủ xuống và lắng | Đúng | `unit/hoat-anh-an.test.ts` | Đạt |
+| HA-26 | Khung hình tụt, tạm dừng, hồi sinh ở chỗ khác: không khớp nào hỏng, xương phụ vẫn trong giới hạn | Sai | `unit/hoat-anh-an.test.ts` | Đạt |
 
 ## Test đã sửa và lý do
 
+- `[HA-12]` đổi phạm vi theo CHG-08: người dùng yêu cầu hoạt ảnh An mượt hơn nên chuyển động của An phải đổi. Với An, ca này vẫn khóa tên, thời lượng, chiều cao và bốn động tác `die`, `sit`, `kneel`, `work`; mười hai động tác còn lại chuyển sang HA-21 đến HA-26. 19 nhân vật còn lại vẫn khóa đủ. Chạy bộ ca HA-21 đến HA-26 trên An bản cũ thì 23 trên 26 ca đỏ.
 - `[HA-13]` đổi phạm vi theo CHG-05: người dùng yêu cầu biểu cảm mặt, mà An là người nói nhiều nhất nên `an.glb` buộc phải đổi. Bỏ khóa từng byte của file này, thay bằng ca đo hình lúc mặt bình thường: số tam giác, diện tích, tâm của từng chất liệu phải khớp bản đã duyệt. `moc-tinh.glb` lúc đó vẫn khóa từng byte.
 - `[HA-13]` theo CHG-06: người dùng yêu cầu miệng Mộc Tinh cử động nên `moc-tinh.glb` cũng phải đổi. Bỏ khóa từng byte, thay bằng cùng phép đo hình như An, thêm cả Ngư Tinh. Mộc Tinh được thêm đúng 14 tam giác lửa trong họng.
 - `[HA-18]` ca nhân vật ngoài danh sách: bỏ Mộc Tinh, Ngư Tinh khỏi danh sách không có mặt, thêm Màn Câm.
