@@ -3,7 +3,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const errors: string[] = [];
-const tests = globSync('tests/**/*.{test,spec}.ts').map((f) => readFileSync(f, 'utf8')).join('\n');
+const tests = globSync(['tests/**/*.{test,spec}.ts', 'tests/e2e/base.ts']).map((f) => readFileSync(f, 'utf8')).join('\n');
 const tagged = new Set([...tests.matchAll(/\[([A-Z]{2}-\d{2})\]/g)].map((m) => m[1]!));
 // Vài ca chạy theo bảng, mã nằm trong dữ liệu của it.each.
 for (const m of tests.matchAll(/\['([A-Z]{2}-\d{2})'/g)) tagged.add(m[1]!);
@@ -14,7 +14,7 @@ let hand = 0;
 let open = 0;
 for (const spec of globSync('docs/features/game/**/spec.md')) {
   const dir = dirname(spec);
-  const ids = [...readFileSync(spec, 'utf8').matchAll(/^- ([A-Z]{2}-\d{2})\./gm)].map((m) => m[1]!);
+  const ids = [...(readFileSync(spec, 'utf8').split('## Acceptance Criteria')[1] ?? '').matchAll(/^- ([A-Z]{2}-\d{2})\./gm)].map((m) => m[1]!);
   ids.forEach((id) => known.add(id));
   if (!existsSync(`${dir}/validation.md`)) {
     errors.push(`${dir}: thiếu validation.md`);

@@ -1,0 +1,406 @@
+# Tài liệu tổng: Tiếng Vọng Trống Đồng
+
+Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-trong-dong/ (chạy sau khi bật GitHub Pages, xem mục 9).
+
+**Tình trạng: chơi được từ đầu đến cả hai kết, nhưng chưa hoàn thành, vì toàn bộ nhân vật còn là model tạm dựng bằng code.** Phiên làm việc không có công cụ Meshy.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
+| Test luật chơi (Vitest) | 162 trên 162 ca đạt |
+| Test chơi thật (Playwright) | 27 trên 27 ca đạt |
+| Tiêu chí trong spec | 66: 63 có ca tự động và đạt, 2 kiểm tay, 1 chưa đạt (model Meshy) |
+| Credit Meshy đã dùng | 0 trên trần 1.000 |
+
+## Mục lục
+
+1. Cốt truyện và kịch bản
+2. Hướng dẫn chơi
+3. Chiêu thức
+4. Quái
+5. Boss
+6. Kiến trúc
+7. Nguồn model và credit
+8. Kết quả kiểm thử
+9. Điểm lệch, việc tồn đọng, việc cần bạn làm
+
+## 1. Cốt truyện và kịch bản
+
+Chép nguyên từ bản đã duyệt [docs/vision/kich-ban.md](vision/kich-ban.md). Nếu hai nơi khác nhau thì bản đã duyệt đúng.
+
+### Tóm tắt
+
+Làng Đồng Vọng sống nhờ một chiếc trống đồng cổ. Đêm nào trống cũng phải vang, nếu không Màn Câm sẽ tràn xuống: một thứ sương nuốt mọi âm thanh, và con gì mất tiếng quá lâu thì hóa quái.
+
+Một đêm, trống vỡ. An, cô thợ đúc 19 tuổi, vác chiếc dùi trống đi tìm bốn mảnh vỡ. Cô tưởng mình đi diệt kẻ phá trống. Càng đi, cô càng hiểu vì sao kẻ ấy làm vậy: chiếc trống cứu cả vùng bằng cách xóa dần người đánh nó khỏi trí nhớ mọi người.
+
+**Câu hỏi của câu chuyện:** nếu sự bình yên của tất cả được trả bằng một người bị lãng quên, ta có quyền làm ngơ không?
+
+Ba boss đầu dựa trên Mộc Tinh, Hồ Tinh và Ngư Tinh trong *Lĩnh Nam chích quái*. Phần còn lại là sáng tác mới.
+
+### Luật của thế giới
+
+1. Tiếng trống đẩy lùi Màn Câm.
+2. Mỗi đêm đánh trống, người đánh mất một chút tên mình trong trí nhớ người khác. Mất hết thì không ai còn thấy hay nghe được họ.
+3. Vật gì bị Màn Câm chiếm sẽ hóa quái. Đánh bại nó là trả lại tiếng cho nó, không phải giết nó. Quái tan thành đốm sáng kèm một âm thanh: tiếng ếch, tiếng gió, tiếng trẻ cười.
+
+### Nhân vật
+
+| Nhân vật | Vai trò | Ngoại hình | Tính cách, giọng nói |
+|---|---|---|---|
+| **An** | Người chơi, thợ đúc đồng, 19 tuổi | Tóc búi, áo chàm xắn tay, tạp dề da cháy sém, vác dùi trống đồng dài bằng thân người | Thẳng tính, hay cãi, nói ngắn. Sợ nhất là bị bỏ lại |
+| **Đốm** | Chim Lạc bạn đồng hành, chỉ đường, gợi ý | Chim đồng to bằng con gà, hoa văn phát sáng, một cánh sứt | Lắm lời, tự ái. Luôn hát một bài thiếu mất bốn nốt |
+| **Cụ Trầm** | Thầy của An, người đánh trống đương nhiệm, boss ải 4 | Lưng còng, râu bạc, bàn tay chai đen | Ít nói, thường gõ nhịp thay lời |
+| **Vô Thanh** | Phản diện, boss cuối | Dáng người cao gầy phủ khăn trắng, mặt nạ đồng không có miệng | Không có tiếng, lời hiện bằng chữ. Không ác, chỉ kiệt sức |
+| **Mộc Tinh** | Thần rừng bị chiếm, boss ải 1 | Người cây khổng lồ, ngực có hốc sáng | Già, chậm, hiền khi tỉnh |
+| **Hồ Tinh** | Thần đầm bị chiếm, boss ải 2 | Người phụ nữ mặt cáo, chín dải đuôi lửa xanh | Mỉa mai, kiêu hãnh |
+| **Ngư Tinh** | Thần biển bị chiếm, boss ải 3 | Cá khổng lồ vảy đá, trồi lên từ xoáy nước | Nói từng từ, vang như sấm |
+
+**Bí mật (chỉ lộ ở ải 4–5):** Vô Thanh tên thật là **Ngân**, nghĩa là tiếng vang ngân. Ba trăm năm trước cô cũng 19 tuổi, đánh trống suốt ba đêm liền để cứu cả vùng và bị quên sạch. Chính Ngân đã khắc con chim Lạc lên mặt trống. Bốn nốt Đốm quên chính là tên cô.
+
+### Kịch bản chi tiết
+
+#### MỞ ĐẦU — Làng Đồng Vọng
+
+*Chạng vạng. Khói lò đúc. An kéo bễ, cụ Trầm gõ thử một chiếc chiêng nhỏ. Một bác hàng xóm đi ngang.*
+
+**Hàng xóm:** An đấy à! Chào cả… ông… ông gì ấy nhỉ?
+**An:** Cụ Trầm! Bác ở cạnh nhà cụ bốn chục năm rồi đấy!
+**Hàng xóm:** Ừ nhỉ. Già rồi, lẩn thẩn quá.
+**An:** *(cười)* Thầy xem, cả làng này đãng trí.
+**Cụ Trầm:** *(gõ hai nhịp chậm)* …Ừ. Đãng trí.
+
+> *Hướng dẫn: di chuyển, đánh ba hình nộm rơm, né, dùng Nhịp Lửa.*
+
+*Đêm xuống. Cụ Trầm bước lên đài trống. Tiếng trống đầu tiên vang. Đến tiếng thứ hai, một bóng trắng đứng sẵn ở đó, đặt tay lên mặt trống. Mọi âm thanh tắt hẳn. Trống vỡ làm bốn, các mảnh bay về bốn hướng. Sương trắng tràn qua làng.*
+
+*Âm thanh trở lại. Cụ Trầm biến mất. Dưới đất còn chiếc dùi trống và một con chim đồng đang lồm cồm bò dậy.*
+
+**Đốm:** Ái… Ai đánh rơi tôi thế? Ba trăm năm nằm yên trên mặt trống, chưa ai dám đánh rơi tôi!
+**An:** Con chim… biết nói.
+**Đốm:** Con người biết nói. Đấy, tôi cũng ngạc nhiên này.
+**An:** Thầy tôi đâu?
+**Đốm:** Không biết. Nhưng tôi nghe được bốn mảnh trống. Mảnh gần nhất ở trong rừng, và nó đang khóc.
+**An:** *(nhấc dùi)* Dẫn đường.
+
+---
+
+#### ẢI 1 — Rừng Chiên Đàn
+
+**Bối cảnh:** rừng cổ thụ, sương dày, nấm phát sáng. Lá rơi không thành tiếng.
+**Quái:** Ma Rễ, Nấm Câm.
+
+*Mở ải:*
+**An:** Im quá. Rừng mà không có tiếng ve.
+**Đốm:** Tôi hát cho đỡ sợ nhé? *Là la… hừm hừm… la…* Quên mất bốn nốt rồi.
+**An:** Bốn nốt mà cũng quên?
+**Đốm:** Đấy là bốn nốt quan trọng nhất!
+
+*Sau trận đầu, một Ma Rễ tan đi, để lại tiếng ve kêu ran.*
+**An:** Nó… là con ve?
+**Đốm:** Là tiếng của con ve. Cô trả lại cho nó rồi đấy.
+
+**Tiếng Vọng 1 (trong hốc cây sau thác):** *Bàn tay một cô gái khắc hình chim lên mặt trống còn nóng.* "Khắc thêm cánh cho mày, để có đi đâu mày cũng biết đường về." — *Hiện chữ **N**.*
+
+**Boss: MỘC TINH**
+
+*Cây chiên đàn giữa rừng cựa mình, nhổ rễ đứng dậy. Mảnh trống găm trong ngực.*
+**Mộc Tinh:** TRẢ… LẠI… IM… LẶNG…
+
+- **Giai đoạn 1:** quật tay theo hàng, đâm rễ từ dưới đất.
+- **Giai đoạn 2 (còn 50% máu):** gọi Nấm Câm, dậm đất tạo sóng tròn. Đánh vào hốc ngực sáng gây thêm sát thương.
+
+*Sau trận, Mộc Tinh quỳ xuống, lá xanh trở lại.*
+**Mộc Tinh:** Ta mơ thấy mình câm… Cảm ơn, người đánh trống.
+**An:** Tôi là thợ đúc. Người đánh trống là thầy tôi.
+**Mộc Tinh:** Lạ nhỉ. Người đánh trống ta nhớ… là một cô gái. Tên là… *(im lặng lâu)* Ta là cây. Cây không quên. Vậy mà ta quên.
+
+> *Nhận mảnh trống 1. Mở khóa **Sóng Trống**.*
+
+---
+
+#### ẢI 2 — Đầm Xác Cáo
+
+**Bối cảnh:** đầm nước ban đêm, nhà sàn bỏ hoang, đèn lồng xanh lơ lửng.
+**Quái:** Bóng Cáo.
+
+*Mở ải. Một ngôi nhà sáng đèn, có bóng cụ Trầm ngồi bên bếp.*
+**An:** Thầy!
+**Bóng cụ Trầm:** An về rồi à. Ngồi xuống. Không phải đi đâu nữa.
+**Đốm:** An. Thầy cô gõ nhịp trước khi nói. Người này không gõ.
+**An:** *(siết dùi)* …Ừ. Tôi biết.
+*Căn nhà tan thành sương. Bóng Cáo lao ra.*
+
+**Tiếng Vọng 2 (dưới gầm nhà sàn thứ ba):** *Cô gái đứng giữa chợ, người qua lại bước xuyên qua cô.* "Mẹ ơi. Mẹ. Con đây mà." — *Hiện chữ **G**.*
+
+**Boss: HỒ TINH**
+
+**Hồ Tinh:** Cô bé đánh thức cả đầm của ta chỉ để tìm một ông già? Cô có chắc mình còn nhớ mặt ông ta không?
+**An:** Râu bạc. Tay đen. Nấu cơm lúc nào cũng khê. Nhớ rõ.
+**Hồ Tinh:** Vậy thì nhớ cho kỹ. Sắp chẳng còn ai nhớ hộ cô đâu.
+
+- **Giai đoạn 1:** lướt và cào, phóng cầu lửa xanh.
+- **Giai đoạn 2 (60%):** phân thân làm ba, chỉ bản thật có bóng in trên nước.
+- **Giai đoạn 3 (25%):** chín đuôi quét vòng tròn, chừa khe hở để né.
+
+*Sau trận, lửa xanh chuyển thành lửa ấm.*
+**Hồ Tinh:** Ta lừa được cả thiên hạ, vậy mà có kẻ xóa được trí nhớ của ta. Bực thật.
+**An:** Kẻ nào? Người phủ khăn trắng?
+**Hồ Tinh:** Người phủ khăn trắng không xóa của ai cả. Người ấy *bị* xóa. Cô nên tự hỏi chiếc trống ăn gì để kêu to đến thế.
+**Đốm:** *(nhỏ giọng)* …Tôi không thích câu đó.
+
+> *Nhận mảnh trống 2. Mở khóa **Vòng Đồng**.*
+
+---
+
+#### ẢI 3 — Ghềnh Ngư Tinh
+
+**Bối cảnh:** bãi đá đen, xác thuyền, giông bão mà không nghe tiếng sóng.
+**Quái:** Lính Vỏ Ốc.
+
+*Mở ải:*
+**An:** Đốm. Bác hàng xóm quên tên thầy. Không phải đãng trí, đúng không?
+**Đốm:** Tôi nằm trên mặt trống. Tôi thấy tay người đánh, không bao giờ thấy mặt. Có nhiều đôi tay lắm, An ạ. Tôi chưa từng hỏi họ đi đâu.
+**An:** Sao không hỏi?
+**Đốm:** Vì tôi sợ câu trả lời.
+
+**Tiếng Vọng 3 (trong khoang thuyền đắm):** *Cô gái đánh trống giữa bão, tay rớm máu, thuyền chài lần lượt cập bờ.* "Về hết chưa? Còn ai ngoài kia không? Vậy tôi đánh thêm một đêm nữa." — *Hiện chữ **Â**.*
+
+**Boss: NGƯ TINH**
+
+*Mặt biển lõm xuống thành xoáy. Đầu cá khổng lồ trồi lên, mảnh trống găm trên trán.*
+**Ngư Tinh:** BIỂN. PHẢI. NGỦ.
+
+*Đánh trên một mỏm đá tròn, Ngư Tinh trồi lên quanh rìa.*
+- **Giai đoạn 1:** đớp mỏm đá, phun cột nước. Phản cột nước bằng Vòng Đồng để làm nó choáng.
+- **Giai đoạn 2 (50%):** quật đuôi vỡ một phần mỏm đá, triều dâng thu hẹp chỗ đứng.
+
+*Sau trận, tiếng sóng ùa về.*
+**Ngư Tinh:** BA ĐÊM. MỘT NGƯỜI. ĐÁNH TRỐNG. BA ĐÊM.
+**An:** Rồi người đó đi đâu?
+**Ngư Tinh:** KHÔNG ĐI. VẪN ĐỨNG ĐÓ. KHÔNG AI THẤY.
+*An nhìn xuống chiếc dùi trong tay mình.*
+
+> *Nhận mảnh trống 3. Mở khóa **Chim Lạc Giáng**.*
+
+---
+
+#### ẢI 4 — Lò Đúc Cổ
+
+**Bối cảnh:** lòng núi lửa, kênh đồng nóng chảy, hàng trăm chiếc trống hỏng xếp thành vách.
+**Quái:** Tượng Đất.
+
+*Mở ải. Trên vách là một hàng dấu tay, dưới mỗi dấu có một chỗ khắc tên đã mòn nhẵn.*
+**An:** Dấu tay những người đánh trống. Tên bị mài hết rồi.
+**Đốm:** Không ai mài cả. Chữ cũng quên họ.
+*Dấu tay cuối cùng còn mới. Tên chỉ còn đọc được một nửa: "Tr…"*
+**An:** …Thầy.
+
+**Tiếng Vọng 4 (sau chiếc trống hỏng lớn nhất):** *Cô gái đứng trước trống, khăn trắng phủ dần lên người.* "Tôi không cần được cảm ơn. Tôi chỉ muốn có ai đó gọi tôi về ăn cơm." — *Hiện chữ **N**.*
+
+**Boss: CỤ TRẦM, Giáp Đồng**
+
+*Một bộ giáp đồng khổng lồ quỳ bên lò. Bên trong là cụ Trầm, mảnh trống thứ tư ghì trên ngực. Cụ đã tự ôm lấy mảnh trống để giữ Màn Câm lại trong núi.*
+**An:** Thầy! Con đây! An đây!
+**Cụ Trầm:** *(gõ hai nhịp chậm lên giáp)* …Đừng… lại gần… con.
+*Mắt giáp sáng trắng. Giáp đứng dậy.*
+
+- **Giai đoạn 1:** búa nện, sóng đồng nóng chạy theo đường thẳng.
+- **Giai đoạn 2 (50%):** giáp nứt, cụ gõ nhịp báo trước chính đòn của mình để An né. *Thầy vẫn đang dạy trò.*
+
+*Sau trận, giáp vỡ. An đỡ cụ. Cụ mở miệng nhưng không còn tiếng.*
+**An:** Thầy biết từ đầu. Biết là đánh trống thì sẽ bị quên. Sao thầy không nói?
+*Cụ Trầm gõ nhịp lên mu bàn tay An. Phụ đề: "Vì con sẽ giành đánh thay."*
+**An:** *(khóc, rồi cười)* Đúng là con sẽ giành thật.
+*Cụ đặt chiếc dùi cũ của mình vào tay cô.*
+
+> *Nhận mảnh trống 4 và **Dùi của thầy**.*
+
+---
+
+#### ẢI 5 — Đài Im Lặng
+
+**Bối cảnh:** một đài trống lơ lửng giữa biển sương trắng, bậc thang ghép từ kỷ vật bị quên: guốc, nón, thư, đồ chơi. Không nhạc nền, chỉ có tiếng bước chân và hơi thở của An.
+**Quái:** Ma Rễ, Bóng Cáo, Tượng Đất, trong một chặng leo ngắn.
+
+*Trên đỉnh, Vô Thanh đứng quay lưng, tay đặt lên khung trống rỗng. Lời hiện bằng chữ giữa không trung.*
+**Vô Thanh:** `Ngươi mang trống trở lại. Để ai đánh?`
+**An:** Tôi.
+**Vô Thanh:** `Rồi ai nhớ ngươi?`
+**An:** …
+**Vô Thanh:** `Ba trăm năm ta đứng cạnh họ. Không ai rót cho ta một chén nước. Để tất cả cùng im lặng. Như thế mới công bằng.`
+
+**Boss: VÔ THANH**
+
+- **Giai đoạn 1:** dải khăn quất tầm xa, dịch chuyển ra sau lưng An.
+- **Giai đoạn 2 (65%):** tắt hẳn âm thanh. Không còn tiếng trống báo đòn, chỉ còn dấu hiệu trên mặt đất.
+- **Giai đoạn 3 (30%):** mặt nạ nứt. Vô Thanh dùng lại chính các chiêu của An. *Cô cũng từng là người đánh trống.*
+
+*Khi Vô Thanh còn 10% máu, trận đấu rẽ nhánh theo số Tiếng Vọng đã tìm được.*
+
+---
+
+#### KẾT 1 — "Người đánh trống" (chưa đủ 4 Tiếng Vọng)
+
+*An tung đòn cuối. Vô Thanh tan thành sương. Trống được đúc lại. Màn Câm vẫn tràn tới. An nhìn chiếc dùi, rồi đánh.*
+
+*Trống vang. Bình minh. Vài mùa sau, An đi qua chợ làng.*
+**Hàng xóm:** Chào cô… cô gì ấy nhỉ?
+**An:** *(cười)* Không sao đâu bác.
+*Đốm đậu trên vai cô.*
+**Đốm:** An. Tên cô là An. Tối nào tôi cũng nhắc lại, để khỏi quên.
+**An:** Còn bốn nốt kia?
+**Đốm:** Vẫn chưa nhớ ra. Mà tôi cứ thấy… chúng ta đã bỏ sót ai đó.
+
+> *Màn hình kết hiện số Tiếng Vọng còn thiếu và cho phép chơi lại ải.*
+
+#### KẾT 2 — "Gọi tên" (đủ 4 Tiếng Vọng)
+
+*Đốm bỗng hát trọn bài. Bốn nốt vang lên, bốn chữ cái ghép lại giữa không trung: **N – G – Â – N**.*
+
+**Đốm:** Tôi nhớ rồi. Người khắc cánh cho tôi. Trời ơi, tôi nhớ rồi!
+
+> *Người chơi giữ phím **F** để **Gọi tên**.*
+
+**An:** NGÂN!
+*Mặt nạ vỡ. Lần đầu sau ba trăm năm có một tiếng nói.*
+**Ngân:** …Ai… gọi tôi đấy?
+**An:** Em là An. Muộn rồi, chị về ăn cơm đi.
+
+*Không còn ai giữ, Màn Câm trỗi dậy thành một khối sương khổng lồ.*
+
+**Trận cuối: MÀN CÂM.** *An và Ngân đánh cùng nhau. Mỗi lần trúng đòn, một âm thanh từ các ải trước trở lại: tiếng ve, tiếng lửa, tiếng sóng, tiếng gõ của thầy. Bốn âm thanh hòa thành nhạc nền chính của game.*
+
+*Trống được đúc lại trong sân làng. An cầm dùi, nhưng không đánh. Cô đưa nó cho bác hàng xóm.*
+**An:** Mỗi người một tiếng. Trống lấy của mỗi người một chút thôi.
+**Hàng xóm:** Mất một chút là mất gì?
+**Ngân:** Chắc là quên chỗ để dép.
+**Hàng xóm:** Ôi dào, cái đó tôi quên sẵn rồi!
+
+*Cả làng xếp hàng, mỗi người đánh một tiếng. Tên những người đánh trống xưa hiện lại trên vách lò. Trên mặt trống mới, cạnh hình chim Lạc, có thêm hai chữ: **Ngân** và **Trầm**.*
+
+*Cảnh cuối: một mâm cơm. An, cụ Trầm, Ngân. Cơm khê. Cụ Trầm gõ hai nhịp. Lần này Ngân gõ đáp lại.*
+
+**HẾT**
+
+## 2. Hướng dẫn chơi
+
+Chơi trên máy tính, bằng Chrome, Edge hoặc Firefox bản mới, có chuột và bàn phím.
+
+| Phím | Việc |
+|---|---|
+| W A S D | Di chuyển |
+| Chuột, hoặc phím mũi tên | Xoay camera |
+| Chuột trái, hoặc J | Đánh, bấm liên tiếp ra chuỗi 3 đòn |
+| Space | Né, không trúng đòn trong lúc lướt |
+| Q, E, R, F | Bốn chiêu |
+| Enter | Sang câu thoại kế; giữ để bỏ qua cảnh |
+| Esc | Tạm dừng |
+
+- Vùng đỏ dưới đất là chỗ đòn sắp chạm. Mỗi đòn lớn của boss còn báo bằng một hồi trống.
+- Đốm bay trước để chỉ đường. Khi nó sáng nhấp nháy là gần một Tiếng Vọng.
+- Mỗi ải 1–4 giấu một Tiếng Vọng: trong hốc cây sau thác, dưới gầm nhà sàn thứ ba, trong khoang thuyền đắm, sau chiếc trống hỏng lớn nhất. Đủ bốn thì mở Kết 2.
+- Thua thì về điểm lưu gần nhất, không mất chiêu hay Tiếng Vọng. Chơi lại ải bất cứ lúc nào từ mục Chọn ải.
+- Tiến trình lưu trong trình duyệt. Xóa dữ liệu trang là mất.
+
+## 3. Chiêu thức
+
+| Phím | Chiêu | Tác dụng | Sát thương | Hồi (giây) | Mở khóa |
+|---|---|---|---|---|---|
+| Chuột trái | Đánh thường | Chuỗi 3 đòn, đòn cuối hất lùi | 11, 12, 22 | Không | Từ đầu |
+| Space | Né | Lướt 5,2 m, bất tử 0,38 giây | | 1,5 | Từ đầu |
+| Q | Nhịp Lửa | Lao tới bổ dùi, cháy thêm 3 giây | 26 + 18 cháy | 5 | Từ đầu |
+| E | Sóng Trống | Đẩy lùi và làm choáng quanh An, phá khiên | 18 | 9 | Sau ải 1 |
+| R | Vòng Đồng | Chặn sát thương 3 giây, phản đạn | | 14 | Sau ải 2 |
+| F | Chim Lạc Giáng | Đốm khổng lồ bổ xuống một vùng | 130 | 35 | Sau ải 3 |
+
+Dùi của thầy (sau ải 4): sát thương tăng 25%, mọi thời gian hồi giảm 20%.
+
+## 4. Quái
+
+| Quái | Ải | Máu | Sát thương | Cách đánh | Âm thanh trả lại |
+|---|---|---|---|---|---|
+| Ma Rễ | 1, 5 | 46 | 10 | Đi chậm, vung tay. Lùi ra khi nó giơ tay | Tiếng ve |
+| Nấm Câm | 1 | 24 | 20 | Phình rồi nổ. Hạ trước khi nổ, hoặc tránh xa | Tiếng ếch |
+| Bóng Cáo | 2, 5 | 34 | 9 | Nhanh, cắn rồi lùi | Tiếng gió |
+| Lính Vỏ Ốc | 3 | 62 | 13 | Khiên phía trước. Vòng ra sau, hoặc dùng Sóng Trống | Tiếng chim biển |
+| Tượng Đất | 4, 5 | 135 | 24 | Đòn rộng, báo trước lâu | Tiếng trẻ cười |
+
+## 5. Boss
+
+| Boss | Ải | Máu | Giai đoạn | Đòn và mẹo |
+|---|---|---|---|---|
+| Mộc Tinh | 1 | 1.350 | 50% | Quật tay theo hàng, đâm rễ. Giai đoạn 2 gọi Nấm Câm, dậm sóng tròn rồi lộ hốc ngực: đánh từ phía trước được gấp đôi |
+| Hồ Tinh | 2 | 1.550 | 60%, 25% | Lướt cào, cầu lửa. Phân thân làm ba, bản thật có bóng dưới nước. Chín đuôi quét vòng, đứng vào khe hở |
+| Ngư Tinh | 3 | 1.700 | 50% | Đớp đá, phun nước: bật Vòng Đồng để phản và làm choáng. Giai đoạn 2 mỏm đá vỡ dần |
+| Cụ Trầm, Giáp Đồng | 4 | 2.100 | 50% | Búa nện, sóng đồng chạy thẳng. Giai đoạn 2 cụ gõ nhịp báo trước: hai nhịp là búa đôi, ba nhịp là sóng đồng quạt |
+| Vô Thanh | 5 | 2.800 | 65%, 30% | Dải khăn, hiện ra sau lưng. Giai đoạn 2 tắt hẳn tiếng, chỉ còn vùng đỏ. Giai đoạn 3 dùng bốn chiêu của An. Còn 10% máu thì rẽ nhánh kết |
+| Màn Câm | 5, Kết 2 | 2.600 | 80%, 60%, 40%, 20% | Vươn tay, sương rơi, sóng sương, nuốt chửng. Ngân đánh cùng. Mỗi nấc trả lại một âm thanh |
+
+Mọi con số nằm trong một file: `src/core/data/balance.ts`.
+
+## 6. Kiến trúc
+
+- Three.js, TypeScript, Vite, Web Audio, Vitest, Playwright, GitHub Actions, GitHub Pages.
+- **Luật chơi tách khỏi phần vẽ.** `src/core` chạy theo bước cố định 1/60 giây, không biết tới trình duyệt, nên test được không cần WebGL. Phần hình, tiếng, giao diện chỉ đọc trạng thái và sự kiện.
+- **Model qua manifest.** Thay file trong `public/models/manifest.json` là đổi nhân vật, không sửa luật chơi.
+- **Bản build riêng cho kiểm thử.** Người chơi máy bấm nút qua luật chơi thật và chạy nhanh. Bản phát hành không chứa phần này, có test xác nhận.
+
+| Quyết định | Trạng thái |
+|---|---|
+| [001 Bộ công nghệ](architecture/decisions/001-cong-nghe.md) | Accepted |
+| [002 Tách luật chơi](architecture/decisions/002-tach-luat-choi.md) | Proposed, chờ bạn xem |
+| [003 Model qua manifest](architecture/decisions/003-model-qua-manifest.md) | Proposed, chờ bạn xem |
+| [004 Bản build kiểm thử](architecture/decisions/004-ban-build-kiem-thu.md) | Proposed, chờ bạn xem |
+
+Spec, việc và kiểm chứng của từng lát: [docs/features/game](features/game/spec.md). Cách chạy: [README](../README.md).
+
+## 7. Nguồn model và credit
+
+20 nhân vật đang dùng 19 file model tạm, dựng bằng code trong repo, tổng 1,2 MB. Chưa tạo model Meshy nào, dùng 0 credit; chưa biết gói và số credit vì không gọi được Meshy. Prompt, động tác và ước tính 733 credit cho từng model đã soạn sẵn ở [docs/assets.md](assets.md).
+
+## 8. Kết quả kiểm thử
+
+| Nhóm | Kết quả | Gồm |
+|---|---|---|
+| Vitest | 162/162 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Playwright, bản phát hành | 11/11 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
+| Playwright, bản kiểm thử | 16/16 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
+| Lỗi console | 0 | Mọi ca Playwright đều kiểm |
+| Xem ảnh | Đã xem cả 6 bối cảnh, 6 boss, 5 loại quái, mọi cảnh truyện, mọi màn hình menu | |
+
+**Kiểm tay, chưa tính là đạt:**
+
+| Mã | Cần đo | Cách làm |
+|---|---|---|
+| HA-07 | 60 khung hình/giây | Mở bằng Chrome trên laptop phổ thông, bật Rendering → Frame Rendering Stats trong DevTools, chơi ải 2 và ải 5. Cloud vẽ bằng phần mềm nên không đo được |
+| GM-04 | 35–45 phút một lượt | Cho người chưa chơi bao giờ chơi tới một kết, bấm giờ. Người chơi máy mất 20–26 phút, nên con số cho người thật mới là ước tính |
+
+**Chưa đạt:** HA-09, toàn bộ nhân vật dùng model Meshy.
+
+Độ khó cũng chưa có người thật thử. Máu và sát thương cân theo người chơi máy, có thể cần chỉnh.
+
+## 9. Điểm lệch, việc tồn đọng, việc cần bạn làm
+
+### Lệch so với kịch bản
+
+| Kịch bản | Game | Lý do |
+|---|---|---|
+| Model bằng Meshy | Model tạm dựng bằng code | Không có công cụ Meshy trong phiên |
+| Quái tan thành đốm sáng | Đốm sáng còn hồi một ít máu | Kịch bản không nói cách hồi máu giữa ải |
+| Màn Câm: mỗi lần trúng đòn, một âm thanh trở lại | Âm thanh trở lại ở 4 nấc máu | Bốn âm thanh mà boss chịu hàng chục đòn; chia nấc để nghe rõ từng tiếng |
+| Tên những người đánh trống xưa hiện trên vách lò | Chỉ đọc được Ngân và Trầm, bốn tên giữa là hoa văn | Kịch bản không đặt tên cho họ |
+| Không nói thua Màn Câm thì sao | Đánh lại từ Màn Câm, không phải đánh lại Vô Thanh | Tránh bắt gọi tên hai lần |
+| Lời dẫn cảnh | Một số câu rút gọn khi hình đã cho thấy | Phụ đề ngắn hơn. Lời thoại giữ nguyên văn, có test |
+
+### Việc cần bạn làm
+
+1. **Bật GitHub Pages** (tôi không có quyền này): repo → Settings → Pages → Source chọn **GitHub Actions**. Sau đó vào tab Actions → "Đưa lên GitHub Pages" → Run workflow.
+2. **Nối Meshy**: claude.ai → Customize → Connectors → Add custom connector, URL `https://mcp.meshy.ai/mcp`, bấm Connect, rồi mở phiên mới. Thêm `assets.meshy.ai` vào Allowed domains của môi trường để tải được model.
+3. Xem ba quyết định kiến trúc đang ở trạng thái Proposed.
+
+### Tồn đọng
+
+- Thay 14 model chính bằng Meshy rồi chụp ảnh và kiểm lại.
+- Đo khung hình trên laptop thật; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
+- Ngoài phạm vi bản đầu theo kịch bản: điện thoại, chơi mạng, lồng tiếng.
