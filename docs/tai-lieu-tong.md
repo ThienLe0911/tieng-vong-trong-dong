@@ -1,16 +1,16 @@
 # Tài liệu tổng: Tiếng Vọng Trống Đồng
 
-Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-trong-dong/ (chạy sau khi bật GitHub Pages, xem mục 9).
+Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-trong-dong/.
 
-**Tình trạng: chơi được từ đầu đến cả hai kết, nhưng chưa hoàn thành, vì toàn bộ nhân vật còn là model tạm dựng bằng code.** Phiên làm việc không có công cụ Meshy.
+**Tình trạng: chơi được từ đầu đến cả hai kết.** Nhân vật, cảnh vật và âm thanh đều dựng bằng code, không tốn phí. Còn hai mục phải đo bằng tay (mục 8).
 
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 162 trên 162 ca đạt |
-| Test chơi thật (Playwright) | 28 trên 28 ca đạt |
-| Tiêu chí trong spec | 66: 63 có ca tự động và đạt, 2 kiểm tay, 1 chưa đạt (model Meshy) |
-| Credit Meshy đã dùng | 0 trên trần 1.000 |
+| Test luật chơi (Vitest) | 163 trên 163 ca đạt |
+| Test chơi thật (Playwright) | 29 trên 29 ca đạt |
+| Tiêu chí trong spec | 66: 64 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
 
@@ -352,19 +352,20 @@ Mọi con số nằm trong một file: `src/core/data/balance.ts`.
 | [002 Tách luật chơi](architecture/decisions/002-tach-luat-choi.md) | Proposed, chờ bạn xem |
 | [003 Model qua manifest](architecture/decisions/003-model-qua-manifest.md) | Proposed, chờ bạn xem |
 | [004 Bản build kiểm thử](architecture/decisions/004-ban-build-kiem-thu.md) | Proposed, chờ bạn xem |
+| [005 Bộ nhân vật dựng bằng code](architecture/decisions/005-model-dung-bang-code.md) | Accepted, thay phần model của 001 |
 
 Spec, việc và kiểm chứng của từng lát: [docs/features/game](features/game/spec.md). Cách chạy: [README](../README.md).
 
 ## 7. Nguồn model và credit
 
-20 nhân vật đang dùng 19 file model tạm, dựng bằng code trong repo, tổng 1,2 MB. Chưa tạo model Meshy nào, dùng 0 credit; chưa biết gói và số credit vì không gọi được Meshy. Prompt, động tác và ước tính 733 credit cho từng model đã soạn sẵn ở [docs/assets.md](assets.md).
+20 nhân vật dùng 19 file GLB, tổng 1,2 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
 
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 162/162 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
-| Playwright, bản phát hành | 11/11 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
+| Vitest | 163/163 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 17/17 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
 | Xem ảnh | Đã xem cả 6 bối cảnh, 6 boss, 5 loại quái, mọi cảnh truyện, mọi màn hình menu | |
@@ -373,10 +374,8 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 | Mã | Cần đo | Cách làm |
 |---|---|---|
-| HA-07 | 60 khung hình/giây | Mở bằng Chrome trên laptop phổ thông, bật Rendering → Frame Rendering Stats trong DevTools, chơi ải 2 và ải 5. Cloud vẽ bằng phần mềm nên không đo được |
+| HA-07 | 60 khung hình/giây lúc giao tranh dày hiệu ứng, trên laptop phổ thông | Mở bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, đánh boss ải 2 và ải 5. Đã đo một phần: Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải được khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console |
 | GM-04 | 35–45 phút một lượt | Cho người chưa chơi bao giờ chơi tới một kết, bấm giờ. Người chơi máy mất 20–26 phút, nên con số cho người thật mới là ước tính |
-
-**Chưa đạt:** HA-09, toàn bộ nhân vật dùng model Meshy.
 
 Độ khó cũng chưa có người thật thử. Máu và sát thương cân theo người chơi máy, có thể cần chỉnh.
 
@@ -386,7 +385,6 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 | Kịch bản | Game | Lý do |
 |---|---|---|
-| Model bằng Meshy | Model tạm dựng bằng code | Không có công cụ Meshy trong phiên |
 | Quái tan thành đốm sáng | Đốm sáng còn hồi một ít máu | Kịch bản không nói cách hồi máu giữa ải |
 | Màn Câm: mỗi lần trúng đòn, một âm thanh trở lại | Âm thanh trở lại ở 4 nấc máu | Bốn âm thanh mà boss chịu hàng chục đòn; chia nấc để nghe rõ từng tiếng |
 | Tên những người đánh trống xưa hiện trên vách lò | Chỉ đọc được Ngân và Trầm, bốn tên giữa là hoa văn | Kịch bản không đặt tên cho họ |
@@ -395,12 +393,9 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 ### Việc cần bạn làm
 
-1. **Bật GitHub Pages** (tôi không có quyền này): repo → Settings → Pages → Source chọn **GitHub Actions**. Sau đó vào tab Actions → "Đưa lên GitHub Pages" → Run workflow.
-2. **Nối Meshy**: claude.ai → Customize → Connectors → Add custom connector, URL `https://mcp.meshy.ai/mcp`, bấm Connect, rồi mở phiên mới. Thêm `assets.meshy.ai` vào Allowed domains của môi trường để tải được model.
-3. Xem ba quyết định kiến trúc đang ở trạng thái Proposed.
+- Xem ba quyết định kiến trúc đang ở trạng thái Proposed: 002, 003, 004.
 
 ### Tồn đọng
 
-- Thay 14 model chính bằng Meshy rồi chụp ảnh và kiểm lại.
-- Đo khung hình trên laptop thật; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
+- Đo khung hình lúc giao tranh dày trên laptop phổ thông; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
 - Ngoài phạm vi bản đầu theo kịch bản: điện thoại, chơi mạng, lồng tiếng.

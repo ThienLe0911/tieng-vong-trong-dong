@@ -1,4 +1,4 @@
-/** Dựng model TẠM thành GLB (chưa có Meshy). Chạy: npm run models */
+/** Dựng bộ nhân vật chính thức thành GLB. Chạy: npm run models */
 import { mkdirSync, statSync } from 'node:fs';
 import { HUMAN, humanBones, humanClips, type Build } from './models/human.ts';
 import { Puppet, ball, box, cone, cyl, keys, ring, sin, type Pose, type V3 } from './models/rig.ts';

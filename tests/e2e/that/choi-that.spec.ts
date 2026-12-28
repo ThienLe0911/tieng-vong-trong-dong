@@ -109,6 +109,12 @@ test('[ML-11] chữ dùng font đi kèm và font có đủ dấu tiếng Việt'
   expect(r).toEqual([]);
 });
 
+test('[HA-09] menu không còn báo là bản dựng thử', async ({ game, page }) => {
+  await game.open();
+  await expect(page.locator('.foot')).toBeEmpty();
+  await expect(page.getByText(/dựng thử|model tạm/i)).toHaveCount(0);
+});
+
 test('[ML-01] cửa sổ thấp: mọi nút ở menu và các bảng đều nằm trong khung và bấm được', async ({ game, page }) => {
   await page.setViewportSize({ width: 960, height: 540 });
   await game.open(at(4, 'start', [1]));

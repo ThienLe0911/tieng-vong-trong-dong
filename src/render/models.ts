@@ -7,7 +7,8 @@ import { MOTIONS, type Motion } from './motion.ts';
 
 export interface ModelEntry {
   file: string;
-  source: 'temp' | 'meshy';
+  /** Nguồn gốc file: `code` là dựng bằng `scripts/build-models.ts`. */
+  source: 'code';
   /** Co giãn để model cao đúng ngần này mét. Bỏ trống thì giữ nguyên. */
   height?: number;
   /** Xoay thêm (radian) nếu model không nhìn về +z. */
@@ -150,7 +151,7 @@ export class ModelLibrary {
         } catch (err) {
           console.warn(`Model "${id}" không nạp được, dùng khối thay thế.`, err);
           this.missing.push(id);
-          this.items.set(id, this.prepare({ file: '', source: 'temp' }, placeholder(), []));
+          this.items.set(id, this.prepare({ file: '', source: 'code' }, placeholder(), []));
         }
         onProgress(++n / ids.length);
       }),
@@ -172,9 +173,6 @@ export class ModelLibrary {
   }
   has(id: string) {
     return this.items.has(id);
-  }
-  get allMeshy() {
-    return Object.values(this.manifest).every((e) => e.source === 'meshy');
   }
 }
 

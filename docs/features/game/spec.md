@@ -37,7 +37,7 @@ Luồng tổng: Menu → Mở đầu → Ải 1 → Ải 2 → Ải 3 → Ải 4
 Không có tài khoản và phân quyền. Game không gửi dữ liệu nào ra ngoài.
 
 ## Integrations
-Không gọi dịch vụ nào lúc chơi. Meshy chỉ dùng lúc làm model.
+Không gọi dịch vụ nào, cả lúc chơi lẫn lúc làm model ([CHG-01](hinh-am/spec.md#change-log)).
 
 ## Non Functional Requirements
 - Mục tiêu 60 khung hình/giây trên laptop phổ thông (kiểm tay).

@@ -6,7 +6,7 @@ Game hành động 3D trên trình duyệt. An, cô thợ đúc đồng 19 tuổ
 - Tài liệu tổng: [docs/tai-lieu-tong.md](docs/tai-lieu-tong.md)
 - Kịch bản: [docs/vision/kich-ban.md](docs/vision/kich-ban.md)
 
-**Trạng thái:** chơi được từ đầu đến cả hai kết. Nhân vật đang dùng model tạm, chờ thay bằng model Meshy ([docs/assets.md](docs/assets.md)).
+**Trạng thái:** chơi được từ đầu đến cả hai kết. Mọi nhân vật, cảnh vật và âm thanh đều dựng bằng code trong repo ([docs/assets.md](docs/assets.md)).
 
 ## Chạy trên máy
 

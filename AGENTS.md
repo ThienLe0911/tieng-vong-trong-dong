@@ -35,7 +35,7 @@ ESLint chặn `src/core` import Three.js hoặc dùng DOM.
 | Đối chiếu tiêu chí với ca kiểm thử | `npm run check:spec` |
 | Chơi thật trên bản build (Playwright) | `npm run build && npm run build:e2e && npm run e2e` |
 | Tất cả | `npm run qc` |
-| Dựng lại model tạm | `npm run models` |
+| Dựng lại bộ nhân vật | `npm run models` |
 
 ## Quy tắc làm việc
 - Mỗi task: viết test, thấy đỏ, code, thấy xanh, lint, typecheck, rồi chạy lại toàn bộ test.

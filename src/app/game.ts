@@ -73,7 +73,6 @@ export class Game {
     this.stage.rig.shakeScale = this.settings.shake ? 1 : 0;
     this.stage.onStep = () => this.audio.step(this.session.mapLevel);
     this.ui.setDrum(drawDrum(1024, '#cf9a46', null));
-    this.ui.tempModels = !this.lib.allMeshy;
     this.ui.canSave = this.saves.ok;
     this.listen();
     this.toMenu();

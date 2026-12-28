@@ -85,7 +85,6 @@ export class Ui {
   private back: Screen = 'menu';
   private progress: Progress | null = null;
   private drum: HTMLCanvasElement | null = null;
-  tempModels = false;
   canSave = true;
 
   constructor(root: HTMLElement, act: UiActions, settings: UiSettings) {
@@ -252,10 +251,7 @@ export class Ui {
     left.append(el('h1', 'title', 'Tiếng Vọng<br>Trống Đồng'), box);
     if (!fresh) box.querySelector('button')!.append(el('small', '', this.where(p)));
     const foot = el('p', 'foot');
-    const notes: string[] = [];
-    if (this.tempModels) notes.push('Bản dựng thử: nhân vật đang dùng model tạm.');
-    if (!this.canSave) notes.push('Trình duyệt đang chặn lưu, tiến trình sẽ mất khi đóng trang.');
-    foot.textContent = notes.join(' ');
+    if (!this.canSave) foot.textContent = 'Trình duyệt đang chặn lưu, tiến trình sẽ mất khi đóng trang.';
     if (this.drum) this.panel.append(this.drum);
     this.panel.append(left, foot);
   }

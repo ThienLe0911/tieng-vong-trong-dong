@@ -57,6 +57,21 @@ describe('Model', () => {
     }
     expect(bad).toEqual([]);
   });
+  it('[HA-09] mọi nhân vật trong manifest là bản chính thức dựng bằng code, file có thật và có hình riêng', async () => {
+    await MeshoptDecoder.ready;
+    const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+    const built = readFileSync('scripts/build-models.ts', 'utf8');
+    for (const [id, m] of Object.entries(manifest)) {
+      expect(m.source, `${id}: nguồn`).toBe('code');
+      expect(built, `${id}: có trong bộ dựng`).toContain(`'${m.file.replace('.glb', '')}'`);
+      const root = (await io.read(DIR + m.file)).getRoot();
+      const points = root.listMeshes().flatMap((x) => x.listPrimitives()).reduce((n, p) => n + p.getAttribute('POSITION')!.getCount(), 0);
+      expect(points, `${id}: có hình chi tiết`).toBeGreaterThan(300);
+    }
+    // Không để sót file mà không nhân vật nào dùng.
+    const used = new Set(Object.values(manifest).map((m) => m.file));
+    expect(readdirSync(DIR).filter((f) => f.endsWith('.glb') && !used.has(f))).toEqual([]);
+  });
   it('[HA-01] luật chơi không nhắc tới file model', () => {
     for (const f of readdirSync('src/core', { recursive: true }) as string[]) {
       if (f.endsWith('.ts')) expect(readFileSync(`src/core/${f}`, 'utf8'), f).not.toMatch(/\.glb|manifest/);

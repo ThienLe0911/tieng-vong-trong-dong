@@ -29,5 +29,5 @@ Cách làm: đọc lại kịch bản từ đầu đến cuối, so từng mục
 | Ải 4: dấu tay cuối còn đọc được "Tr…" | Lúc đầu chỉ có lời kể | Đã bổ sung hình |
 | Bước tập đi: "di chuyển tới vòng sáng" | Lúc đầu camera quay lưng lại vòng sáng | Đã sửa |
 | Màn Câm: mỗi lần trúng đòn, một âm thanh trở lại | Âm thanh trở lại theo bốn nấc máu, không phải từng đòn | Lệch nhỏ, ghi trong tài liệu tổng |
-| Model Meshy | Chưa có | Chưa đạt (HA-09) |
+| Nhân vật | Bộ dựng bằng code, bản chính thức theo CHG-01 | Khớp |
 
