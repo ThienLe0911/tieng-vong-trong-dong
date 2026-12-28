@@ -263,6 +263,13 @@ async function mocTinh() {
   }
   humanClips(p, { base: { spine: [0.18, 0, 0], head: [-0.1, 0, 0], armL: [-0.25, 0, 0.3], armR: [-0.25, 0, -0.3], foreL: [-0.45, 0, 0], foreR: [-0.45, 0, 0], legL: [-0.15, 0, 0.1], shinL: [0.25, 0, 0], legR: [-0.15, 0, -0.1], shinR: [0.25, 0, 0], $root: [0, -0.02, 0] }, stride: 0.4, breath: 0.05 },
     ['idle', 'run', 'atk1', 'atk2', 'e', 'f', 'hit', 'phase', 'open', 'kneel', 'stun', 'die'], b.hip * k);
+  const run = p.clips.find((c) => c.name === 'run')!;
+  const stride = run.pose;
+  run.pose = (t) => {
+    const q = stride(t);
+    const [x, y, z] = q.$root!;
+    return { ...q, $root: [x, y + 0.08, z] };
+  };
   await save(p);
 }
 
@@ -308,6 +315,14 @@ async function giap() {
   p.add('handR', cyl(0.225, 0.225, 0.04, 10), G, { p: [0, -0.18 * k, 0.78 * k], s: k });
   humanClips(p, { base: { spine: [0.12, 0, 0], armL: [-0.2, 0, 0.22], armR: [-0.35, 0, -0.22], foreL: [-0.5, 0, 0], foreR: [-0.35, 0, 0], handR: [1.25, 0, 0], legL: [-0.12, 0, 0.06], shinL: [0.2, 0, 0], legR: [-0.12, 0, -0.06], shinR: [0.2, 0, 0], $root: [0, -0.015, 0] }, stride: 0.45, breath: 0.04 },
     ['idle', 'run', 'atk1', 'atk2', 'atk3', 'knock', 'hit', 'phase', 'kneel', 'stun', 'die'], b.hip * k);
+  // Khi đi thì nhấc búa lên, không kéo lê dưới đất.
+  const run = p.clips.find((c) => c.name === 'run')!;
+  const stride = run.pose;
+  run.pose = (t) => {
+    const q = stride(t);
+    const [x, y, z] = q['foreR']!;
+    return { ...q, foreR: [x - 0.5, y, z] };
+  };
   // Búa nện và quật đều là đòn bổ xuống.
   const slam = p.clips.find((c) => c.name === 'atk3')!;
   for (const n of ['atk1', 'atk2']) p.clips.find((c) => c.name === n)!.pose = slam.pose;

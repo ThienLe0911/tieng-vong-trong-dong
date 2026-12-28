@@ -11,13 +11,14 @@ for (const L of [1, 2, 3, 4, 5]) {
   test(`[HA-03][HA-04] ải ${L}: chân chạm đất, có động tác, camera không xuyên vật cản`, async ({ game }) => {
     await game.open(at(L));
     await game.button(/Chơi tiếp/).click();
+    // Mỗi lần đo đều vẽ tiếp 0,5 giây, để các động tác kịp hòa vào nhau như lúc chơi thật.
     let seen = 0;
     let views = 0;
     let hidden = 0;
     const models = new Set<string>();
     await game.hook('h.bot({ echoes: true }, 0)');
     for (let i = 0; i < 28; i++) {
-      const s = await game.hook<{ phase: string; look: Look }>(`h.advance(230); for (let i = 0; i < 16; i++) { g.tick(); g.stage.update(g.session, 1 / 60, false); } const s = h.state(); return { phase: s.phase, state: s.player.state, look: h.inspect() };`);
+      const s = await game.hook<{ phase: string; look: Look }>(`h.advance(216); for (let i = 0; i < 30; i++) { g.tick(); g.stage.update(g.session, 1 / 60, false); } const s = h.state(); return { phase: s.phase, state: s.player.state, look: h.inspect() };`);
       if (s.phase === 'clear' || s.phase === 'ending') break;
       if (s.phase !== 'play') continue;
       expect(s.look.camera.y, 'camera trên mặt đất').toBeGreaterThan(s.look.camera.ground + 0.1);

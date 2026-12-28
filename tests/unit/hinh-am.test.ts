@@ -2,6 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { RESTORED, RETURNED, SONG, TRACKS, sung } from '../../src/audio/song.ts';
 import { BOSSES, ENEMIES } from '../../src/core/data/balance.ts';
@@ -30,6 +32,30 @@ describe('Model', () => {
       expect(clips, id).toContain(m.clips?.['idle'] ?? 'idle');
       if (id in ENEMIES || id in BOSSES || id === 'an') expect(clips, id).toContain(m.clips?.['run'] ?? 'run');
     }
+  });
+  it('[HA-03] đứng, đi, chạy: chân của mọi model có xương chạm đất, không lún, không lơ lửng', async () => {
+    await MeshoptDecoder.ready;
+    const bad: string[] = [];
+    for (const [id, m] of Object.entries(manifest)) {
+      if (m.motion) continue;
+      const buf = readFileSync(DIR + m.file);
+      const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as never).parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) as ArrayBuffer, '');
+      for (const name of ['idle', 'walk', 'run']) {
+        const clip = g.animations.find((c) => c.name === (m.clips?.[name] ?? name));
+        if (!clip) continue;
+        const mixer = new THREE.AnimationMixer(g.scene);
+        mixer.clipAction(clip).play();
+        for (let i = 0; i < 12; i++) {
+          mixer.setTime((clip.duration * i) / 12);
+          g.scene.updateMatrixWorld(true);
+          const b = new THREE.Box3().setFromObject(g.scene, true);
+          const h = b.max.y - b.min.y;
+          if (b.min.y < -0.04 - 0.04 * h || b.min.y > 0.25) bad.push(`${id} ${name}: ${b.min.y.toFixed(2)}`);
+        }
+        mixer.stopAllAction();
+      }
+    }
+    expect(bad).toEqual([]);
   });
   it('[HA-01] luật chơi không nhắc tới file model', () => {
     for (const f of readdirSync('src/core', { recursive: true }) as string[]) {
