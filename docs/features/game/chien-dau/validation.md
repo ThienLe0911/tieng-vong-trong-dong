@@ -45,13 +45,14 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | CD-15 | Giữ phím D và giữ chuột thật: An vừa đi vừa đánh, thả chuột thì chạy tiếp ngay | Biên | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
 | CD-15 | Giữ chuột vừa chạy: đòn ra đều như đứng yên, không lẫn động tác chạy cả người | Đúng | `unit/chien-dau.test.ts` | Đạt |
 | CD-16 | Giữ phím D và giữ chuột thật: An vừa đi vừa đánh, thả chuột thì chạy tiếp ngay | Biên | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
-| CD-16 | Đánh đứng yên thì cả người theo đúng động tác đánh như bản phát cả người | Đúng | `unit/than-nguoi.test.ts` | Đạt |
+| CD-16 | Đánh đứng yên thì thân trên theo đúng động tác đánh, bàn chân bám đất | Đúng | `unit/than-nguoi.test.ts` | Đạt |
 | CD-16 | Đi tám hướng lúc đánh: chân bước dọc hướng đi, thân trên vẫn đánh về phía mặt | Đúng | `unit/than-nguoi.test.ts` | Đạt |
-| CD-16 | Chuyển qua lại giữa chạy, đánh, đổi hướng, dừng: không khớp nào giật hơn lúc đánh cả người | Đúng | `unit/than-nguoi.test.ts` | Đạt |
+| CD-16 | Chuyển qua lại giữa chạy, đánh, đổi hướng, dừng: không khớp nào giật | Đúng | `unit/than-nguoi.test.ts` | Đạt |
 | CD-16 | Góc xương không cộng dồn khi động tác đứng yên | Biên | `unit/than-nguoi.test.ts` | Đạt |
 
 ## Test đã sửa và lý do
 
 - `[CD-02]` lúc đầu đo quãng đường quái bị đẩy trong khi quái cũng đang tự đi, nên kết quả lệch. Sửa để đo khoảng cách ngay sau đòn, đúng với "đòn 3 hất lùi" trong spec.
+- CHG-08 sửa hai ca `[CD-16]` vì spec đổi: đánh đứng yên trước đòi trùng tuyệt đối với bản phát cả người, nay thân trên lệch dưới 0,06 radian (có lò xo nối động tác), còn chân bám đất nên không so với động tác nữa. Ca chuyển động tác trước so thân trên với bản phát cả người, nay dùng trần cố định của HA-23: thân 0,35 radian, chân 0,65, tay 0,75, cổ tay 1,0. Trần của chân rộng hơn mốc cũ 0,35 vì bước dài hơn thì gối phải gập nhanh hơn; phép đo độ trượt HA-22 là ca bù lại. Ca tám hướng giữ nguyên.
 - CHG-07 không sửa ca cũ nào về hành vi; `[CD-08]` chỉ thêm trường `attackHeld` mới vào lệnh bấm để đúng kiểu.
-- `[CD-16]` ca chuyển động tác: pha vung có sẵn trong động tác đánh xoay ngực tới 0,5 radian mỗi khung hình, nên thân trên được so với bản phát cả người, còn hông, cột sống và chân dùng mốc 0,35 radian.
+- (CHG-07, đã thay bằng CHG-08 ở trên) `[CD-16]` ca chuyển động tác: pha vung có sẵn trong động tác đánh xoay ngực tới 0,5 radian mỗi khung hình, nên thân trên được so với bản phát cả người, còn hông, cột sống và chân dùng mốc 0,35 radian.

@@ -1,5 +1,6 @@
 /** An: thợ đúc đồng 19 tuổi. Áo chàm xắn tay, tạp dề da cháy sém, tóc búi, dùi trống đồng. */
 import * as THREE from 'three';
+import { AN_BASE, anClips } from './an-dong-tac.ts';
 import { HUMAN, humanBones, humanClips } from './human.ts';
 import { moves, type Moves } from './mien.ts';
 import type { V3 } from './rig.ts';
@@ -28,7 +29,26 @@ const WOOD = '#7d5230';
 
 export function buildAn(id: string): Sculpt {
   const p = new Sculpt(id);
-  humanBones(p, HUMAN);
+  humanBones(p, HUMAN, 1, true);
+  // Tạp dề treo ở hai khớp háng, để mỗi vạt đi trước đùi bên đó.
+  for (const [n, x] of [['L', 1], ['R', -1]] as const) p.bone(`apron${n}`, 'hips', [HUMAN.hipW * x, 0, 0]);
+  const loose = (name: string, parent: string, at: V3) => {
+    p.bone(name, parent, at);
+    p.loose.add(name);
+  };
+  // Hai đuôi khăn thắt lưng, hai đuôi khăn đầu (mỗi đuôi hai đốt), búi tóc, tóc mai, tóc gáy.
+  const KNOT: V3 = [0.036, 0.07, -0.13];
+  for (const [n, len] of [['L', 0.43], ['R', 0.35]] as const) {
+    loose(`sash${n}1`, 'hips', KNOT);
+    loose(`sash${n}2`, `sash${n}1`, [0, -len * 0.5, -0.02]);
+  }
+  for (const [n, len] of [['L', 0.2], ['R', 0.16]] as const) {
+    loose(`band${n}1`, 'head', [0, 0.146, -0.142]);
+    loose(`band${n}2`, `band${n}1`, [0, -len * 0.5, -0.035]);
+  }
+  loose('hair', 'head', [0, 0.2, -0.07]);
+  loose('nape', 'head', [0, 0.05, -0.105]);
+  for (const [n, x] of [['L', 1], ['R', -1]] as const) loose(`lock${n}`, 'head', [0.09 * x, 0.17, 0.06]);
   const J = Object.fromEntries(p.bones.map((b) => [b.name, p.joint(b.name)]));
   const j = (n: string, x = 0, y = 0, z = 0): V3 => [J[n]!.x + x, J[n]!.y + y, J[n]!.z + z];
 
@@ -45,10 +65,12 @@ export function buildAn(id: string): Sculpt {
     return [1, 2, 3].map((k) => 0.5 * (2 * b[k]! + (c[k]! - a[k]!) * t + (2 * a[k]! - 5 * b[k]! + 4 * c[k]! - d[k]!) * t * t + (3 * b[k]! - a[k]! - 3 * c[k]! + d[k]!) * t ** 3)) as [number, number, number];
   };
   /** Trọng số theo chiều cao thân. */
-  const trunk = (y: number): Weights => {
+  const trunk = (y: number, x = 0): Weights => {
     const s = smooth(0.84, 1.0, y);
     const c = smooth(1.06, 1.22, y);
-    return [['hips', 1 - s], ['spine', s * (1 - c)], ['chest', s * c]];
+    // Mỏm vai đi theo xương đòn.
+    const v = 0.6 * smooth(0.09, 0.19, Math.abs(x)) * smooth(1.25, 1.36, y);
+    return [['hips', 1 - s], ['spine', s * (1 - c)], ['chest', s * c * (1 - v)], [x > 0 ? 'shoulderL' : 'shoulderR', s * c * v]];
   };
   const fold = (a: number, y: number) =>
     1 + 0.03 * Math.sin(a * 13 + noise(a * 2, y * 9) * 2) * bump(y - 0.9, 0.07) + 0.035 * Math.sin(a * 9 + 1) * smooth(0.87, 0.77, y) + 0.018 * noise(Math.sin(a) * 6, y * 16 + a, 3) + 0.012 * Math.sin(y * 70 + Math.abs(a) * 5) * bump(Math.abs(a) - 1.5, 0.7) * smooth(0.95, 1.1, y);
@@ -66,14 +88,14 @@ export function buildAn(id: string): Sculpt {
   p.grid('vai', 24, 14, (u, v) => {
     const a = (u - 0.5) * PI * 2;
     const y = 0.775 + v * (1.462 - 0.775);
-    return { p: skinOf(a, y), c: cloth(a, y), w: trunk(y), uv: [a * 0.16, y] };
+    return { p: skinOf(a, y), c: cloth(a, y), w: trunk(y, skinOf(a, y).x), uv: [a * 0.16, y] };
   }, { crease: 80, flip: true });
   /** Dải nằm trên mặt thân áo. */
   const onBody = (mat: string, a0: number, a1: number, y0: number, y1: number, nu: number, nv: number, off: number, color: (a: number, y: number) => Tone, crease = 60) =>
     p.grid(mat, nu, nv, (u, v) => {
       const a = a0 + (a1 - a0) * u;
       const y = y0 + (y1 - y0) * v;
-      return { p: skinOf(a, y, off), c: color(a, y), w: trunk(y), uv: [a * 0.16, y] };
+      return { p: skinOf(a, y, off), c: color(a, y), w: trunk(y, skinOf(a, y, off).x), uv: [a * 0.16, y] };
     }, { crease, flip: true });
   /** Răng cưa hoa văn Đông Sơn trên một mặt cho trước. */
   const teeth = (mat: string, n: number, at: (k: number, v: number) => Vert, up = true) =>
@@ -94,7 +116,7 @@ export function buildAn(id: string): Sculpt {
   }, { flip: true });
   for (const s of [1, -1]) {
     const line: Key[] = [];
-    for (const [a, y] of [[s * -0.18, 1.222], [0, 1.262], [s * 0.2, 1.325], [s * 0.42, 1.388], [s * 0.95, 1.432], [s * 1.8, 1.448], [s * PI, 1.45]] as const) line.push({ p: skinOf(a, y, 0.006).toArray() as V3, r: [0.017, 0.0075], w: trunk(y) });
+    for (const [a, y] of [[s * -0.18, 1.222], [0, 1.262], [s * 0.2, 1.325], [s * 0.42, 1.388], [s * 0.95, 1.432], [s * 1.8, 1.448], [s * PI, 1.45]] as const) line.push({ p: skinOf(a, y, 0.006).toArray() as V3, r: [0.017, 0.0075], w: trunk(y, skinOf(a, y).x) });
     p.tube('vai', line, { seg: 5, div: 10, color: (a) => (Math.abs(a) > 1.2 && Math.abs(a) < 2 ? RED : CHAM_LIGHT), front: [0, 0.35, 1], crease: 50, end: 'flat', start: 'flat' });
   }
 
@@ -114,15 +136,16 @@ export function buildAn(id: string): Sculpt {
     const [rx, rz, cz] = prof(Math.max(0.79, y));
     const X = x * wide;
     const z = cz + rz * Math.sqrt(Math.max(0.05, 1 - (X / (rx + 0.03)) ** 2)) + 0.028 + v * 0.016 + 0.008 * Math.sin(x * 7 + 0.6) * v;
-    const leg = 0.72 * smooth(0.12, 1, v);
-    const L = smooth(-0.5, 0.5, x);
-    return { p: new THREE.Vector3(X, y, z), c: mix(scorch(X, y), '#b98350', smooth(0.88, 0.97, Math.abs(x)) * (1 - v) * 0.8), w: [['hips', 1 - leg], ['legL', leg * L], ['legR', leg * (1 - L)]], uv: [X, y] };
+    // Từ khớp háng trở xuống, vải đi trọn theo đùi bên nó; chỉ một dải hẹp ở giữa căng giữa hai đùi.
+    const leg = smooth(0.9, 0.8, y);
+    const L = smooth(-0.16, 0.16, x);
+    return { p: new THREE.Vector3(X, y, z), c: mix(scorch(X, y), '#b98350', smooth(0.88, 0.97, Math.abs(x)) * (1 - v) * 0.8), w: [['hips', 1 - leg], ['apronL', leg * L], ['apronR', leg * (1 - L)]], uv: [X, y] };
   });
   // Túi và quai chéo sau lưng, khóa là một mặt trống nhỏ.
   onBody('da-thuoc', -0.4, 0.4, 1.02, 1.12, 4, 2, 0.02, (_, y) => mix(LEATHER, '#b98350', smooth(1.1, 1.12, y)));
   for (const s of [1, -1]) {
     const line: Key[] = [];
-    for (const [a, y] of [[0.52, 1.25], [0.72, 1.33], [1.12, 1.396], [1.85, 1.398], [2.45, 1.345], [2.85, 1.25], [PI, 1.17], [3.55, 1.08], [4.0, 0.975]] as const) line.push({ p: skinOf(s * a, y, 0.009).toArray() as V3, r: [0.019, 0.0055], w: trunk(y) });
+    for (const [a, y] of [[0.52, 1.25], [0.72, 1.33], [1.12, 1.396], [1.85, 1.398], [2.45, 1.345], [2.85, 1.25], [PI, 1.17], [3.55, 1.08], [4.0, 0.975]] as const) line.push({ p: skinOf(s * a, y, 0.009).toArray() as V3, r: [0.019, 0.0055], w: trunk(y, skinOf(s * a, y).x) });
     p.tube('da-thuoc', line, { seg: 5, div: 14, color: (a) => (Math.abs(Math.abs(a) - PI / 2) < 0.6 ? '#b98350' : LEATHER), front: [0, 0.3, 1], crease: 45 });
   }
   const back = skinOf(PI, 1.17, 0.013);
@@ -138,9 +161,10 @@ export function buildAn(id: string): Sculpt {
     p.grid('vai', 2, 7, (u, v) => {
       const x = (u - 0.5) * (0.05 + 0.035 * v);
       const y = knot[1] - 0.01 - v * len - (v > 0.99 ? 0.03 * Math.abs(u - 0.5) * 2 : 0);
-      const leg = 0.55 * smooth(0.25, 1, v);
+      const [a, b] = [smooth(0, 0.18, v), smooth(0.35, 0.7, v)];
+      const n = s > 0 ? 'L' : 'R';
       const q = new THREE.Vector3(knot[0] + s * (0.014 + 0.05 * v) + x, y, knot[2] - 0.012 - 0.03 * Math.sin(v * 5 + s) * v - 0.012 * Math.cos(u * PI * 2) * (0.4 + v));
-      return { p: q, c: v > 0.86 && v < 0.94 ? CREAM : mix(RED, RED_DARK, 0.25 + 0.5 * Math.sin(u * 7 + v * 5)), w: [['hips', 1 - leg], [s > 0 ? 'legL' : 'legR', leg]], uv: [x, y] };
+      return { p: q, c: v > 0.86 && v < 0.94 ? CREAM : mix(RED, RED_DARK, 0.25 + 0.5 * Math.sin(u * 7 + v * 5)), w: [['hips', 1 - a], [`sash${n}1`, a * (1 - b)], [`sash${n}2`, a * b]], uv: [x, y] };
     }, { crease: 70, flip: true });
   }
 
@@ -151,6 +175,11 @@ export function buildAn(id: string): Sculpt {
   for (const [n, s] of [['L', 1], ['R', -1]] as const) {
     const W: Weights = [[`leg${n}`, 1]];
     const S: Weights = [[`shin${n}`, 1]];
+    /** Cổ giày ôm cẳng chân, thân giày đi theo bàn chân. */
+    const B = (y: number): Weights => {
+      const k = 0.85 * smooth(0.085, 0.13, y);
+      return [[`foot${n}`, 1 - k], [`shin${n}`, k]];
+    };
     const K = J[`shin${n}`]!;
     p.tube('vai', [{ p: j(`leg${n}`), r: [0.076, 0.088] }, { p: j(`leg${n}`, 0.002 * s, -0.13, 0.004), r: [0.08, 0.09] }, { p: j(`leg${n}`, 0.003 * s, -0.29, 0.006), r: [0.067, 0.071] }, { p: j(`shin${n}`), r: 0.0605 }], { seg: 10, div: 6, w: W, color: pants(1), shape: crinkle(0.95, 0.2), start: 'round', end: 'round', group: `chan${n}` });
     p.tube('vai', [{ p: j(`shin${n}`), r: 0.0605 }, { p: j(`shin${n}`, 0, -0.1, -0.006), r: [0.061, 0.066] }, { p: j(`shin${n}`, 0, -0.19, -0.006), r: [0.061, 0.064] }, { p: j(`shin${n}`, 0, -0.225, -0.004), r: [0.046, 0.05] }], { seg: 10, div: 5, w: S, color: pants(4), shape: crinkle(0.75, 0.3), start: 'round', group: `chan${n}` });
@@ -165,7 +194,7 @@ export function buildAn(id: string): Sculpt {
       const top = (0.085 * (1 - smooth(0.2, 0.75, v)) + 0.045) * (v === 0 ? 0.65 : v === 1 ? 0.5 : 1);
       const y = Math.cos(a) > 0 ? 0.02 + Math.cos(a) * top : 0.02 + Math.cos(a) * 0.02;
       const lift = 0.014 * smooth(0.75, 1, v);
-      return { p: new THREE.Vector3(K.x + s * 0.006 * v + Math.sin(a) * wide, Math.max(0, y) + lift, z), c: y < 0.022 ? CHAR : mix(LEATHER_DARK, LEATHER, 0.5 + 0.5 * Math.cos(a) + 0.3 * noise(a, v * 5)), w: S, uv: [a * 0.04, z] };
+      return { p: new THREE.Vector3(K.x + s * 0.006 * v + Math.sin(a) * wide, Math.max(0, y) + lift, z), c: y < 0.022 ? CHAR : mix(LEATHER_DARK, LEATHER, 0.5 + 0.5 * Math.cos(a) + 0.3 * noise(a, v * 5)), w: B(Math.max(0, y) + lift), uv: [a * 0.04, z] };
     }, { crease: 50, group: `chan${n}` });
   }
 
@@ -177,8 +206,8 @@ export function buildAn(id: string): Sculpt {
     const sleeve = (a: number, v: number) => mix(mix(CHAM_DARK, CHAM, 0.75 + 0.6 * Math.sin(v * 24 + Math.sin(a) * 2.5) * smooth(0.35, 0.9, v)), CHAM_LIGHT, 0.35 * smooth(0.35, 0, v) + 0.12 * noise(a * 2, v * 8));
     p.tube('vai', [{ p: j(`arm${n}`, -s * 0.004), r: [0.056, 0.06] }, { p: j(`arm${n}`, 0, -0.06), r: [0.056, 0.06] }, { p: j(`arm${n}`, 0, -0.15), r: [0.054, 0.056] }, { p: j(`arm${n}`, 0, -0.215), r: [0.057, 0.058] }], { seg: 11, div: 6, w: A, color: sleeve, shape: (a, v) => 1 + 0.045 * Math.sin(v * 24 + Math.sin(a) * 2.5) * smooth(0.35, 0.9, v), start: 'round', group: g, crease: 80 });
     // Cầu vai nối thân với tay, nửa theo ngực nửa theo tay.
-    const both = (k: number): Weights => [['chest', 1 - k], [`arm${n}`, k]];
-    p.tube('vai', [{ p: [s * 0.09, 1.402, -0.012], r: [0.05, 0.056], w: both(0) }, { p: [s * 0.155, 1.392, -0.01], r: [0.054, 0.066], w: both(0.08) }, { p: [s * 0.212, 1.373, -0.004], r: [0.061, 0.068], w: both(0.45) }, { p: [s * 0.238, 1.33, 0], r: [0.0615, 0.0655], w: both(0.92) }, { p: [s * 0.238, 1.285, 0], r: [0.058, 0.062], w: both(1) }], { seg: 9, div: 6, color: (a, v) => mix(cloth(a, 1.36), CHAM_DARK, 0.25 * smooth(0.6, 1, v)), crease: 80 });
+    const both = (k: number, q: number): Weights => [['chest', (1 - k) * (1 - q)], [`shoulder${n}`, (1 - k) * q], [`arm${n}`, k]];
+    p.tube('vai', [{ p: [s * 0.09, 1.402, -0.012], r: [0.05, 0.056], w: both(0, 0.2) }, { p: [s * 0.155, 1.392, -0.01], r: [0.054, 0.066], w: both(0.08, 0.6) }, { p: [s * 0.212, 1.373, -0.004], r: [0.061, 0.068], w: both(0.45, 0.9) }, { p: [s * 0.238, 1.33, 0], r: [0.0615, 0.0655], w: both(0.92, 1) }, { p: [s * 0.238, 1.285, 0], r: [0.058, 0.062], w: both(1, 1) }], { seg: 9, div: 6, color: (a, v) => mix(cloth(a, 1.36), CHAM_DARK, 0.25 * smooth(0.6, 1, v)), crease: 80 });
     // Tay áo xắn hai nấc.
     for (const [y, r, c] of [[-0.205, 0.067, CHAM_LIGHT], [-0.236, 0.063, '#7d9ad2']] as const) p.tube('vai', [{ p: j(`arm${n}`, 0, y + 0.018), r: r * 0.93 }, { p: j(`arm${n}`, 0, y), r }, { p: j(`arm${n}`, 0, y - 0.018), r: r * 0.93 }], { seg: 11, div: 2, w: A, color: (a) => mix(c, CHAM, 0.25 + 0.25 * noise(a * 2, y * 30)), start: 'flat', end: 'flat', group: g, crease: 70 });
     const flesh = (a: number, v: number) => mix(SKIN, SKIN_WARM, 0.25 + 0.35 * bump(v, 0.18) + 0.2 * noise(a, v * 4));
@@ -191,13 +220,21 @@ export function buildAn(id: string): Sculpt {
   }
 
   // ---------- Cổ, đầu ----------
-  p.tube('da', [{ p: [0, 1.4, -0.012], r: [0.056, 0.052] }, { p: [0, 1.45, -0.01], r: [0.046, 0.045] }, { p: [0, 1.54, 0.004], r: [0.049, 0.05] }], { seg: 10, div: 4, w: [['chest', 1]], color: (_, v) => mix(SKIN, SKIN_WARM, 0.25 + 0.45 * smooth(0.6, 1, v)), group: 'than' });
-  p.shift(['chest', 'head'], 1.45, 1.53);
+  p.tube('da', [{ p: [0, 1.4, -0.012], r: [0.056, 0.052], w: [['chest', 1]] }, { p: [0, 1.45, -0.01], r: [0.046, 0.045], w: [['chest', 0.3], ['neck', 0.7]] }, { p: [0, 1.54, 0.004], r: [0.049, 0.05], w: [['head', 1]] }], { seg: 10, div: 4, color: (_, v) => mix(SKIN, SKIN_WARM, 0.25 + 0.45 * smooth(0.6, 1, v)), group: 'than' });
   head(p, new THREE.Vector3(0, J['head']!.y + 0.1, 0.008));
   mallet(p, J['handR']!);
 
-  humanClips(p, { base: { armR: [-0.35, 0, -0.18], foreR: [-1.0, 0, 0], handR: [-0.45, 0, 0], armL: [0, 0, 0.12], foreL: [-0.2, 0, 0], legL: [-0.03, 0, 0.03], legR: [0.02, 0, -0.03] }, stride: 0.85 },
-    ['idle', 'run', 'walk', 'atk1', 'atk2', 'atk3', 'dodge', 'q', 'e', 'r', 'f', 'hit', 'die', 'sit', 'kneel', 'work'], HUMAN.hip);
+  // Động tác cốt truyện giữ như cũ, động tác đi lại và chiến đấu làm riêng cho An.
+  humanClips(p, { base: AN_BASE }, ['die', 'sit', 'kneel', 'work'], HUMAN.hip);
+  anClips(p);
+  // Vạt tạp dề nằm đúng trên đùi; lúc chạy game thì đung đưa thêm.
+  for (const c of p.clips) {
+    const pose = c.pose;
+    c.pose = (t) => {
+      const q = pose(t);
+      return { ...q, apronL: q['legL'] ?? [0, 0, 0], apronR: q['legR'] ?? [0, 0, 0] };
+    };
+  }
   return p;
 }
 
@@ -403,7 +440,8 @@ function head(p: Sculpt, C: THREE.Vector3) {
   }, { group: g, crease: 28, flip: true });
   // Búi tóc cuộn xoắn, dây buộc đỏ, trâm đồng.
   const bun = C.clone().addScaledVector(pole, 0.15).add(new THREE.Vector3(0, 0.05, -0.018));
-  p.blob('toc', bun.toArray() as V3, [0.074, 0.076, 0.071], { w, detail: 2, group: g, crease: 45,
+  const H: Weights = [['hair', 1]];
+  p.blob('toc', bun.toArray() as V3, [0.074, 0.076, 0.071], { w: H, detail: 2, group: g, crease: 45,
     dent: (d) => {
       const l = d.dot(pole);
       const a = Math.atan2(d.dot(E1), d.dot(E2));
@@ -415,11 +453,11 @@ function head(p: Sculpt, C: THREE.Vector3) {
     const [a, b] = [u * PI * 2, v * PI * 2];
     const c = tie.clone().addScaledVector(E1, Math.cos(a) * 0.049).addScaledVector(E2, Math.sin(a) * 0.049);
     const out = c.clone().sub(tie).normalize();
-    return { p: c.addScaledVector(out, Math.cos(b) * 0.012).addScaledVector(pole, Math.sin(b) * 0.012), c: mix(RED, RED_DARK, 0.3 + 0.3 * Math.sin(a * 6)), w };
+    return { p: c.addScaledVector(out, Math.cos(b) * 0.012).addScaledVector(pole, Math.sin(b) * 0.012), c: mix(RED, RED_DARK, 0.3 + 0.3 * Math.sin(a * 6)), w: H };
   }, { group: g, flip: true });
   const pin = (k: number): V3 => bun.clone().add(new THREE.Vector3(k * 0.124, k * 0.032, -0.012)).toArray() as V3;
-  p.tube('dong', [{ p: pin(-1), r: 0.0035 }, { p: pin(1), r: 0.0055 }], { seg: 5, div: 2, w, color: GOLD, group: g, start: 'flat', end: 'flat', front: [0, 1, 0] });
-  drumFace(p, 'dong', new THREE.Vector3(...pin(1.04)), new THREE.Vector3(0.55, 0.15, -0.8), 0.022, w, 6);
+  p.tube('dong', [{ p: pin(-1), r: 0.0035 }, { p: pin(1), r: 0.0055 }], { seg: 5, div: 2, w: H, color: GOLD, group: g, start: 'flat', end: 'flat', front: [0, 1, 0] });
+  drumFace(p, 'dong', new THREE.Vector3(...pin(1.04)), new THREE.Vector3(0.55, 0.15, -0.8), 0.022, H, 6);
   // Khăn vấn đỏ quanh trán và hai đuôi khăn sau gáy.
   p.grid('vai', 22, 3, (u, v) => {
     const a = (u - 0.5) * PI * 2;
@@ -431,15 +469,19 @@ function head(p: Sculpt, C: THREE.Vector3) {
   }, { group: g, crease: 60, flip: true });
   const kn = new THREE.Vector3(0, C.y + 0.046, C.z - 0.139);
   p.blob('vai', kn.toArray() as V3, [0.02, 0.016, 0.014], { color: RED, w, detail: 1, group: g });
-  for (const s of [1, -1]) p.grid('vai', 2, 7, (u, v) => ({ p: new THREE.Vector3(kn.x + s * (0.008 + v * 0.045) + (u - 0.5) * (0.022 + v * 0.014), kn.y - v * (s > 0 ? 0.2 : 0.16), kn.z - 0.012 - 0.03 * Math.sin(v * 2.6) + 0.008 * Math.cos(u * PI * 2)), c: v > 0.85 ? CREAM : mix(RED, RED_DARK, 0.25 + 0.4 * Math.sin(v * 8 + s)), w: [['head', 1 - 0.5 * v], ['chest', 0.5 * v]] }), { group: 'khan', crease: 80, flip: true });
+  const tail = (s: number, v: number): Weights => {
+    const [a, b, n] = [smooth(0, 0.2, v), smooth(0.3, 0.7, v), s > 0 ? 'L' : 'R'];
+    return [['head', 1 - a], [`band${n}1`, a * (1 - b)], [`band${n}2`, a * b]];
+  };
+  for (const s of [1, -1]) p.grid('vai', 2, 7, (u, v) => ({ p: new THREE.Vector3(kn.x + s * (0.008 + v * 0.045) + (u - 0.5) * (0.022 + v * 0.014), kn.y - v * (s > 0 ? 0.2 : 0.16), kn.z - 0.012 - 0.03 * Math.sin(v * 2.6) + 0.008 * Math.cos(u * PI * 2)), c: v > 0.85 ? CREAM : mix(RED, RED_DARK, 0.25 + 0.4 * Math.sin(v * 8 + s)), w: tail(s, v) }), { group: 'khan', crease: 80, flip: true });
   // Lọn tóc mai và tóc con.
-  const lock = (pts: V3[], r: number, color: Tone = HAIR) => p.tube('toc', pts.map((q, i) => ({ p: [C.x + q[0], C.y + q[1], C.z + q[2]] as V3, r: [r * (1 - 0.82 * (i / (pts.length - 1))), r * 0.55 * (1 - 0.8 * (i / (pts.length - 1)))] as [number, number] })), { seg: 4, div: 5, w, color: (a, v) => mix(color, HAIR_LIGHT, 0.25 + 0.3 * Math.cos(a) * (1 - v)), group: 'lon', crease: 50 });
+  const lock = (pts: V3[], r: number, bone = '', color: Tone = HAIR) => p.tube('toc', pts.map((q, i) => ({ p: [C.x + q[0], C.y + q[1], C.z + q[2]] as V3, r: [r * (1 - 0.82 * (i / (pts.length - 1))), r * 0.55 * (1 - 0.8 * (i / (pts.length - 1)))] as [number, number], w: bone ? [['head', 1 - Math.min(1, i / 1.5)], [bone, Math.min(1, i / 1.5)]] as Weights : w })), { seg: 4, div: 5, color: (a, v) => mix(color, HAIR_LIGHT, 0.25 + 0.3 * Math.cos(a) * (1 - v)), group: 'lon', crease: 50 });
   for (const s of [1, -1]) {
-    lock([[0.07 * s, 0.092, 0.092], [0.103 * s, 0.05, 0.078], [0.112 * s, -0.02, 0.062], [0.098 * s, -0.085, 0.066]], 0.015);
-    lock([[0.1 * s, 0.03, 0.03], [0.121 * s, -0.03, 0.02], [0.112 * s, -0.1, 0.012]], 0.012);
-    lock([[0.05 * s, -0.05, -0.115], [0.056 * s, -0.11, -0.112], [0.044 * s, -0.16, -0.095]], 0.014);
+    lock([[0.07 * s, 0.092, 0.092], [0.103 * s, 0.05, 0.078], [0.112 * s, -0.02, 0.062], [0.098 * s, -0.085, 0.066]], 0.015, s > 0 ? 'lockL' : 'lockR');
+    lock([[0.1 * s, 0.03, 0.03], [0.121 * s, -0.03, 0.02], [0.112 * s, -0.1, 0.012]], 0.012, s > 0 ? 'lockL' : 'lockR');
+    lock([[0.05 * s, -0.05, -0.115], [0.056 * s, -0.11, -0.112], [0.044 * s, -0.16, -0.095]], 0.014, 'nape');
   }
   lock([[0.005, 0.135, 0.085], [0.04, 0.128, 0.112], [0.07, 0.085, 0.115], [0.074, 0.05, 0.105]], 0.013);
   lock([[-0.005, 0.135, 0.085], [-0.03, 0.125, 0.115], [-0.052, 0.098, 0.12]], 0.011);
-  lock([[0, -0.06, -0.12], [0.004, -0.12, -0.122], [0, -0.18, -0.105]], 0.016);
+  lock([[0, -0.06, -0.12], [0.004, -0.12, -0.122], [0, -0.18, -0.105]], 0.016, 'nape');
 }

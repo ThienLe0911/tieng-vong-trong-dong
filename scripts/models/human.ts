@@ -12,18 +12,26 @@ export interface Build {
 }
 export const HUMAN: Build = { hip: 0.86, torso: 0.5, neck: 0.075, shoulder: 0.23, arm: 0.28, fore: 0.27, hipW: 0.1 };
 
-export function humanBones(p: Puppet, b: Build, k = 1) {
+/** Cổ chân cao hơn đế giày, và mũi giày trước cổ chân (mét, ở cỡ người). */
+export const FOOT = { ankle: 0.08, toe: 0.135 };
+
+/** `fine`: thêm khớp cổ, xương đòn và bàn chân. Các khớp cũ vẫn ở đúng chỗ. */
+export function humanBones(p: Puppet, b: Build, k = 1, fine = false) {
   const s = (x: number, y: number, z: number): V3 => [x * k, y * k, z * k];
   p.bone('hips', null, s(0, b.hip, 0));
   p.bone('spine', 'hips', s(0, 0.06, 0));
   p.bone('chest', 'spine', s(0, b.torso * 0.5, 0));
-  p.bone('head', 'chest', s(0, b.torso * 0.5 + b.neck, 0));
+  const neck = b.torso * 0.5 - 0.02;
+  if (fine) p.bone('neck', 'chest', s(0, neck, 0));
+  p.bone('head', fine ? 'neck' : 'chest', s(0, b.torso * 0.5 + b.neck - (fine ? neck : 0), 0));
   for (const [n, x] of [['L', 1], ['R', -1]] as const) {
-    p.bone(`arm${n}`, 'chest', s(b.shoulder * x, b.torso * 0.42, 0));
+    if (fine) p.bone(`shoulder${n}`, 'chest', s(0.06 * x, b.torso * 0.4, 0));
+    p.bone(`arm${n}`, fine ? `shoulder${n}` : 'chest', fine ? s((b.shoulder - 0.06) * x, b.torso * 0.02, 0) : s(b.shoulder * x, b.torso * 0.42, 0));
     p.bone(`fore${n}`, `arm${n}`, s(0, -b.arm, 0));
     p.bone(`hand${n}`, `fore${n}`, s(0, -b.fore, 0));
     p.bone(`leg${n}`, 'hips', s(b.hipW * x, 0, 0));
     p.bone(`shin${n}`, `leg${n}`, s(0, -b.hip * 0.48, 0));
+    if (fine) p.bone(`foot${n}`, `shin${n}`, s(0, -(b.hip * 0.52 - FOOT.ankle), 0));
   }
 }
 

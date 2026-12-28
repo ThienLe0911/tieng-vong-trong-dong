@@ -146,6 +146,32 @@ export class Sculpt extends Puppet {
     return Math.max(...this.shells.flatMap((s) => s.tris.map((t) => Math.max(t.v[0].p.y, t.v[1].p.y, t.v[2].p.y))));
   }
 
+  /** Các động tác này không được để đỉnh nào chìm quá `deep` mét: chỗ nào khuỵu quá thì nhấc cả người lên vừa đủ, tư thế giữ nguyên. */
+  ground(clips: string[], deep: number) {
+    const all = [...new Set(this.shells.flatMap((s) => s.tris.flatMap((t) => t.v)))];
+    const q = new THREE.Vector3();
+    for (const c of this.clips) {
+      if (!clips.includes(c.name)) continue;
+      const lift = (t: number) => {
+        const at = this.posed(c.name, t);
+        let low = Infinity;
+        for (const v of all) low = Math.min(low, v.w.reduce((y, [b, k]) => y + q.copy(v.p).applyMatrix4(at.get(b)!).y * k, 0));
+        return Math.max(0, -deep - low);
+      };
+      // Tính trước theo nhịp mẫu của file, lúc `pose` còn là bản gốc.
+      const n = Math.max(1, Math.round(c.dur * c.rate));
+      const ups = Array.from({ length: n + 1 }, (_, i) => lift(i / n));
+      const pose = c.pose;
+      c.pose = (t) => {
+        const p = pose(t);
+        const [x, y, z] = p.$root ?? [0, 0, 0];
+        const i = Math.min(n - 1, Math.floor(t * n));
+        return { ...p, $root: [x, y + THREE.MathUtils.lerp(ups[i]!, ups[i + 1]!, t * n - i), z] };
+      };
+    }
+    return this;
+  }
+
   /** Số tam giác theo chất liệu và nhóm, để canh trần. */
   report() {
     const m = new Map<string, number>();

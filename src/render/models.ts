@@ -4,8 +4,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import type { Look } from '../core/data/script.ts';
-import { Body } from './body.ts';
+import { Body, type Rig } from './body.ts';
 import { BIG_FACE, LOOKS, SHAPES, type Shape } from './face.ts';
+import { HeroBody } from './hero.ts';
 import { MOTIONS, type Motion } from './motion.ts';
 import { BEND, isSurface, surface } from './surface.ts';
 
@@ -52,8 +53,8 @@ const FALLBACK: Record<string, string[]> = {
 };
 /** Một lần chớp mắt (giây). */
 const BLINK = 0.2;
-/** Nhân vật mà nửa trên và nửa dưới phát động tác riêng. */
-const LAYERED = new Set(['an']);
+/** Nhân vật có bộ phát riêng: chân bám đất, thân trên và chân tách nhau, tóc và vải đung đưa. */
+const HERO = new Set(['an']);
 
 interface Loaded {
   entry: ModelEntry;
@@ -223,7 +224,7 @@ export class ActorView {
   readonly motion: Motion | undefined;
   /** Độ lệch do chuyển động bằng code. */
   readonly pivot = new THREE.Group();
-  private rig: Body | null = null;
+  private rig: Rig | null = null;
   private clips: Map<string, THREE.AnimationClip>;
   private map: Record<string, string>;
   private seq = -1;
@@ -268,7 +269,7 @@ export class ActorView {
     this.showCracks();
     this.pivot.add(this.body);
     this.group.add(this.pivot);
-    if (src.clips.size) this.rig = new Body(this.body, (n) => this.find(n), LAYERED.has(id));
+    if (src.clips.size) this.rig = new (HERO.has(id) && this.body.getObjectByName('footL') ? HeroBody : Body)(this.body, (n) => this.find(n));
   }
 
   setGhost(on: boolean) {

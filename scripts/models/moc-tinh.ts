@@ -327,6 +327,8 @@ export function buildMocTinh(id: string): Sculpt {
     const [x, y, z] = q.$root!;
     return { ...q, $root: [x, y + 0.08, z] };
   };
+  // Khuỵu người thì rễ chân chỉ được cắm nông (HA-03).
+  p.ground(['atk1', 'atk2', 'e', 'phase', 'open', 'stun'], 0.27);
   return p;
 }
 
