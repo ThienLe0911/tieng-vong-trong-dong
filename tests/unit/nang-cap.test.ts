@@ -212,4 +212,52 @@ describe('Nâng cấp hình nhân vật', () => {
       mixer.stopAllAction();
     }
   });
+
+  // CHG-04. Mặt trên của vải lấy theo từng điểm trên lưới 4 cm, bỏ phần dưới đất.
+  it.each(['sit', 'knock-sit'])('[HA-17] Ngân %s: váy phủ lên hai gối, võng ở giữa và gấu chạm đất, không phồng thành khối', async (name) => {
+    const g = await scene('ngan');
+    const mixer = new THREE.AnimationMixer(g.scene);
+    const clip = g.animations.find((c) => c.name === name)!;
+    mixer.clipAction(clip).play();
+    mixer.setTime(clip.duration * 0.4);
+    g.scene.updateMatrixWorld(true);
+    const cloth: THREE.Vector3[] = [];
+    g.scene.traverse((o) => {
+      if (!(o instanceof THREE.SkinnedMesh) || !/^nc-(vai|voan)$/.test((o.material as THREE.Material).name)) return;
+      const [B, W] = [o.geometry.getAttribute('skinIndex')!, o.geometry.getAttribute('skinWeight')!];
+      for (let i = 0; i < B.count; i++) {
+        const w = [0, 1, 2, 3].reduce((n, j) => n + (/^(leg|shin)/.test(o.skeleton.bones[B.getComponent(i, j)]!.name) ? W.getComponent(i, j) : 0), 0);
+        const v = o.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(o.matrixWorld);
+        if (w > 0.3 && v.y > -0.02) cloth.push(v);
+      }
+    });
+    const near = (x: number, z: number, r: number) => cloth.filter((v) => Math.hypot(v.x - x, v.z - z) < r).map((v) => v.y);
+    const knee = g.scene.getObjectByName('shinL')!.getWorldPosition(new THREE.Vector3());
+    for (const s of [1, -1]) {
+      const top = Math.max(...near(s * knee.x, knee.z, 0.1));
+      expect(top, 'vải nằm trên gối').toBeGreaterThan(knee.y + 0.05);
+      expect(top, 'vải ôm gối, không phồng').toBeLessThan(knee.y + 0.13);
+    }
+    expect(Math.max(...near(0, 0.33, 0.09)), 'vải võng giữa hai gối').toBeLessThan(0.1);
+    // Gấu: đi quanh 24 hướng, điểm xa nhất phải nằm trên mặt đất.
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const ray = cloth.filter((v) => Math.abs(Math.atan2(Math.sin(Math.atan2(v.x, v.z) - a), Math.cos(Math.atan2(v.x, v.z) - a))) < 0.16);
+      const far = ray.reduce((m, v) => (Math.hypot(v.x, v.z) > Math.hypot(m.x, m.z) ? v : m));
+      expect(far.y, `gấu ở hướng ${i}`).toBeLessThan(0.04);
+    }
+  });
+  it('[HA-17] Ngân đứng dậy thì váy về dáng đứng', async () => {
+    const g = await scene('ngan');
+    const mixer = new THREE.AnimationMixer(g.scene);
+    const act = (n: string) => mixer.clipAction(g.animations.find((c) => c.name === n)!);
+    const on = () => { let k = -1; g.scene.traverse((o) => { if (o instanceof THREE.Mesh && o.morphTargetInfluences) k = Math.max(k, ...o.morphTargetInfluences); }); return k; };
+    act('sit').play();
+    mixer.update(0.1);
+    expect(on()).toBeCloseTo(1, 3);
+    act('idle').play();
+    act('sit').stop();
+    mixer.update(0.1);
+    expect(on()).toBeCloseTo(0, 3);
+  });
 });

@@ -33,11 +33,14 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-13 | File An và Mộc Tinh đã duyệt giữ nguyên từng byte | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-14 | Cả 20 model: mỗi chất liệu một vật liệu riêng | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-14 | Xem sáu cặp ảnh trước và sau, cùng góc và ánh sáng, gồm cả cỡ nhìn lúc chơi (`docs/images/nang-cap`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý ngày 28/12/2026 |
-| HA-14 | Xem cặp ảnh trước và sau của 18 model CHG-03, thêm góc nhìn lúc chơi cho boss và quái, ảnh cả làng và mâm cơm ở Kết 2 | Đúng | Xem ảnh | Người dựng xem và chấm đạt sau ít nhất hai vòng sửa mỗi model; chờ người dùng xem và đồng ý |
+| HA-14 | Xem cặp ảnh trước và sau của 18 model CHG-03, thêm góc nhìn lúc chơi cho boss và quái, ảnh cả làng và mâm cơm ở Kết 2 | Đúng | Xem ảnh | Người dựng xem và chấm đạt sau ít nhất hai vòng sửa mỗi model; người dùng đồng ý merge ngày 28/12/2026 |
+| HA-14 | CHG-04: xem cặp ảnh trước và sau của váy Ngân lúc ngồi, váy chị hàng rau lúc bước (`vay-ngan-ngoi.jpg`, `vay-chi-hang-rau.jpg`); soi An, Cụ Trầm, Hồ Tinh, Vô Thanh cùng góc trước và sau khi sửa chất liệu vải | Đúng | Xem ảnh | Người dựng xem và chấm đạt; chờ người dùng xem |
 | HA-15 | Giáp Cụ Trầm, mặt nạ Vô Thanh có mảnh lành và khe nứt tách riêng, nhân vật khác không có | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-15 | Giáp Cụ Trầm, mặt nạ Vô Thanh: chỉ lộ vết nứt từ đúng giai đoạn | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-16 | Ba mẫu dân làng, năm loại quái: bóng dáng từng cặp khác nhau rõ | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-16 | Bà cụ cùng khổ người với chị hàng rau nhưng không phải bản đổi màu: khuôn mặt, tóc và đồ mang theo khác | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-17 | Ngân ngồi, gõ mâm: váy phủ lên hai gối, võng ở giữa và gấu chạm đất, không phồng thành khối | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-17 | Ngân đứng dậy thì váy về dáng đứng | Đúng | `unit/nang-cap.test.ts` | Đạt |
 
 ## Test đã sửa và lý do
 

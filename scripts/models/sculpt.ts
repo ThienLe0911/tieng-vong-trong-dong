@@ -13,6 +13,8 @@ export interface Vert {
   /** 0..1: tự phát sáng. */
   g?: number;
   uv?: [number, number];
+  /** Chỗ của đỉnh trong dáng phụ, tính theo toạ độ nhân vật lúc đang ở tư thế đó. */
+  alt?: THREE.Vector3;
 }
 export interface SkinOpt {
   /** Góc (độ) lớn hơn mức này thì thành cạnh sắc. 0 là phẳng từng mặt. */
@@ -79,9 +81,26 @@ const THIN = ['vai', 'da-thuoc', 'la', 'voan', 'lua'];
 
 export class Sculpt extends Puppet {
   private shells: Shell[] = [];
+  private pose: Map<string, THREE.Matrix4> | null = null;
   /** Kích thước ô để tính độ khuất (mét). */
   voxel = 0.016;
   reach = 0.16;
+
+  /** Nặn riêng dáng vải cho tư thế của các động tác này: đỉnh có `alt` sẽ nằm đúng chỗ đó. Tư thế chân phải giống nhau suốt các động tác. */
+  mould(clips: string[]) {
+    this.moulded = clips;
+    this.pose = this.posed(clips[0]!, 0);
+    return this;
+  }
+  /** Độ lệch ở tư thế nghỉ để sau khi xương kéo thì đỉnh và pháp tuyến ra đúng dáng phụ. */
+  private offset(v: Vert, n: THREE.Vector3, want: THREE.Vector3, w: Weights) {
+    const m = new THREE.Matrix4().set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    for (const [b, k] of w) this.pose!.get(b)!.elements.forEach((e, i) => (m.elements[i]! += e * k));
+    if (Math.abs(m.determinant()) < 0.02) throw new Error(`${this.name}: xương kéo ngược nhau quá mạnh, không nặn được dáng phụ`);
+    m.invert();
+    const flat = want.clone().applyMatrix3(new THREE.Matrix3().setFromMatrix4(m)).normalize().multiplyScalar(0.6);
+    return { p: v.alt!.clone().applyMatrix4(m).sub(v.p), n: flat.sub(n).clampScalar(-1, 1) };
+  }
 
   /** Vị trí xương lúc nghỉ. */
   joint(name: string): THREE.Vector3 {
@@ -256,8 +275,12 @@ export class Sculpt extends Puppet {
       const uv: number[] = [];
       const jo: number[] = [];
       const we: number[] = [];
+      const altP: number[] = [];
+      const altN: number[] = [];
       for (const s of shells) {
         const N = normals(s);
+        const moved = this.pose !== null && s.tris.some((t) => t.v.some((v) => v.alt));
+        const M = moved ? normals({ ...s, tris: s.tris.map((t) => ({ v: t.v.map((v) => ({ ...v, p: v.alt ?? v.p })) as [Vert, Vert, Vert] })) }) : N;
         s.tris.forEach((t, i) =>
           t.v.forEach((v, j) => {
             const n = N[i * 3 + j]!;
@@ -275,6 +298,9 @@ export class Sculpt extends Puppet {
               jo.push(w[k] ? index.get(w[k]![0])! : 0);
               we.push(w[k] ? w[k]![1] / sum : 0);
             }
+            const o = moved && v.alt ? this.offset(v, n, M[i * 3 + j]!, w.map(([b, k]) => [b, k / sum])) : null;
+            altP.push(...(o ? o.p.toArray() : [0, 0, 0]));
+            altN.push(...(o ? o.n.toArray() : [0, 0, 0]));
           }),
         );
       }
@@ -288,6 +314,7 @@ export class Sculpt extends Puppet {
         .setAttribute('COLOR_0', acc('VEC4', new Float32Array(col)))
         .setAttribute('TEXCOORD_0', acc('VEC2', new Float32Array(uv)));
       if (rigged) prim.setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(jo))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(we)));
+      if (this.pose) prim.addTarget(doc.createPrimitiveTarget('dang-phu').setAttribute('POSITION', acc('VEC3', new Float32Array(altP))).setAttribute('NORMAL', acc('VEC3', new Float32Array(altN))));
       mesh.addPrimitive(prim);
     }
   }

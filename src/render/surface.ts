@@ -18,11 +18,13 @@ interface Surface {
   metal?: boolean;
   /** Vân to, còn thấy được từ xa. */
   wide?: boolean;
+  /** Vải bị xương kéo xiên: hướng mặt nội suy lệch hẳn mặt thật thì lấy theo mặt thật. */
+  cloth?: boolean;
   /** Bìa động theo thời gian: lửa liếm, sương trôi. */
   live?: 'lua' | 'suong';
 }
 const SURFACES: Record<string, Surface> = {
-  vai: { bump: 0.0032, grain: 0.13, shine: [0x0c0f14, 8], rim: 0.3, h: 'float w = noise(p * 7.0) * 0.6; float r = noise(vec2(p.x * 9.0 + p.y * 7.0 + w, p.y * 14.0 - p.x * 5.0)); return 0.5 - 1.6 * r * r + 0.2 * fbm(p * 40.0);' },
+  vai: { cloth: true, bump: 0.0032, grain: 0.13, shine: [0x0c0f14, 8], rim: 0.3, h: 'float w = noise(p * 7.0) * 0.6; float r = noise(vec2(p.x * 9.0 + p.y * 7.0 + w, p.y * 14.0 - p.x * 5.0)); return 0.5 - 1.6 * r * r + 0.2 * fbm(p * 40.0);' },
   da: { bump: 0.0003, grain: 0.05, shine: [0x2a1a12, 22], rim: 0.34, soft: 0.24, h: 'return fbm(p * 70.0);' },
   toc: { bump: 0.0012, grain: 0.22, shine: [0x3a2c26, 34], rim: 0.26, h: 'return noise(vec2(p.x * 330.0, p.y * 9.0)) * 0.7 + noise(vec2(p.x * 120.0, p.y * 5.0)) * 0.5;' },
   'da-thuoc': { bump: 0.0014, grain: 0.3, shine: [0x33251a, 18], rim: 0.34, h: 'return fbm(p * 62.0) * 0.8 - 0.5 * smoothstep(0.42, 0.5, abs(noise(p * 28.0)));' },
@@ -31,7 +33,7 @@ const SURFACES: Record<string, Surface> = {
   'vo-cay': { wide: true, bump: 0.034, grain: 0.6, shine: [0x0d0b08, 8], rim: 0.34, h: 'float w = noise(p * vec2(1.6, 0.7)) * 0.5; float a = abs(noise(vec2(p.x * 7.0 + w * 3.0, p.y * 1.5))); float b = abs(noise(vec2(p.x * 17.0 + 3.0, p.y * 4.2 + w))); return smoothstep(0.0, 0.4, a) * 0.75 + smoothstep(0.0, 0.35, b) * 0.32 - 0.6;' },
   reu: { wide: true, bump: 0.02, grain: 0.55, shine: [0x0a0f06, 6], rim: 0.5, soft: 0.1, h: 'return fbm(p * 9.0) + 0.5 * noise(p * 30.0);' },
   la: { bump: 0.0, grain: 0.18, shine: [0x141c0c, 10], rim: 0.42, soft: 0.22, h: 'return fbm(p * 5.0);' },
-  voan: { bump: 0.0022, grain: 0.07, shine: [0x10141a, 10], rim: 0.5, soft: 0.1, h: 'return noise(vec2(p.x * 16.0 + noise(p * 3.0), p.y * 3.0)) * 0.7 + 0.25 * fbm(p * 34.0);' },
+  voan: { cloth: true, bump: 0.0022, grain: 0.07, shine: [0x10141a, 10], rim: 0.5, soft: 0.1, h: 'return noise(vec2(p.x * 16.0 + noise(p * 3.0), p.y * 3.0)) * 0.7 + 0.25 * fbm(p * 34.0);' },
   long: { wide: true, bump: 0.003, grain: 0.3, shine: [0x1c1612, 14], rim: 0.55, soft: 0.16, h: 'float w = noise(p * 9.0) * 0.4; return noise(vec2(p.x * 95.0 + w * 4.0, p.y * 13.0)) * 0.7 + noise(vec2(p.x * 40.0, p.y * 7.0 + w)) * 0.5;' },
   lua: { bump: 0, grain: 0, shine: [0x000000, 1], rim: 0, live: 'lua', h: 'return 0.0;' },
   suong: { bump: 0, grain: 0, shine: [0x000000, 1], rim: 0.35, live: 'suong', h: 'return 0.0;' },
@@ -101,6 +103,10 @@ export function surface(src: THREE.MeshStandardMaterial, tint: Tint, bend = fals
         diffuseColor.rgb *= 1.0 + hgt * ${S.grain.toFixed(3)} * near;`)
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
+        ${S.cloth ? `
+        // Lúc bước hay ngồi, hai chân kéo váy xoay ngang mà pháp tuyến của xương không xoay theo, cả mảng bị coi là viền sáng.
+        vec3 face = normalize(cross(dFdx(-vViewPosition), dFdy(-vViewPosition)));
+        normal = normalize(mix(normal, face, smoothstep(0.12, 0.5, 1.0 - dot(normal, face))));` : ''}
         // Viền sáng tính theo mặt trơn, để rãnh nhỏ không thành vạch trắng.
         vec3 plain = normal;
         {

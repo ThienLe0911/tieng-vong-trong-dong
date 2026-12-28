@@ -7,9 +7,9 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 258 trên 258 ca đạt |
+| Test luật chơi (Vitest) | 261 trên 261 ca đạt |
 | Test chơi thật (Playwright) | 29 trên 29 ca đạt |
-| Tiêu chí trong spec | 72: 70 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Tiêu chí trong spec | 73: 71 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -372,7 +372,7 @@ Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-0
 | Vô Thanh | 1.000 → 12.862 | 14.000 | 109 → 286 KB | [cận cảnh](images/nang-cap/vo-thanh-can-canh.jpg), [lúc chơi](images/nang-cap/vo-thanh-luc-choi.jpg) |
 | Màn Câm | 1.212 → 9.812 | 14.000 | 35 → 126 KB | [cận cảnh](images/nang-cap/man-cam-can-canh.jpg), [lúc chơi](images/nang-cap/man-cam-luc-choi.jpg) |
 | Cụ Trầm | 812 → 8.812 | 10.000 | 54 → 209 KB | [cận cảnh](images/nang-cap/tram-can-canh.jpg) |
-| Ngân | 976 → 9.452 | 10.000 | 65 → 236 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg) |
+| Ngân | 976 → 9.452 | 10.000 | 65 → 250 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg), [váy lúc ngồi](images/nang-cap/vay-ngan-ngoi.jpg) |
 | Đốm | 462 → 4.026 | 5.000 | 16 → 77 KB | [cận cảnh](images/nang-cap/dom-can-canh.jpg) |
 | Ma Rễ | 488 → 4.995 | 5.000 | 39 → 155 KB | [cận cảnh](images/nang-cap/ma-re-can-canh.jpg), [lúc chơi](images/nang-cap/ma-re-luc-choi.jpg) |
 | Nấm Câm | 388 → 4.545 | 5.000 | 13 → 84 KB | [cận cảnh](images/nang-cap/nam-cam-can-canh.jpg), [lúc chơi](images/nang-cap/nam-cam-luc-choi.jpg) |
@@ -380,7 +380,7 @@ Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-0
 | Lính Vỏ Ốc | 662 → 4.802 | 5.000 | 45 → 143 KB | [cận cảnh](images/nang-cap/linh-vo-oc-can-canh.jpg), [lúc chơi](images/nang-cap/linh-vo-oc-luc-choi.jpg) |
 | Tượng Đất | 336 → 4.148 | 5.000 | 34 → 120 KB | [cận cảnh](images/nang-cap/tuong-dat-can-canh.jpg), [lúc chơi](images/nang-cap/tuong-dat-luc-choi.jpg) |
 | Bác hàng xóm | 808 → 5.981 | 6.000 | 53 → 151 KB | [cận cảnh](images/nang-cap/hang-xom-can-canh.jpg) |
-| Chị hàng rau | 800 → 5.948 | 6.000 | 53 → 154 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg) |
+| Chị hàng rau | 800 → 5.948 | 6.000 | 53 → 154 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg), [váy lúc bước](images/nang-cap/vay-chi-hang-rau.jpg) |
 | Trai làng | 808 → 5.934 | 6.000 | 53 → 150 KB | [cận cảnh](images/nang-cap/lang-nam-can-canh.jpg) |
 | Bà cụ (file mới) | 800 → 5.350 | 6.000 | 53 → 135 KB | [cận cảnh](images/nang-cap/lang-ba-can-canh.jpg) |
 | Hình nộm | 252 → 1.819 | 2.000 | 8 → 44 KB | [cận cảnh](images/nang-cap/hinh-nom-can-canh.jpg) |
@@ -402,7 +402,7 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 258/258 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 261/261 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 17/17 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
@@ -435,6 +435,6 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 ### Tồn đọng
 
-- Nhân vật chưa có biểu cảm mặt theo lời thoại. Khi bước, vạt váy sau của chị hàng rau bị sáng nhạt. Váy Ngân lúc ngồi còn hơi phồng.
+- Nhân vật chưa có biểu cảm mặt theo lời thoại.
 - Đo khung hình lúc giao tranh dày trên laptop phổ thông; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
 - Ngoài phạm vi bản đầu theo kịch bản: điện thoại, chơi mạng, lồng tiếng.

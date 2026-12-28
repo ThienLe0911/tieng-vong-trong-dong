@@ -1,4 +1,5 @@
 /** Cụ Trầm và Ngân: hai khuôn mặt gánh hai cảnh xúc động nhất, nên dồn chi tiết vào mắt, mày, râu và bàn tay. */
+import * as THREE from 'three';
 import { drumFace } from './an.ts';
 import { HUMAN, humanClips } from './human.ts';
 import { Figure, PI, SIDES, TAU, arr, beard, bun, face, hairCap, hairline, lock, paint, vec, wide, type Paint } from './people.ts';
@@ -168,12 +169,34 @@ export function buildNgan(id: string): Sculpt {
   // Đai lưng rộng: sơn đỏ, khóa đồng, tua.
   f.wrap('vai', { nu: 24, nv: 4, y0: 1.035, y1: 1.15, off: 0.013, color: (_, y) => (y < 1.05 || y > 1.137 ? GOLD : mix(SON, SON_DARK, 0.3 + 0.4 * Math.sin(y * 260))), crease: 50 });
   teeth(p, 'vai', 26, (k, v) => ({ p: f.skin(k * TAU - PI, 1.064 + v * 0.05, 0.0155), c: '#f0d9a6', w: T(1.09) }));
+  // Dáng váy lúc ngồi khoanh chân: đội lên ở hai đùi và gối, võng ở giữa, rồi xòe ra đất thành nếp.
+  const KNEE = [0.502, 0.257] as const;
+  const lap = (a: number, v: number, off = 0) => {
+    const side = bump(Math.abs(a) - 1.09, 0.62);
+    const edge = (0.3 + 0.13 * smooth(2.4, 0.6, Math.abs(a)) + 0.27 * side) * (1 + 0.035 * Math.sin(a * 13 + 0.6) * smooth(0.6, 1, v));
+    const belt = 1 / Math.hypot(Math.sin(a) / 0.143, Math.cos(a) / 0.119);
+    const r = belt + (edge - belt) * v ** 0.85;
+    const [x, z] = [Math.sin(a) * r, Math.cos(a) * r];
+    // Khoảng cách tới đùi (từ hông ra gối), nhìn từ trên xuống.
+    const [dx, dz] = [KNEE[0] - 0.1, KNEE[1]];
+    const t = THREE.MathUtils.clamp(((Math.abs(x) - 0.1) * dx + z * dz) / (dx * dx + dz * dz), 0, 1);
+    const d = Math.hypot(Math.abs(x) - 0.1 - t * dx, z - t * dz);
+    const thigh = wide(t, 0.235, 0.195) * Math.exp(-((d / 0.125) ** 2));
+    const waist = 0.25 * (1 - v) ** 2.9;
+    const fold = 0.011 * Math.sin(a * 13 + 0.6 + v * 2) * smooth(0.25, 0.7, v);
+    const y = (waist ** 4 + thigh ** 4) ** 0.25 * (1 - smooth(0.8, 0.985, v)) + fold;
+    return vec(x, Math.max(0.012, y) + 0.008 + off, z);
+  };
   // Váy hai tầng: tầng trong đỏ son dài chấm gót, tầng ngoài trắng ngà xẻ hai bên.
   f.skirt('vai', {
+    // Chỉ ló viền đỏ và vàng dưới gấu tầng ngoài; phần trong nằm dưới đất để không chọc lên ở gối.
+    sit: (a, v) => { const q = lap(a, 1); const k = 0.86 + 0.21 * v; return q.set(q.x * k, 0.009 - 0.05 * smooth(0.45, 0, v), q.z * k); },
     y0: 0.36, y1: 0.1, nu: 26, nv: 4, bands: [0.84], at: (v) => [0.165 + 0.05 * v, 0.14 + 0.045 * v, -0.004], pleat: (a, v) => 0.05 * (0.4 + 0.6 * v) * Math.sin(a * 9),
     color: (a, v) => (v > 0.84 ? '#e2b765' : mix(SON_DARK, SON, 0.55 + 0.45 * Math.sin(a * 9))),
   });
   for (const m of [0, PI]) f.skirt('voan', {
+    // Hai vạt gối lên nhau một chút để khe xẻ không hở ra đất.
+    sit: (a, v) => lap(m + (a - m) * 1.05, v, m ? -0.006 : 0.006),
     a0: m - 1.56, a1: m + 1.56, y0: 1.09, y1: 0.27, nu: 15, nv: 9, k: 0.9, bands: [0.945], at: (v) => [0.136 + 0.125 * v ** 0.8, 0.108 + 0.125 * v ** 0.8, -0.004], pleat: (a, v) => 0.075 * v * Math.sin(a * 7 + m),
     hem: (a) => 0.05 * Math.cos((a - m) * 1.2),
     color: (a, v) => {
@@ -181,9 +204,15 @@ export function buildNgan(id: string): Sculpt {
       return mix(mix('#9c8468', NGA, 0.72 + 0.3 * Math.sin(a * 7 + m) + 0.25 * noise(a * 5, v * 3)), SON, edge * 0.9);
     },
   });
-  // Dải thêu răng cưa gần gấu.
-  teeth(p, 'voan', 14, (k, v) => { const a = wide(k, -1.15, 1.15); const q = vec(Math.sin(a) * (0.136 + 0.125 * 0.86) * (1 + 0.043 * Math.sin(a * 7)), 0.4 + v * 0.05 - 0.04 * Math.cos(a * 1.2), Math.cos(a) * (0.108 + 0.12 * 0.86) * (1 + 0.043 * Math.sin(a * 7)) + 0.004); return { p: q, c: SON, w: f.legs(q.x, q.y, 0.85) }; });
-  for (const [x, l] of [[0.028, 0.34], [-0.022, 0.27]] as const) p.grid('vai', 2, 6, (u, v) => ({ p: vec(x + (u - 0.5) * (0.034 + 0.02 * v) + 0.01 * Math.sin(v * 5), 1.07 - v * l, 0.128 + 0.075 * v ** 0.7 + 0.008 * Math.sin(v * 7 + x * 90)), c: v > 0.84 ? '#e9cf94' : mix(SON, SON_DARK, 0.25 + 0.4 * Math.sin(v * 8 + u * 3)), w: f.legs(x, 1.07 - v * l, 0.5), uv: [u * 0.05, v * l] }), { crease: 70 });
+  // Dải thêu răng cưa gần gấu. Lúc ngồi gấu xòe rộng ở gối, nên giữ nguyên cỡ từng răng quanh tâm của nó.
+  const seam = (a: number, v: number) => {
+    const step = 2.3 / 14;
+    const mid = (Math.floor(THREE.MathUtils.clamp((a + 1.15) / step + 1e-4, 0, 13.999)) + 0.5) * step - 1.15;
+    const at = lap(mid, 0.93);
+    return lap(mid + (a - mid) * Math.min(1, 0.42 / Math.hypot(at.x, at.z)), 0.94 - v * 0.05, 0.018);
+  };
+  teeth(p, 'voan', 14, (k, v) => { const a = wide(k, -1.15, 1.15); const q = vec(Math.sin(a) * (0.136 + 0.125 * 0.86) * (1 + 0.043 * Math.sin(a * 7)), 0.4 + v * 0.05 - 0.04 * Math.cos(a * 1.2), Math.cos(a) * (0.108 + 0.12 * 0.86) * (1 + 0.043 * Math.sin(a * 7)) + 0.004); return { p: q, c: SON, w: f.legs(q.x, q.y, 0.85), alt: seam(a, v) }; });
+  for (const [x, l] of [[0.028, 0.34], [-0.022, 0.27]] as const) p.grid('vai', 2, 6, (u, v) => ({ p: vec(x + (u - 0.5) * (0.034 + 0.02 * v) + 0.01 * Math.sin(v * 5), 1.07 - v * l, 0.128 + 0.075 * v ** 0.7 + 0.008 * Math.sin(v * 7 + x * 90)), c: v > 0.84 ? '#e9cf94' : mix(SON, SON_DARK, 0.25 + 0.4 * Math.sin(v * 8 + u * 3)), w: f.legs(x, 1.07 - v * l, 0.5), uv: [u * 0.05, v * l], alt: lap(Math.atan2(x * (1 + 2 * v) + (u - 0.5) * (0.034 + 0.02 * v), 0.13 + 0.8 * v * l), v * l * 2, 0.006 + 0.02 * smooth(0, 0.35, v)) }), { crease: 70 });
   drumFace(p, 'dong', f.skin(0, 1.092, 0.021), vec(0, 0, 1), 0.046, T(1.09), 10, true);
 
   const flesh: Paint = (a, v) => mix(NG.skin, NG.warm, 0.2 + 0.2 * noise(a, v * 5));
@@ -254,5 +283,6 @@ export function buildNgan(id: string): Sculpt {
   void F;
 
   humanClips(p, { base: { armL: [-0.05, 0, 0.1], armR: [-0.05, 0, -0.1], foreL: [-0.3, 0, 0], foreR: [-0.3, 0, 0] }, stride: 0.45 }, [...PEOPLE, 'run', 'atk2'], b.hip);
+  p.mould(['sit', 'knock-sit']);
   return p;
 }
