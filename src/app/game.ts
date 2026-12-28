@@ -238,6 +238,7 @@ export class Game {
     this.ui.point(this.stage.bossSide(this.session), this.session.world.boss?.name ?? '');
     this.ui.needClick(this.playing && !this.session.cut && !this.controls.locked && !this.driver && this.session.tutorial < 0 && matchMedia('(pointer: fine)').matches);
     this.stage.render();
-    if (this.playing && !this.driver) this.stage.adapt(raw);
+    // Cả ở menu: máy yếu mà không hạ độ phân giải thì nút bấm cũng ì.
+    if (!this.driver) this.stage.adapt(raw);
   };
 }

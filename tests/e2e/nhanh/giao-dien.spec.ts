@@ -73,3 +73,18 @@ test('[ML-06][TH-09] chạm điểm lưu, tải lại trang rồi Chơi tiếp t
   const s = await game.state();
   expect(s.progress).toMatchObject({ cleared: [0], echoes: [1], at: { level: 1, cp: 'cp' } });
 });
+
+test('[ML-01] máy yếu: menu tự hạ độ phân giải để nút bấm không ì', async ({ game, page }) => {
+  await game.open();
+  // Giả máy yếu: mỗi khung hình tốn thêm 40 ms.
+  await page.evaluate(() => {
+    const slow = () => {
+      const end = performance.now() + 40;
+      while (performance.now() < end);
+      requestAnimationFrame(slow);
+    };
+    slow();
+  });
+  await expect.poll(() => game.hook<number>('return g.stage.info.scale'), { timeout: 30_000 }).toBeLessThanOrEqual(0.76);
+  expect((await game.state()).inMenu).toBe(true);
+});

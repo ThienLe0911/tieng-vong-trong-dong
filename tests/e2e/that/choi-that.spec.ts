@@ -113,7 +113,8 @@ test('[ML-01] cửa sổ thấp: mọi nút ở menu và các bảng đều nằ
   await page.setViewportSize({ width: 960, height: 540 });
   await game.open(at(4, 'start', [1]));
   for (const name of ['Chọn ải', 'Hướng dẫn', 'Cài đặt']) {
-    await game.button(name).click({ timeout: 5000 });
+    // Nút bị che thì bấm không bao giờ xong; mốc này đủ rộng để không đo tốc độ máy chạy test.
+    await game.button(name).click({ timeout: 30_000 });
     const h = await page.getByRole('heading', { level: 2 }).boundingBox();
     const b = await game.button('Quay lại').boundingBox();
     expect(h!.y).toBeGreaterThanOrEqual(0);

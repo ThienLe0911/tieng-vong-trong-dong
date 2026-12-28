@@ -4,6 +4,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 
 | Mã | Ca | Loại | Nơi chạy | Kết quả |
 |---|---|---|---|---|
+| ML-01 | Máy yếu: menu tự hạ độ phân giải để nút bấm không ì | Đúng | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
 | ML-01 | Chơi mới, bấm phím thật qua cảnh mở đầu và bước tập đi | Đúng | `e2e/that/choi-that.spec.ts` | Đạt |
 | ML-01 | Cửa sổ thấp: mọi nút ở menu và các bảng đều nằm trong khung và bấm được | Biên | `e2e/that/choi-that.spec.ts` | Đạt |
 | ML-02 | Tạm dừng thì luật chơi đứng yên, tiếp tục thì chạy lại | Đúng | `e2e/nhanh/giao-dien.spec.ts` | Đạt |
@@ -32,3 +33,5 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 ## Test đã sửa và lý do
 
 - Chụp ở cửa sổ cao 540 điểm ảnh lộ lỗi dòng ghi chú đè nút Cài đặt. Đã sửa và thêm ca `[ML-01] cửa sổ thấp`.
+- `[ML-01] cửa sổ thấp` từng đỏ trên CI vì mốc 5 giây cho mỗi cú bấm. Nhật ký cho thấy nút không bị che, chỉ là máy CI vẽ bằng phần mềm nên chậm. Spec đòi bấm được, không đòi trong 5 giây, nên nới lên 30 giây; nút bị che thì ca vẫn đỏ.
+- Lần đỏ đó lộ ra một lỗi thật: menu không tự hạ độ phân giải trên máy yếu. Đã sửa và thêm ca `[ML-01] máy yếu`.
