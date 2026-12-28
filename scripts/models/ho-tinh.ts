@@ -1,6 +1,9 @@
 /** Hồ Tinh: người phụ nữ mặt cáo thật (mõm, tai, má lông), áo tím viền vàng, chín dải đuôi lửa xanh mềm. */
+import * as THREE from 'three';
 import { drumFace } from './an.ts';
+import { SHAPES, type Shape } from '../../src/render/face.ts';
 import { HUMAN, humanClips } from './human.ts';
+import { bend } from './mien.ts';
 import { Figure, PI, SIDES, TAU, arr, bun, curve, hairCap, hairline, lock, vec, wide } from './people.ts';
 import { sin, type Pose, type V3 } from './rig.ts';
 import { Sculpt, bump, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
@@ -105,22 +108,40 @@ export function buildHoTinh(id: string): Sculpt {
     c = mix(c, INK, 0.9 * bump(x - 1.02, 0.17) * bump(z - 0.098, 0.022) + 0.75 * bump(x - 1.25, 0.12) * bump(z - 0.128, 0.028));
     return mix(c, INK, smooth(0.226, 0.234, z) * smooth(1.9, 1.5, x));
   };
+  /** Khe miệng chạy ở góc nào quanh mõm, theo chiều dài mõm. */
+  const slit = (z: number) => 1.62 + 0.26 * smooth(0.1, 0.13, z) + 0.12 * smooth(0.13, 0.17, z) + 0.25 * smooth(0.17, 0.215, z) + 0.35 * smooth(0.215, 0.24, z);
+  /** Hàm dưới xoay quanh khớp; `soft` là bề rộng chỗ da giãn dưới khe miệng. */
+  const jaw = (soft: number) => (e: Shape, q: THREE.Vector3) => {
+    const a = e === 'noi' ? 0.3 : e === 'ngac' ? 0.14 : 0;
+    const z = q.z - C.z;
+    const t = Math.abs(Math.atan2(q.x - C.x, q.y - C.y - (cut(z) as [number, number, number, number])[3]));
+    const k = a * smooth(slit(z) - soft * 0.3, slit(z) + soft, t) * smooth(0.085, 0.135, z);
+    const hinge = vec(C.x, C.y - 0.03, C.z + 0.085);
+    q.sub(hinge).applyAxisAngle(vec(1, 0, 0), k).add(hinge);
+    // Cười thì mép miệng nhếch, buồn thì trễ xuống.
+    q.y += (e === 'cuoi' ? 0.011 : e === 'buon' ? -0.007 : 0) * bump(z - 0.115, 0.03) * bump(t - slit(z), 0.5);
+    return q;
+  };
   p.grid('long', 26, 24, (u, v) => {
     const t = u * TAU - PI;
     const z = wide(v, -0.125, 0.246);
     return { p: fox(z, t), c: coat(z, t), w: HEAD, uv: [t * 0.09, -z] };
   }, { group: 'dau', crease: 70, ao: 0.7 });
+  bend(p, jaw(0.2));
   // Mũi ướt, đường mép miệng mỉa mai, răng nanh.
   p.blob('dong', [C.x, C.y - 0.033, C.z + 0.243], [0.0165, 0.0125, 0.012], { color: '#120a0c', w: HEAD, detail: 1, group: 'dau', ao: 0 });
   const trail = (pts: [number, number][], r: number, c: Tone, mat = 'long', off = 0.0015, n = 9) => p.tube(mat, pts.map(([z, t]) => ({ p: arr(fox(z, t, off)), r: [r, r * 0.6] as [number, number] })), { seg: 4, div: n, w: HEAD, color: c, group: 'dau', ao: 0, front: [Math.sign(pts[1]![1]) || 1, 0, 0.3] });
   for (const s of [1, -1]) {
     trail([[0.24, s * 2.6], [0.215, s * 2.25], [0.17, s * 2.0], [0.13, s * 1.88], [0.1, s * 1.62]], 0.0032, INK);
+    bend(p, jaw(0.02));
     p.tube('long', [{ p: arr(fox(0.198, s * 2.12, 0)), r: 0.005 }, { p: arr(fox(0.2, s * 2.12, 0.002).add(vec(0, -0.022, 0.002))), r: 0.0008 }], { seg: 4, div: 1, w: HEAD, color: '#fffaf0', ao: 0 });
-    // Mắt xếch phát sáng, viền kẻ đỏ.
+    // Mắt xếch phát sáng, viền kẻ đỏ. Mắt nheo hay mở theo sắc mặt.
+    const squint: Record<Shape, number> = { noi: 1, cuoi: 0.62, buon: 0.8, gian: 0.5, ngac: 1.25, nham: 0.06 };
     const eye = (m: number, off: number, c: Tone, g: number, mat = 'long') => {
       const V = (a: number, q: number): Vert => {
         const [x, y] = [Math.cos(a) * q, Math.sin(a) * q];
-        return { p: fox(0.093 - 0.026 * x * m + 0.004 * y, s * (0.94 - 0.16 * y * m * (1 - 0.35 * x) - 0.13 * x * m), off), c, w: HEAD, g };
+        const at = (y: number) => fox(0.093 - 0.026 * x * m + 0.004 * y, s * (0.94 - 0.16 * y * m * (1 - 0.35 * x) - 0.13 * x * m), off);
+        return { p: at(y), mien: SHAPES.map((e) => at(y * squint[e])), c, w: HEAD, g };
       };
       p.faces(mat, Array.from({ length: 12 }, (_, i) => { const [a, d] = [(i / 12) * TAU, ((i + 1) / 12) * TAU]; const t: [Vert, Vert, Vert] = [V(0, 0), V(a, 1), V(d, 1)]; return s > 0 ? t : [t[0], t[2], t[1]]; }), { crease: 80, ao: 0, group: 'dau' });
     };
@@ -128,7 +149,9 @@ export function buildHoTinh(id: string): Sculpt {
     eye(1.05, 0.0036, '#38d9d0', 0.95);
     eye(0.6, 0.0046, '#eafff8', 1);
     p.tube('long', [{ p: arr(fox(0.1, s * 0.76, 0.006)), r: [0.0022, 0.005] }, { p: arr(fox(0.1, s * 1.1, 0.006)), r: [0.0022, 0.005] }], { seg: 4, div: 2, w: HEAD, color: '#0a1418', ao: 0, group: 'dau' });
+    bend(p, (e, q) => q.lerp(fox(0.1, s * 0.94, 0.006), 1 - Math.min(1, squint[e])));
     trail([[0.072, s * 0.72], [0.045, s * 0.66], [0.01, s * 0.74]], 0.006, '#c22f3a', 'long', 0.003, 5);
+    bend(p, (e, q) => { q.y += (e === 'gian' ? -0.012 : e === 'ngac' || e === 'buon' ? 0.009 : e === 'cuoi' ? 0.004 : 0) * smooth(0.0, 0.07, q.z - C.z); return q; });
     trail([[0.058, s * 1.18], [0.03, s * 1.2], [0.0, s * 1.12]], 0.0045, '#c22f3a', 'long', 0.003, 5);
     // Túm lông má.
     for (let i = 0; i < 5; i++) {

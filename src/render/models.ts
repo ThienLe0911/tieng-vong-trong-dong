@@ -3,6 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
+import type { Look } from '../core/data/script.ts';
+import { LOOKS, SHAPES, type Shape } from './face.ts';
 import { MOTIONS, type Motion } from './motion.ts';
 import { BEND, isSurface, surface } from './surface.ts';
 
@@ -47,6 +49,8 @@ const FALLBACK: Record<string, string[]> = {
   hit: ['idle'],
   die: ['hit', 'idle'],
 };
+/** Một lần chớp mắt (giây). */
+const BLINK = 0.2;
 const HOLD = new Set(['die', 'kneel', 'sit']);
 
 interface Loaded {
@@ -55,6 +59,8 @@ interface Loaded {
   clips: Map<string, THREE.AnimationClip>;
   height: number;
   skinned: boolean;
+  /** Có các hình mặt phụ. */
+  face: boolean;
 }
 
 export interface Tint {
@@ -114,8 +120,20 @@ function bake(root: THREE.Object3D) {
       for (let i = 0; i < a.count; i++) f.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3);
       g.setAttribute(k, new THREE.BufferAttribute(f, 3));
     }
+    // Hình phụ ghi độ lệch, nên chỉ xoay và co giãn chứ không dời chỗ.
+    const turn = new THREE.Matrix3().setFromMatrix4(o.matrixWorld);
+    const d = new THREE.Vector3();
+    g.morphAttributes = Object.fromEntries(Object.entries(g.morphAttributes).filter(([k]) => k === 'position').map(([k, list]) => [k, list!.map((a) => {
+      const f = new Float32Array(a.count * 3);
+      for (let i = 0; i < a.count; i++) d.fromBufferAttribute(a, i).applyMatrix3(turn).toArray(f, i * 3);
+      return new THREE.BufferAttribute(f, 3);
+    })]));
     g.applyMatrix4(o.matrixWorld);
     const m = new THREE.Mesh(g, o.material);
+    if (o.morphTargetDictionary) {
+      m.morphTargetDictionary = o.morphTargetDictionary;
+      m.morphTargetInfluences = [...o.morphTargetInfluences!];
+    }
     m.name = o.name;
     out.add(m);
   });
@@ -161,10 +179,14 @@ export class ModelLibrary {
 
   private prepare(entry: ModelEntry, scene: THREE.Object3D, clips: THREE.AnimationClip[]): Loaded {
     let skinned = false;
-    scene.traverse((o) => (skinned ||= o instanceof THREE.SkinnedMesh));
+    let face = false;
+    scene.traverse((o) => {
+      skinned ||= o instanceof THREE.SkinnedMesh;
+      face ||= o instanceof THREE.Mesh && !!o.morphTargetDictionary && SHAPES[0] in o.morphTargetDictionary;
+    });
     const root = skinned ? scene : bake(scene);
     const boxOf = new THREE.Box3().setFromObject(root, true);
-    return { entry, root, clips: new Map(clips.map((c) => [c.name, c])), height: Math.max(0.2, boxOf.max.y), skinned };
+    return { entry, root, clips: new Map(clips.map((c) => [c.name, c])), height: Math.max(0.2, boxOf.max.y), skinned, face };
   }
 
   get(id: string): Loaded {
@@ -209,6 +231,12 @@ export class ActorView {
   time = Math.random() * 10;
   private mirrors: THREE.SkinnedMesh[] = [];
   private cracked = false;
+  /** Độ mạnh của từng hình mặt, dùng chung cho mọi lưới của khuôn mặt. */
+  private faces: { w: number[]; at: Record<Shape, number> }[] = [];
+  private mood = Object.fromEntries(SHAPES.map((s) => [s, 0])) as Record<Shape, number>;
+  private look: Look = 'thuong';
+  private mouth = 0;
+  private blink = -1 - Math.random() * 3;
 
   constructor(lib: ModelLibrary, id: string) {
     const src = lib.get(id);
@@ -232,6 +260,10 @@ export class ActorView {
     this.body.traverse((o) => {
       if (o instanceof THREE.Mesh && (o.material as THREE.Material).userData['clear']) o.castShadow = false;
     });
+    this.body.traverse((o) => {
+      const d = o instanceof THREE.Mesh ? o.morphTargetDictionary : undefined;
+      if (d && SHAPES.every((s) => s in d)) this.faces.push({ w: (o as THREE.Mesh).morphTargetInfluences!, at: d as Record<Shape, number> });
+    });
     this.showCracks();
     this.pivot.add(this.body);
     this.group.add(this.pivot);
@@ -247,6 +279,30 @@ export class ActorView {
       m.depthWrite = !m.transparent;
       o.castShadow = !m.transparent;
     });
+  }
+
+  /** Sắc mặt muốn có và miệng mở bao nhiêu (0..1). Mặt chuyển dần tới đó. */
+  express(look: Look, mouth: number) {
+    this.look = look;
+    this.mouth = mouth;
+  }
+  /** Để kiểm thử: sắc mặt đang hiện, và camera cách đầu bao xa, lệch khỏi hướng mặt bao nhiêu độ. */
+  faceNow(cam: THREE.Vector3) {
+    if (!this.faces.length) return null;
+    const head = (this.body.getObjectByName('head') ?? this.group).getWorldPosition(new THREE.Vector3());
+    const to = Math.atan2(cam.x - head.x, cam.z - head.z) - this.group.rotation.y;
+    return { ...this.mood, far: head.distanceTo(cam), aside: Math.abs(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(to), Math.cos(to)))) };
+  }
+  private face(dt: number) {
+    if (!this.faces.length) return;
+    const want = LOOKS[this.look];
+    for (const s of SHAPES) this.mood[s] = THREE.MathUtils.damp(this.mood[s], s === 'noi' ? this.mouth : (want[s] ?? 0), s === 'noi' ? 30 : 7, dt);
+    // Chớp mắt: khép rồi mở trong 0,2 giây, cách nhau vài giây. Đang trố mắt thì chưa chớp.
+    this.blink += dt;
+    if (this.blink > BLINK) this.blink = -2.2 - Math.random() * 3;
+    if (this.blink > -dt && this.blink < BLINK / 4 && (want.ngac ?? 0) > 0.5) this.blink = -0.5;
+    this.mood.nham = this.blink > 0 ? Math.min(1, Math.sin((this.blink / BLINK) * Math.PI) * 1.3) : 0;
+    for (const f of this.faces) for (const s of SHAPES) f.w[f.at[s]] = this.mood[s];
   }
 
   /** Giáp, mặt nạ nứt: hiện khe nứt, giấu những mảnh đã rơi. */
@@ -315,6 +371,7 @@ export class ActorView {
       this.mixer.update(dt);
     }
     if (this.motion) MOTIONS[this.motion](this, dt);
+    this.face(dt);
   }
 
   flash() {
@@ -335,6 +392,8 @@ export class ActorView {
         m.bind(o.skeleton, o.bindMatrix);
         m.frustumCulled = false;
         m.matrixAutoUpdate = false;
+        // Bóng dưới nước chung hình phụ với bản thật.
+        if (o.morphTargetInfluences) m.morphTargetInfluences = o.morphTargetInfluences;
         this.mirrors.push(m);
       });
     }

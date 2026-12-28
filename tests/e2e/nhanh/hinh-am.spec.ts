@@ -86,3 +86,41 @@ test.describe('thiếu model', () => {
     await game.run(`s.time > ${t + 5}`);
   });
 });
+
+interface Beat { text: string; who: string; seen: Record<string, { noi: number; cuoi: number; buon: number; ngac: number }>; far: number; aside: number }
+test('[HA-19][HA-20] cảnh mở đầu: người nói mở miệng, người nghe ngậm miệng, sắc mặt đúng câu, máy quay đứng gần trước mặt', async ({ game }) => {
+  await game.open();
+  await game.button('Chơi mới').click();
+  // Vẽ như lúc chơi thật, đọc hết từng câu; ghi mức lớn nhất của từng người trong mỗi câu.
+  const out = await game.hook<Beat[]>(`
+    h.idle(1);
+    const out = [];
+    for (let i = 0; i < 60 * 60 && h.state().phase === 'scene'; i++) {
+      g.tick(); g.stage.update(g.session, 1 / 60, false);
+      const c = h.state().caption;
+      if (!c || i % 3) continue;
+      const k = h.inspect();
+      let b = out[out.length - 1];
+      if (!b || b.text !== c.text) out.push(b = { text: c.text, who: c.who || '', seen: {}, far: 99, aside: 0 });
+      for (const a of k.actors) if (a.face) {
+        const id = a.key.replace('u:', '');
+        const s = b.seen[id] = b.seen[id] || { noi: 0, cuoi: 0, buon: 0, ngac: 0 };
+        for (const m in s) s[m] = Math.max(s[m], a.face[m]);
+        if (id === b.who) { b.far = Math.min(b.far, a.face.far); b.aside = a.face.aside; }
+      }
+    }
+    return out;`);
+  const said = out.filter((b) => b.who);
+  expect(said.length).toBe(5);
+  for (const b of said) {
+    expect(b.seen[b.who]!.noi, `${b.who} nói: ${b.text}`).toBeGreaterThan(0.35);
+    for (const [id, s] of Object.entries(b.seen)) if (id !== b.who) expect(s.noi, `${id} nghe: ${b.text}`).toBeLessThan(0.3);
+    expect(b.far, `máy quay gần ${b.who}`).toBeLessThan(2.2);
+    expect(b.aside, `máy quay trước mặt ${b.who}`).toBeLessThan(65);
+  }
+  for (const b of out.filter((x) => !x.who)) for (const s of Object.values(b.seen)) expect(s.noi, b.text).toBeLessThan(0.05);
+  const find = (t: string) => said.find((b) => b.text.startsWith(t))!;
+  expect(find('Cụ Trầm!').seen['an']!.ngac).toBeGreaterThan(0.9);
+  expect(find('Thầy xem').seen['an']!.cuoi).toBeGreaterThan(0.9);
+  expect(find('…Ừ. Đãng').seen['tram']!.buon).toBeGreaterThan(0.9);
+});

@@ -119,7 +119,7 @@ export function buildVoThanh(id: string): Sculpt {
   // Khăn quấn cổ nhiều vòng.
   for (const [y, r, h] of [[-0.215, 0.1, 0.034], [-0.17, 0.088, 0.03]] as const) p.tube('voan', Array.from({ length: 15 }, (_, i) => { const a = (i / 14) * TAU; return { p: [C.x + Math.sin(a) * r, C.y + y + 0.02 * Math.cos(a * 2 + r * 40) - 0.02 * Math.cos(a), C.z - 0.015 + Math.cos(a) * r] as V3, r: [h, 0.02] as [number, number], w: [['chest', 0.6], ['head', 0.4]] as Weights }; }), { seg: 7, div: 22, front: [0, 0, 1], group: 'co', color: (a, v) => cloth(Math.sin(a * 2 + v * 20) * 0.8) });
   // Khuôn mặt người ẩn sau mặt nạ: chỉ lộ khi vỡ.
-  face(p, vec(C.x, C.y - 0.012, C.z - 0.008), { skin: '#e6c3a8', warm: '#b98572', k: [0.9, 0.98, 0.95], jaw: 0.27, nose: 0.6, nu: 14, nv: 10, eye: { iris: '#5b3320', shine: 1.4, w: 0.21, h: 0.12 }, lid: [0.12, 0.14], brow: { color: '#2b1a16', h: 0.7 }, mouth: null, ear: null });
+  face(p, vec(C.x, C.y - 0.012, C.z - 0.008), { skin: '#e6c3a8', warm: '#b98572', k: [0.9, 0.98, 0.95], jaw: 0.27, nose: 0.6, nu: 14, nv: 10, eye: { iris: '#5b3320', shine: 1.4, w: 0.21, h: 0.12 }, lid: [0.12, 0.14], brow: { color: '#2b1a16', h: 0.7 }, mouth: null, ear: null, still: true });
   const mask = (lon: number, lat: number, off = 0) => {
     const [cl, sl] = [Math.cos(lat), Math.sin(lat)];
     const low = smooth(-0.15, -1.3, lat);

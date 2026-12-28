@@ -40,12 +40,15 @@ export function oldFace(p: Sculpt, C: ReturnType<typeof vec>, lite = false) {
   for (const s of [1, -1]) for (let i = 0; i < 4; i++) {
     const a = f.surf(s * (0.2 + i * 0.14), 0.235 + (i === 1 ? 0.03 : 0) - (i > 2 ? 0.04 : 0), 0.004).sub(C);
     lock(p, C, [arr(a), [a.x + s * 0.017, a.y - 0.002 - i * 0.002, a.z + 0.009 - i * 0.003], [a.x + s * (0.03 + i * 0.002), a.y - 0.014 - i * 0.009, a.z + 0.004 - i * 0.005]], 0.006, WHITE, '#fffdf6', { div: 3, group: 'may', flat: 0.7 });
+    f.cling();
   }
   beard(p, f, { color: WHITE_DARK, light: '#fbfaf4', span: 1.42, nu: lite ? 14 : 22, nv: lite ? 6 : 8, from: (l) => -0.64 + 0.42 * smooth(0.45, 1.35, l) + 0.02 * Math.sin(l * 21), len: (l) => 0.27 * (1 - 0.8 * smooth(0.05, 1.2, l)), fwd: 0.03 });
   // Ria mép dài hai bên.
   for (const s of [1, -1]) {
     lock(p, C, [[0.003 * s, -0.045, 0.125], [0.028 * s, -0.049, 0.122], [0.052 * s, -0.076, 0.108], [0.064 * s, -0.13, 0.095], [0.06 * s, -0.17, 0.095]], 0.0085, WHITE_DARK, WHITE, { group: 'ria', seg: 5, div: 6 });
+    f.cling();
     lock(p, C, [[0.002 * s, -0.05, 0.126], [0.026 * s, -0.057, 0.122], [0.045 * s, -0.09, 0.11], [0.05 * s, -0.14, 0.101]], 0.0065, WHITE_DARK, WHITE, { group: 'ria' });
+    f.cling();
   }
   return f;
 }

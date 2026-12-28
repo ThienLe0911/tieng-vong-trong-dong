@@ -8,6 +8,9 @@ export interface Focus extends Vec {
   y: number;
 }
 
+/** Đầu thấp còn mấy phần chiều cao khi ngồi, quỳ. */
+const LOW: Record<string, number> = { sit: 0.6, kneel: 0.68, 'knock-sit': 0.6 };
+
 /** Camera sau lưng khi chơi, góc dựng sẵn khi vào cảnh. Không xuyên vật cản và không chui xuống đất. */
 export class CameraRig {
   readonly cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 400);
@@ -109,7 +112,7 @@ export class CameraRig {
   }
 
   /** Góc quay cảnh truyện: theo `shot`, hoặc tự chọn theo người đang nói. */
-  scene(level: LevelView, cut: Cutscene, heightOf: (a: Actor) => number, floor: (p: Vec) => number, focus: Focus, dt: number, extra: Map<string, Actor>) {
+  scene(level: LevelView, cut: Cutscene, heightOf: (a: Actor) => number, hasFace: (a: Actor) => boolean, floor: (p: Vec) => number, focus: Focus, dt: number, extra: Map<string, Actor>) {
     this.wasScene = true;
     this.lift(0.1);
     const s = cut.shot;
@@ -141,21 +144,27 @@ export class CameraRig {
     const spot = who.move?.to ?? who;
     const base = floor(spot) + who.y;
     const big = h > 2.6;
-    const d = big ? h * 1.75 + 1.5 : h < 1 ? 2.5 : 3.5;
-    const look = { x: spot.x, y: base + (big ? h * 0.42 : h < 1 ? h * 0.3 : h * 0.6), z: spot.z };
+    // Người có nét mặt thì quay từ ngực trở lên để thấy mặt; ngồi hay quỳ thì hạ khung theo đầu.
+    const near = !big && hasFace(who);
+    const head = h * (LOW[who.anim.name] ?? 1);
+    const d = big ? h * 1.75 + 1.5 : h < 1 ? (near ? 1.35 : 2.5) : near ? h * 0.78 : 3.5;
+    const look = { x: spot.x, y: base + (big ? h * 0.42 : h < 1 ? h * 0.3 : near ? head - h * 0.13 : h * 0.6), z: spot.z };
     // Người nghe gần nhất quyết định góc: nhìn qua vai chứ không để họ che.
-    const others = [...cut.actors.values()].filter((a) => a !== who && a.id !== 'trong' && a.id !== 'mam-com');
+    const others = [...cut.actors.values(), ...[...extra.values()].filter((a) => !cut.actors.has(a.id))].filter((a) => a !== who && a.id !== 'trong' && a.id !== 'mam-com');
     others.sort((a, b) => Math.hypot(a.x - spot.x, a.z - spot.z) - Math.hypot(b.x - spot.x, b.z - spot.z));
-    const face = others[0] ? yawTo(spot, others[0]) : who.yaw;
+    // Người có nét mặt thì máy luôn ở phía trước mặt họ.
+    const face = near || !others[0] ? who.yaw : yawTo(spot, others[0]);
     let best = -1;
     let pick = { x: 0, y: 0, z: 0 };
-    for (const off of [0.6, -0.6, 0.95, -0.95, 0.3, -0.3, 1.4, -1.4]) {
+    for (const off of near ? [0.5, -0.5, 0.75, -0.75, 0.25, -0.25, 1, -1] : [0.6, -0.6, 0.95, -0.95, 0.3, -0.3, 1.4, -1.4]) {
       const yaw = (Math.abs(angleDiff(face, who.yaw)) < 1.2 ? face : who.yaw) + off;
-      const to = { x: spot.x + Math.sin(yaw) * d, y: base + (big ? 1.7 : h < 1 ? 0.45 : h * 0.86), z: spot.z + Math.cos(yaw) * d };
+      const to = { x: spot.x + Math.sin(yaw) * d, y: base + (big ? 1.7 : h < 1 ? 0.45 : near ? head - h * 0.17 : h * 0.86), z: spot.z + Math.cos(yaw) * d };
       let score = CameraRig.clear(level, look, to);
       for (const o of others) {
         const od = Math.hypot(o.x - spot.x, o.z - spot.z);
         if (od < d + 0.7 && Math.abs(angleDiff(yaw, yawTo(spot, o))) < (heightOf(o) < 1 ? 0.12 : 0.34)) score *= 0.35;
+        // Không đặt máy vào giữa người khác.
+        if (Math.hypot(o.x - to.x, o.z - to.z) < 0.9) score *= 0.35;
       }
       score -= Math.abs(off) * 0.04;
       if (score > best) {

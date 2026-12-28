@@ -1,7 +1,8 @@
 import { CALL_NAME_HOLD, SKIP_HOLD, STEP } from './data/balance.ts';
-import type { ActorId, Mood, Spot, Step } from './data/script.ts';
+import type { ActorId, LineLook, Look, Mood, Spot, Step } from './data/script.ts';
 import type { Input } from './input.ts';
 import type { LevelGeo } from './level.ts';
+import { mouthAt, readTime, speechTime } from './speech.ts';
 import { lerp, yawTo, type Vec } from './math.ts';
 import type { Anim } from './world.ts';
 
@@ -31,7 +32,7 @@ export interface Hooks {
   fade(): void;
 }
 
-export const readTime = (text: string) => Math.max(2.2, 1.2 + text.length * 0.062);
+export { readTime };
 
 /** Chạy một danh sách bước truyện theo thời gian và phím bấm. */
 export class Cutscene {
@@ -44,6 +45,8 @@ export class Cutscene {
   /** Tiến độ giữ Enter để bỏ qua, 0..1. */
   skip = 0;
   done = false;
+  /** Sắc mặt của từng người, giữ nguyên tới khi có câu hoặc bước khác đổi. */
+  private looks = new Map<ActorId, LineLook>();
   private i = -1;
   private t = 0;
   private wait = 0;
@@ -55,6 +58,24 @@ export class Cutscene {
     this.steps = steps;
     this.hooks = hooks;
     this.next(false);
+  }
+
+  /** Câu đang được nói thành tiếng: của ai và đã nói được bao lâu. */
+  get speech(): { who: ActorId; text: string; t: number } | null {
+    const s = this.steps[this.i];
+    return !this.done && (s?.k === 'line' || s?.k === 'quote') && s.who ? { who: s.who, text: s.text, t: this.t } : null;
+  }
+  /** Sắc mặt lúc này; câu có hai sắc mặt thì đổi khi nói được nửa câu. */
+  lookOf(id: ActorId): Look {
+    const l = this.looks.get(id) ?? 'thuong';
+    if (typeof l === 'string') return l;
+    const s = this.speech;
+    return s?.who === id && s.t < speechTime(s.text) / 2 ? l[0] : l[1];
+  }
+  /** Miệng mở bao nhiêu, 0..1. Chỉ người đang nói mới mở miệng. */
+  mouthOf(id: ActorId): number {
+    const s = this.speech;
+    return s?.who === id ? mouthAt(s.text, s.t) : 0;
   }
 
   private at(s: Spot): Vec {
@@ -78,6 +99,7 @@ export class Cutscene {
       case 'line':
         this.caption = s.note ? { kind: 'line', who: s.who, text: s.text, note: s.note } : { kind: 'line', who: s.who, text: s.text };
         this.wait = readTime(s.text);
+        this.looks.set(s.who, s.look);
         return !fast;
       case 'narr':
       case 'quote':
@@ -108,8 +130,12 @@ export class Cutscene {
         const other = typeof f === 'string' ? this.actors.get(f) : undefined;
         const yaw = typeof f === 'number' ? f : other ? yawTo(p, other) : (old?.yaw ?? 0);
         this.actors.set(s.id, { id: s.id, ...p, yaw, y: s.y ?? 0, ghost: s.ghost ?? false, anim: { name: s.anim ?? 'idle', seq: this.seq++, dur: 0 }, move: null });
+        if (s.look) this.looks.set(s.id, s.look);
         return false;
       }
+      case 'look':
+        this.looks.set(s.id, s.look);
+        return false;
       case 'go': {
         const a = this.actors.get(s.id);
         if (!a) return false;
@@ -131,6 +157,7 @@ export class Cutscene {
       }
       case 'hide':
         this.actors.delete(s.id);
+        this.looks.delete(s.id);
         return false;
       case 'cam':
         this.shot = s.on ? { ...this.at(s.on), yaw: s.yaw ?? 0, dist: s.dist ?? 8, h: s.h ?? 3 } : null;
@@ -144,6 +171,7 @@ export class Cutscene {
         return false;
       case 'scene':
         this.actors.clear();
+        this.looks.clear();
         this.hooks.scene(s.level, s.mood);
         return false;
     }
