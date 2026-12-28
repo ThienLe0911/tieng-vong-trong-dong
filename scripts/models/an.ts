@@ -230,7 +230,8 @@ function hand(p: Sculpt, n: 'L' | 'R', s: number, o: THREE.Vector3) {
 const GRIP = -0.068;
 
 /** Mặt trống thu nhỏ: ngôi sao nhiều cánh, vành tròn và răng cưa. */
-function drumFace(p: Sculpt, mat: string, c: THREE.Vector3, n: THREE.Vector3, r: number, w: Weights, rays: number) {
+/** `solid`: tô kín cả đĩa. An và Mộc Tinh đã chốt nên vẫn để hở, chỉ có hoa văn nổi. */
+export function drumFace(p: Sculpt, mat: string, c: THREE.Vector3, n: THREE.Vector3, r: number, w: Weights, rays: number, solid = false) {
   const N = n.clone().normalize();
   const U = new THREE.Vector3(0, 1, 0).addScaledVector(N, -N.y);
   if (U.lengthSq() < 0.01) U.set(1, 0, 0);
@@ -243,7 +244,7 @@ function drumFace(p: Sculpt, mat: string, c: THREE.Vector3, n: THREE.Vector3, r:
   p.grid(mat, rays, cut.length - 1, (u, v) => {
     const [k, h, col] = cut[Math.round(v * (cut.length - 1))]!;
     return at(k, u * TAU, h, col);
-  }, { crease: 25, ao: 0 });
+  }, { crease: 25, ao: 0, flip: solid });
   const star: [Vert, Vert, Vert][] = [];
   for (let i = 0; i < rays; i++) {
     const a = (i / rays) * TAU;

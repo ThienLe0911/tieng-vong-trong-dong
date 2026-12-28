@@ -5,6 +5,7 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] Bộ dựng nhân vật bằng code, xuất GLB
 - [x] CHG-01: bỏ Meshy, bộ dựng bằng code là bản chính thức, bỏ ghi chú ở menu
 - [x] CHG-02: nâng cấp hình An và Mộc Tinh, chất liệu riêng cho từng phần, ảnh trước và sau
+- [x] CHG-03: nâng cấp hình 17 nhân vật còn lại, thêm bà cụ riêng, giáp và mặt nạ nứt theo giai đoạn, nạp sẵn chất liệu khi vào ải
 - [x] Manifest, nạp model, khối thay thế khi hỏng file
 - [x] Sáu bối cảnh
 - [x] Camera theo người chơi và camera cảnh truyện

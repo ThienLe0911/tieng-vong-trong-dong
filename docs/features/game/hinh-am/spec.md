@@ -44,15 +44,24 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-08. Tổng model dưới 10 MB và tải lần đầu dưới 15 MB.
 - HA-09. Mọi nhân vật trong manifest dùng bản chính thức dựng bằng code: file có thật, hợp lệ, có hình, không trùng khối thay thế; menu không còn báo là bản dựng thử (CHG-01).
 - HA-10. Bài hát của Đốm thiếu bốn nốt; Kết 2 đủ nốt.
-- HA-11. An dưới 10.000 tam giác, Mộc Tinh dưới 14.000 tam giác, mỗi file dưới 600 KB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02).
-- HA-12. An và Mộc Tinh giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02).
-- HA-13. File GLB của mọi nhân vật ngoài An và Mộc Tinh giữ nguyên từng byte (CHG-02).
-- HA-14. An và Mộc Tinh có chất liệu tách biệt: vải, da, tóc, da thuộc, đồng, gỗ cho An; vỏ cây, rêu, lá, đồng cho Mộc Tinh. Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02).
+- HA-11. Mỗi model không vượt trần: An 10.000 tam giác, boss 14.000, Cụ Trầm và Ngân 10.000, dân làng 6.000, Đốm và mỗi quái 5.000, hình nộm 2.000; mỗi file dưới 600 KB, cả thư mục model dưới 6 MB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02, CHG-03).
+- HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03).
+- HA-13. File GLB của An và Mộc Tinh đã duyệt ở CHG-02 giữ nguyên từng byte khi nâng cấp các nhân vật khác (CHG-03).
+- HA-14. Mỗi nhân vật có chất liệu tách biệt cho từng phần (vải, da, tóc, đồng, đá, vỏ sò, lông, lửa, sương...). Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02, CHG-03).
+- HA-15. Giáp của Cụ Trầm nứt và lộ lửa đồng từ giai đoạn 2, mặt nạ Vô Thanh nứt từ giai đoạn 3; trước đó còn nguyên (CHG-03).
+- HA-16. Bốn người dân làng (bác hàng xóm, chị hàng rau, trai làng, bà cụ) khác nhau về tuổi, khuôn mặt và trang phục, không ai dùng chung file. Năm loại quái phân biệt được qua dáng (CHG-03).
 
 ## Out Of Scope
 Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí.
 
 ## Change Log
+
+### CHG-03 (28/12/2026): nâng cấp hình 17 nhân vật còn lại
+- **Trước:** chỉ An và Mộc Tinh có hình chi tiết, đứng cạnh nhân vật khác thấy chênh.
+- **Sau:** mọi nhân vật cùng một chất lượng, cùng cách dựng bằng code. Vô Thanh có mặt nạ đồng không miệng, Màn Câm là khối sương chuyển động, giáp Cụ Trầm nứt ở giai đoạn 2. Người dân thứ ba trước dùng chung file với chị hàng rau, nay là một bà cụ riêng (`lang-ba.glb`), vì hai người đứng cạnh nhau ở Kết 2.
+- **Lý do:** người dùng xem ảnh CHG-02 và đồng ý làm tiếp mọi nhân vật còn lại.
+- **Tiêu chí:** HA-11 đến HA-14 mở rộng cho mọi nhân vật, thêm HA-15, HA-16. HA-13 đổi phạm vi: trước khóa 17 file chưa nâng cấp, nay khóa hai file đã duyệt.
+- **Không đổi:** luật chơi, vùng va chạm, chiều cao, thời điểm đòn, động tác, ánh sáng và hậu kỳ chung, lời thoại, hai file An và Mộc Tinh. Viền sáng trong chất liệu nhân vật được sửa một lỗi nhỏ (vải quay khỏi camera bị sáng trắng), áp dụng cho mọi nhân vật. Chỉ đưa vào `main` sau khi người dùng xem ảnh.
 
 ### CHG-02 (28/12/2026): nâng cấp hình An và Mộc Tinh
 - **Trước:** hai nhân vật ghép từ khối hộp và trụ, khoảng 1.300 tam giác, một chất liệu chung.
