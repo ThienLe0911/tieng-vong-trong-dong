@@ -26,7 +26,7 @@ export function buildManCam(id: string): Sculpt {
       const m = o.k * (1 + o.amp * f * (1 - 0.6 * v));
       // Gấu tan thành từng dải: chỗ nếp lõm thì trong hẳn.
       const hem = smooth(-0.02, 0.3, v + 0.13 * f);
-      return { p: vec(Math.sin(a) * rx * m, y + 0.25 * f * (1 - v) ** 2, Math.cos(a) * rz * m), c: mix(o.c[0], o.c[1], 0.45 + 0.4 * f + 0.25 * v), w: W, g: 1 - (1 - o.thin) * hem * (o.thin ? smooth(1, 0.9, v) : 1) * (0.75 + 0.25 * f), uv: [a * rx, y] };
+      return { p: vec(Math.sin(a) * rx * m, y + 0.25 * f * (1 - v) ** 2, Math.cos(a) * rz * m), c: mix(o.c[0], o.c[1], 0.45 + 0.4 * f + 0.25 * v), w: W, g: 1 - (1 - o.thin) * hem * smooth(1, o.thin ? 0.9 : 0.84, v) * (0.75 + 0.25 * f), uv: [a * rx, y] };
     }, { flip: true, crease: 180, ao: 0 });
   layer({ y0: 0.1, y1: 6.2, k: 0.74, folds: 5, amp: 0.07, twist: 0.3, thin: 0, c: ['#141d2a', DEEP], seed: 1, nu: 26, nv: 10 });
   layer({ y0: -0.1, y1: 5.8, k: 0.88, folds: 7, amp: 0.1, twist: 0.22, thin: 0.38, c: ['#22303f', MID], seed: 4, nu: 34, nv: 11 });
