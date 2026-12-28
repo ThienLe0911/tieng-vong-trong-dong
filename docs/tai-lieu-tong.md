@@ -358,14 +358,45 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 ## 7. Nguồn model và credit
 
-20 nhân vật dùng 19 file GLB, tổng 1,6 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
+20 nhân vật, mỗi người một file GLB, tổng 3,7 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
 
-An và Mộc Tinh đã được dựng lại chi tiết hơn ([CHG-02](features/game/hinh-am/spec.md#change-log)). Luật chơi, chiều cao và động tác giữ nguyên. Các nhân vật khác chưa nâng cấp nên trông thô hơn hai nhân vật này.
+Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-02](features/game/hinh-am/spec.md#change-log), phần còn lại ở [CHG-03](features/game/hinh-am/spec.md#change-log). Luật chơi, vùng va chạm, chiều cao và động tác giữ nguyên.
 
-| Nhân vật | Tam giác trước → sau | File trước → sau | Ảnh trước và sau |
-|---|---|---|---|
-| An | 1.280 → 9.946 | 106 KB → 273 KB | [cận cảnh](images/nang-cap/an-can-canh.jpg), [lúc chơi](images/nang-cap/an-luc-choi.jpg), [ra đòn](images/nang-cap/an-ra-don.jpg) |
-| Mộc Tinh | 1.260 → 13.985 | 96 KB → 376 KB | [cận cảnh](images/nang-cap/moc-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/moc-tinh-luc-choi.jpg), [ra đòn](images/nang-cap/moc-tinh-ra-don.jpg) |
+| Nhân vật | Tam giác trước → sau | Trần | File trước → sau | Ảnh trước và sau |
+|---|---|---|---|---|
+| An | 1.280 → 9.946 | 10.000 | 106 → 273 KB | [cận cảnh](images/nang-cap/an-can-canh.jpg), [lúc chơi](images/nang-cap/an-luc-choi.jpg), [ra đòn](images/nang-cap/an-ra-don.jpg) |
+| Mộc Tinh | 1.260 → 13.985 | 14.000 | 96 → 376 KB | [cận cảnh](images/nang-cap/moc-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/moc-tinh-luc-choi.jpg), [ra đòn](images/nang-cap/moc-tinh-ra-don.jpg) |
+| Hồ Tinh | 1.088 → 13.995 | 14.000 | 131 → 392 KB | [cận cảnh](images/nang-cap/ho-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ho-tinh-luc-choi.jpg) |
+| Cụ Trầm trong Giáp Đồng | 1.102 → 13.878 | 14.000 | 82 → 347 KB | [cận cảnh](images/nang-cap/cu-tram-giap-dong-can-canh.jpg), [lúc chơi](images/nang-cap/cu-tram-giap-dong-luc-choi.jpg) |
+| Ngư Tinh | 1.840 → 11.714 | 14.000 | 58 → 284 KB | [cận cảnh](images/nang-cap/ngu-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ngu-tinh-luc-choi.jpg) |
+| Vô Thanh | 1.000 → 12.754 | 14.000 | 109 → 284 KB | [cận cảnh](images/nang-cap/vo-thanh-can-canh.jpg), [lúc chơi](images/nang-cap/vo-thanh-luc-choi.jpg) |
+| Màn Câm | 1.212 → 9.812 | 14.000 | 35 → 126 KB | [cận cảnh](images/nang-cap/man-cam-can-canh.jpg), [lúc chơi](images/nang-cap/man-cam-luc-choi.jpg) |
+| Cụ Trầm | 812 → 8.812 | 10.000 | 54 → 209 KB | [cận cảnh](images/nang-cap/tram-can-canh.jpg) |
+| Ngân | 976 → 9.522 | 10.000 | 65 → 237 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg) |
+| Đốm | 462 → 4.026 | 5.000 | 16 → 77 KB | [cận cảnh](images/nang-cap/dom-can-canh.jpg) |
+| Ma Rễ | 488 → 4.995 | 5.000 | 39 → 155 KB | [cận cảnh](images/nang-cap/ma-re-can-canh.jpg), [lúc chơi](images/nang-cap/ma-re-luc-choi.jpg) |
+| Nấm Câm | 388 → 4.545 | 5.000 | 13 → 84 KB | [cận cảnh](images/nang-cap/nam-cam-can-canh.jpg), [lúc chơi](images/nang-cap/nam-cam-luc-choi.jpg) |
+| Bóng Cáo | 496 → 4.188 | 5.000 | 36 → 110 KB | [cận cảnh](images/nang-cap/bong-cao-can-canh.jpg), [lúc chơi](images/nang-cap/bong-cao-luc-choi.jpg) |
+| Lính Vỏ Ốc | 662 → 4.802 | 5.000 | 45 → 143 KB | [cận cảnh](images/nang-cap/linh-vo-oc-can-canh.jpg), [lúc chơi](images/nang-cap/linh-vo-oc-luc-choi.jpg) |
+| Tượng Đất | 336 → 4.148 | 5.000 | 34 → 120 KB | [cận cảnh](images/nang-cap/tuong-dat-can-canh.jpg), [lúc chơi](images/nang-cap/tuong-dat-luc-choi.jpg) |
+| Bác hàng xóm | 808 → 5.981 | 6.000 | 53 → 151 KB | [cận cảnh](images/nang-cap/hang-xom-can-canh.jpg) |
+| Chị hàng rau | 800 → 5.934 | 6.000 | 53 → 154 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg) |
+| Trai làng | 808 → 5.934 | 6.000 | 53 → 150 KB | [cận cảnh](images/nang-cap/lang-nam-can-canh.jpg) |
+| Bà cụ (file mới) | 800 → 5.336 | 6.000 | 53 → 135 KB | [cận cảnh](images/nang-cap/lang-ba-can-canh.jpg) |
+| Hình nộm | 252 → 1.819 | 2.000 | 8 → 44 KB | [cận cảnh](images/nang-cap/hinh-nom-can-canh.jpg) |
+
+Kết 2: [cả làng](images/nang-cap/ket-2-ca-lang.jpg), [mâm cơm cuối](images/nang-cap/ket-2-mam-com.jpg).
+
+Tải của cảnh nặng nhất, đo trong game (1280×720, tính cả lượt vẽ bóng đổ), trước và sau CHG-03:
+
+| Cảnh | Tam giác | Lượt vẽ |
+|---|---|---|
+| Ải 1, đợt đông nhất: 3 Nấm Câm, 2 Ma Rễ | 441.470 → 492.426 (+12%) | 91 → 100 |
+| Ải 2, đợt đông nhất: 5 Bóng Cáo | 365.908 → 410.836 (+12%) | 111 → 118 |
+| Kết 2, cả làng quanh trống | 125.436 → 189.594 (+51%) | 56 → 98 |
+| Kết 2, mâm cơm | 120.828 → 161.048 (+33%) | 41 → 55 |
+
+Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ nhưng vẫn chưa bằng nửa cảnh quái ở ải 1. Số tam giác không thay được khung hình đo thật trên máy yếu.
 
 ## 8. Kết quả kiểm thử
 
@@ -381,7 +412,7 @@ An và Mộc Tinh đã được dựng lại chi tiết hơn ([CHG-02](features/
 
 | Mã | Cần đo | Cách làm |
 |---|---|---|
-| HA-07 | 60 khung hình/giây lúc giao tranh dày hiệu ứng, trên laptop phổ thông | Mở bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, đánh boss ải 2 và ải 5. Đã đo một phần: Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải được khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console |
+| HA-07 | 60 khung hình/giây lúc giao tranh dày hiệu ứng, trên laptop phổ thông | Mở bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, đánh boss ải 2 và ải 5. Đã đo một phần: Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải được khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console. Đánh Mộc Tinh 12 giây ở 1920×1080, cùng máy: model cũ 58,4 khung hình/giây (p95 18,9 ms), model mới 60,1 (p95 19,4 ms, chậm nhất 29,5 ms). Các model của CHG-03 chưa đo trên card thật |
 | GM-04 | 35–45 phút một lượt | Cho người chưa chơi bao giờ chơi tới một kết, bấm giờ. Người chơi máy mất 20–26 phút, nên con số cho người thật mới là ước tính |
 
 Độ khó cũng chưa có người thật thử. Máu và sát thương cân theo người chơi máy, có thể cần chỉnh.
@@ -404,6 +435,6 @@ An và Mộc Tinh đã được dựng lại chi tiết hơn ([CHG-02](features/
 
 ### Tồn đọng
 
-- 17 file model còn lại chưa nâng cấp hình như An và Mộc Tinh.
+- Nhân vật chưa có biểu cảm mặt theo lời thoại. Khi bước, vạt váy sau của chị hàng rau bị sáng nhạt. Váy Ngân lúc ngồi còn hơi phồng.
 - Đo khung hình lúc giao tranh dày trên laptop phổ thông; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
 - Ngoài phạm vi bản đầu theo kịch bản: điện thoại, chơi mạng, lồng tiếng.

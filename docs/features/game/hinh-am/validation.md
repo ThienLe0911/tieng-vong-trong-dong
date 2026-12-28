@@ -19,20 +19,28 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-06 | Ải 1 có nhạc; ải 5 chỉ có tiếng thở và bước chân | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-06 | Giai đoạn im lặng của Vô Thanh tắt hẳn tiếng, vùng báo trước vẫn hiện | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-06 | Ải 1–4 có nhạc nền riêng, ải 5 không có | Đúng | `unit/hinh-am.test.ts` | Đạt |
-| HA-07 | Đo khung hình trên laptop phổ thông có card đồ họa thật | Đúng | Tay | Kiểm tay. Bước: mở bản chơi bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, chơi ải 2 và ải 5, ghi số khung hình. Còn thiếu: chưa đo lúc giao tranh dày hiệu ứng và trên laptop phổ thông. Đã đo một phần ngày 28/12/2026 trên Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải: khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console |
+| HA-07 | Đo khung hình trên laptop phổ thông có card đồ họa thật | Đúng | Tay | Kiểm tay. Bước: mở bản chơi bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, chơi ải 2 và ải 5, ghi số khung hình. Còn thiếu: chưa đo lúc giao tranh dày hiệu ứng và trên laptop phổ thông. Đã đo một phần ngày 28/12/2026 trên Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải: khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console. Đo thêm trước và sau CHG-02, cùng máy, 1920×1080, đánh Mộc Tinh bằng người chơi máy ở tốc độ thật trong 12 giây: model cũ 58,4 khung hình/giây, p95 18,9 ms; model mới 60,1 khung hình/giây, p95 19,4 ms, chậm nhất 29,5 ms, không lỗi console. 18 model của CHG-03 chưa đo trên card đồ họa thật; số tam giác và lượt vẽ có trong tài liệu tổng |
 | HA-08 | Tổng dung lượng model dưới 10 MB | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-09 | Menu không còn báo là bản dựng thử | Đúng | `e2e/that/choi-that.spec.ts` | Đạt |
 | HA-09 | Mọi nhân vật trong manifest là bản chính thức dựng bằng code, file có thật và có hình riêng | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-10 | Đốm hát thiếu đúng bốn nốt cuối; bản đủ có cả bốn nốt | Sai | `unit/hinh-am.test.ts` | Đạt |
-| HA-11 | An, Mộc Tinh: trong trần tam giác và dung lượng, chi tiết gấp ít nhất ba lần bản cũ | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-11 | An, Mộc Tinh: không có số hỏng, pháp tuyến dài 1, trọng số xương cộng lại bằng 1 | Sai | `unit/nang-cap.test.ts` | Đạt |
-| HA-12 | An, Mộc Tinh: giữ nguyên động tác, chuyển động xương và chiều cao | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-13 | File của mọi nhân vật khác giữ nguyên từng byte | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-14 | An, Mộc Tinh: mỗi chất liệu một vật liệu riêng | Đúng | `unit/nang-cap.test.ts` | Đạt |
-| HA-14 | Xem sáu cặp ảnh trước và sau, cùng góc và ánh sáng, gồm cả cỡ nhìn lúc chơi (`docs/images/nang-cap`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt sau ba vòng sửa; chờ người dùng xem và đồng ý |
+| HA-11 | Cả 20 model: trong trần tam giác và dung lượng, chi tiết gấp ít nhất ba lần bản cũ | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-11 | Cả 20 model: không có số hỏng, pháp tuyến dài 1, trọng số xương cộng lại bằng 1 | Sai | `unit/nang-cap.test.ts` | Đạt |
+| HA-11 | Cả thư mục model nhẹ hơn 6 MB và không sót file nào ngoài bảng trần | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-12 | Cả 20 model: giữ nguyên động tác, chuyển động xương và chiều cao | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-13 | File An và Mộc Tinh đã duyệt giữ nguyên từng byte | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-14 | Cả 20 model: mỗi chất liệu một vật liệu riêng | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-14 | Xem sáu cặp ảnh trước và sau, cùng góc và ánh sáng, gồm cả cỡ nhìn lúc chơi (`docs/images/nang-cap`) | Đúng | Xem ảnh | Người dùng đã xem và đồng ý ngày 28/12/2026 |
+| HA-14 | Xem cặp ảnh trước và sau của 18 model CHG-03, thêm góc nhìn lúc chơi cho boss và quái, ảnh cả làng và mâm cơm ở Kết 2 | Đúng | Xem ảnh | Người dựng xem và chấm đạt sau ít nhất hai vòng sửa mỗi model; chờ người dùng xem và đồng ý |
+| HA-15 | Giáp Cụ Trầm, mặt nạ Vô Thanh có mảnh lành và khe nứt tách riêng, nhân vật khác không có | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-15 | Giáp Cụ Trầm, mặt nạ Vô Thanh: chỉ lộ vết nứt từ đúng giai đoạn | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-16 | Ba mẫu dân làng, năm loại quái: bóng dáng từng cặp khác nhau rõ | Đúng | `unit/nang-cap.test.ts` | Đạt |
+| HA-16 | Bà cụ cùng khổ người với chị hàng rau nhưng không phải bản đổi màu: khuôn mặt, tóc và đồ mang theo khác | Đúng | `unit/nang-cap.test.ts` | Đạt |
 
 ## Test đã sửa và lý do
 
+- `[HA-13]` đổi phạm vi theo CHG-03: trước khóa 17 file chưa nâng cấp, nay chính 17 file đó phải đổi nên ca này khóa `an.glb` và `moc-tinh.glb`, hai file người dùng đã duyệt. Mã băm lấy từ `main` trước khi làm.
+- `[HA-11]` đổi mốc "chi tiết hơn bản cũ" từ một số cố định 3.900 (gấp ba bản cũ của An) sang gấp ba số tam giác cũ của từng model, vì trần của mỗi loại khác nhau.
 - CHG-02 không sửa ca cũ nào. Lúc làm, `[HA-03]` bắt được đầu rễ Mộc Tinh cắm xuống đất 44 cm khi đi và `[HA-12]` bắt được An thấp hơn bản cũ 3%; đã sửa model, giữ nguyên mốc.
 - `[HA-09]` đổi theo CHG-01: trước đòi `source` là `meshy` và đang ghi "Chưa đạt"; nay kiểm mọi nhân vật dùng bản chính thức dựng bằng code, file có thật, có hình riêng, và menu không còn báo bản dựng thử. Người dùng đổi yêu cầu, không phải đổi test cho xanh.
 - `[HA-03]` ải 2 từng đỏ trên CI: khi phi, Bóng Cáo nhấc cả bốn chân cao 21 cm, quá mốc 20 cm, nhưng chỉ lộ khi đo trúng nhịp đó. Giữ nguyên mốc, siết ca đo model còn 17 cm và đo dày gấp đôi để luôn bắt được, rồi sửa nhịp phi.
