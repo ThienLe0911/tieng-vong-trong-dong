@@ -88,7 +88,8 @@ export class Controls {
     }
     // Giữ chuột thì đánh tiếp.
     this.repeat += dt;
-    const again = (this.mouse || this.held.has('KeyJ')) && this.repeat > 0.2;
+    i.attackHeld = this.mouse || this.held.has('KeyJ');
+    const again = i.attackHeld && this.repeat > 0.2;
     if (again) this.repeat = 0;
     i.attack = hit('Mouse', 'KeyJ') || again;
     i.dodge = hit('Space');

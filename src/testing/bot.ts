@@ -1,6 +1,6 @@
 import { ENEMIES, PLAYER } from '../core/data/balance.ts';
 import { noInput, type Input } from '../core/input.ts';
-import { TAU, along, angleDiff, dist, yawTo, type Vec } from '../core/math.ts';
+import { TAU, along, angleDiff, clamp, dist, yawTo, type Vec } from '../core/math.ts';
 import type { Session } from '../core/session.ts';
 import { World, type Hazard } from '../core/world.ts';
 
@@ -11,6 +11,8 @@ export interface BotOptions {
   hurry: boolean;
   /** Đọc đòn chậm bao nhiêu giây, để giống người. */
   react: number;
+  /** Vừa đi vừa đánh: vòng quanh mục tiêu thay vì đứng lại (CHG-07). */
+  strafe: boolean;
 }
 
 /** Người chơi máy: chỉ đọc trạng thái và bấm nút, không chạm vào luật chơi. */
@@ -18,7 +20,7 @@ export class Bot {
   readonly opt: BotOptions;
   private n = 0;
   constructor(opt: Partial<BotOptions> = {}) {
-    this.opt = { echoes: false, hurry: true, react: 0.28, ...opt };
+    this.opt = { echoes: false, hurry: true, react: 0.28, strafe: false, ...opt };
   }
 
   decide(s: Session): Input {
@@ -43,7 +45,11 @@ export class Bot {
       i.aim = y;
     };
 
-    if (this.evade(w, i)) return i;
+    if (this.evade(w, i)) {
+      // Đang rời vùng đỏ mà quái còn trong tầm thì vẫn vung dùi.
+      if (this.opt.strafe && !i.dodge && !i.r) this.swing(w, i);
+      return i;
+    }
 
     if (s.tutorial >= 0) {
       if (s.tutorialMark) move(s.tutorialMark);
@@ -108,6 +114,23 @@ export class Bot {
     if (p.cds.q <= 0 && this.n % 30 === 0) i.q = true;
     else if (w.unlocks.e && p.cds.e <= 0 && w.enemies.length > 2) i.e = true;
     else i.attack = this.n % 8 === 0;
+    if (this.opt.strafe) {
+      // Giữ khoảng cách vừa tầm dùi, thỉnh thoảng đổi chiều vòng.
+      const side = Math.floor(this.n / 150) % 2 ? 1 : -1;
+      const y = to + side * (Math.PI / 2 - clamp((gap - 1.1) * 0.9, -0.9, 0.9));
+      i.mx = Math.sin(y);
+      i.mz = Math.cos(y);
+      i.attackHeld = true;
+    }
+  }
+
+  private swing(w: World, i: Input) {
+    const p = w.player;
+    const t = w.targets().sort((a, b) => dist(a, p) - a.r - dist(b, p) + b.r)[0];
+    if (!t || dist(t, p) - t.r > 2.3) return;
+    i.aim = yawTo(p, t);
+    i.attackHeld = true;
+    i.attack = this.n % 8 === 0;
   }
 
   /** Rời khỏi vùng đỏ; hết đường thì né hoặc bật khiên. */

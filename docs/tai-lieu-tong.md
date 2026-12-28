@@ -7,9 +7,9 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 298 trên 298 ca đạt |
-| Test chơi thật (Playwright) | 32 trên 32 ca đạt |
-| Tiêu chí trong spec | 76: 74 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Test luật chơi (Vitest) | 327 trên 327 ca đạt |
+| Test chơi thật (Playwright) | 33 trên 33 ca đạt |
+| Tiêu chí trong spec | 82: 80 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -291,7 +291,7 @@ Chơi trên máy tính, bằng Chrome, Edge hoặc Firefox bản mới, có chu�
 |---|---|
 | W A S D | Di chuyển |
 | Chuột, hoặc phím mũi tên | Xoay camera |
-| Chuột trái, hoặc J | Đánh, bấm liên tiếp ra chuỗi 3 đòn |
+| Chuột trái, hoặc J | Đánh, bấm liên tiếp hoặc giữ để ra chuỗi 3 đòn; vừa chạy vừa đánh được |
 | Space | Né, không trúng đòn trong lúc lướt |
 | Q, E, R, F | Bốn chiêu |
 | Enter | Sang câu thoại kế; giữ để bỏ qua cảnh |
@@ -307,7 +307,7 @@ Chơi trên máy tính, bằng Chrome, Edge hoặc Firefox bản mới, có chu�
 
 | Phím | Chiêu | Tác dụng | Sát thương | Hồi (giây) | Mở khóa |
 |---|---|---|---|---|---|
-| Chuột trái | Đánh thường | Chuỗi 3 đòn, đòn cuối hất lùi | 11, 12, 22 | Không | Từ đầu |
+| Chuột trái | Đánh thường | Chuỗi 3 đòn, đòn cuối hất lùi. Giữ phím di chuyển thì vẫn đi được 70% tốc độ ở đòn 1, 2 và 45% ở đòn 3 | 11, 12, 22 | Không | Từ đầu |
 | Space | Né | Lướt 5,2 m, bất tử 0,38 giây | | 1,5 | Từ đầu |
 | Q | Nhịp Lửa | Lao tới bổ dùi, cháy thêm 3 giây | 26 + 18 cháy | 5 | Từ đầu |
 | E | Sóng Trống | Đẩy lùi và làm choáng quanh An, phá khiên | 18 | 9 | Sau ải 1 |
@@ -411,13 +411,33 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 Ảnh: [sáu sắc mặt của từng người](images/nang-cap/mat-bang-sac-thai.jpg), [cảnh truyện trước và sau](images/nang-cap/mat-truoc-sau.jpg), [sắc mặt hai boss](images/nang-cap/mat-hai-boss.jpg), [hai boss trước và sau](images/nang-cap/mieng-hai-boss-truoc-sau.jpg).
 
+### Vừa di chuyển vừa đánh (CHG-07)
+
+| Phần | Cách làm |
+|---|---|
+| Luật | Đi theo hướng bấm trong lúc đánh, mặt vẫn hướng vào mục tiêu. Đòn đã chạm mà chỉ di chuyển thì bỏ phần thu đòn, chạy ngay. Nhịp ra đòn, sát thương, tầm đánh giữ nguyên |
+| Hình | An phát hai động tác cùng lúc: từ cột sống trở lên là động tác đánh, hông và chân là động tác chạy xoay theo hướng đi (`src/render/body.ts`). Nhân vật khác vẫn phát cả người |
+| Người chơi máy | Có thêm chế độ vòng quanh mục tiêu mà đánh, đi được tới cả hai kết |
+
+Ảnh: [bốn hướng đi trong lúc đánh](images/nang-cap/vua-di-vua-danh.jpg).
+
+Đo bằng người chơi máy, 8 lượt mỗi mức phản xạ, bản trước so với bản này lúc vừa đi vừa đánh. Máu và sát thương không chỉnh.
+
+| Phản xạ | Trước | Sau |
+|---|---|---|
+| 0,28 đến 0,6 giây | Tới kết mọi lượt; trung bình mỗi boss 44–74 giây; gục 2 lần trong 24 lượt | Tới kết mọi lượt; trung bình mỗi boss 44–70 giây; không gục |
+| 0,9 giây | Kẹt ở Hồ Tinh, không lượt nào qua | Qua Hồ Tinh và Ngư Tinh, kẹt ở Cụ Trầm |
+| 1,3 giây | Kẹt ở Mộc Tinh, không lượt nào qua | Qua Mộc Tinh và Hồ Tinh, kẹt ở Ngư Tinh |
+
+Người phản xạ tốt gần như không thấy khác về độ khó. Người phản xạ chậm thấy dễ hơn rõ, vì trong lúc đánh vẫn rời được vùng đỏ.
+
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 298/298 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 327/327 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
-| Playwright, bản kiểm thử | 20/20 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
+| Playwright, bản kiểm thử | 21/21 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
 | Xem ảnh | Đã xem cả 6 bối cảnh, 6 boss, 5 loại quái, mọi cảnh truyện, mọi màn hình menu | |
 

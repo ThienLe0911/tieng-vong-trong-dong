@@ -5,6 +5,8 @@ export interface Input {
   /** Hướng camera đang nhìn. */
   aim: number;
   attack: boolean;
+  /** Nút đánh đang giữ: còn muốn đánh tiếp. */
+  attackHeld: boolean;
   dodge: boolean;
   q: boolean;
   e: boolean;
@@ -23,6 +25,7 @@ export const noInput = (): Input => ({
   mz: 0,
   aim: Math.PI,
   attack: false,
+  attackHeld: false,
   dodge: false,
   q: false,
   e: false,

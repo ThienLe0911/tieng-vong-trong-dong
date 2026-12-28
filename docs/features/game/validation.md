@@ -6,8 +6,10 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 |---|---|---|---|---|
 | GM-01 | Từ mở đầu tới Kết 1 khi không nhặt Tiếng Vọng | Đúng | `e2e/nhanh/xuyen-suot.spec.ts` | Đạt |
 | GM-01 | Thiếu Tiếng Vọng thì tới Kết 1 | Sai | `unit/choi-xuyen-suot.test.ts` | Đạt |
+| GM-01 | Vừa đi vừa đánh suốt trận thì vẫn tới Kết 1 và Kết 2 | Đúng | `unit/choi-xuyen-suot.test.ts` | Đạt |
 | GM-02 | Từ mở đầu tới Kết 2 khi nhặt đủ Tiếng Vọng | Đúng | `e2e/nhanh/xuyen-suot.spec.ts` | Đạt |
 | GM-02 | Đủ bốn Tiếng Vọng thì tới Kết 2 | Đúng | `unit/choi-xuyen-suot.test.ts` | Đạt |
+| GM-02 | Vừa đi vừa đánh suốt trận thì vẫn tới Kết 1 và Kết 2 | Đúng | `unit/choi-xuyen-suot.test.ts` | Đạt |
 | GM-03 | Mọi ca Playwright đều bắt lỗi console và lỗi trang, có lỗi là ca đó đỏ | Đúng | Tự động | Đạt (tự động, `e2e/base.ts`) |
 | GM-04 | Người chưa chơi bao giờ chơi từ mở đầu tới một kết, bấm giờ | Đúng | Tay | Kiểm tay. Bước: mở bản chơi, bấm Chơi mới, đọc hết thoại, ghi thời gian. Người chơi máy đọc hết thoại mất khoảng 20–26 phút, nên 35–45 phút cho người thật mới chỉ là ước tính |
 | GM-05 | Bản phát hành chạy ở đường dẫn con và không có móc kiểm thử | Sai | `e2e/that/choi-that.spec.ts` | Đạt |

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ENEMIES, SKILLS } from '../core/data/balance.ts';
+import { ENEMIES, PLAYER, SKILLS } from '../core/data/balance.ts';
 import { levelDef } from '../core/data/levels.ts';
 import type { Actor, Cutscene } from '../core/cutscene.ts';
 import type { ActorId, Mood } from '../core/data/script.ts';
@@ -218,6 +218,7 @@ export class Stage {
         const model = ALIAS[a.id] ?? a.id;
         const slot = this.actor(a.id === 'an' ? 'an' : `u:${a.id}`, model);
         this.place(slot, a, y, a.yaw, dt);
+        slot.view.stride(null);
         slot.view.play(a.anim);
         this.express(slot.view, a.id, cut);
         slot.view.setGhost(a.ghost);
@@ -244,13 +245,14 @@ export class Stage {
       const p = w.player;
       const slot = this.actor('an', 'an');
       this.place(slot, p, this.level.geo.height(p), p.yaw, dt, p.state === 'dodge' || p.state === 'q' ? 60 : 30);
+      slot.view.stride(cut || (p.state !== 'free' && p.state !== 'attack') ? null : p);
       slot.view.play(cut ? IDLE : p.anim);
       this.express(slot.view, 'an', cut);
       if (water !== null) slot.view.mirror(this.scene, true, water);
       const g = slot.view.group.position;
       if (!cut) focus = { x: g.x, y: g.y, z: g.z };
-      if (!cut && p.anim.name === 'run') {
-        this.stepT += dt;
+      if (!cut && p.moving) {
+        this.stepT += dt * (Math.hypot(p.gx, p.gz) / PLAYER.speed);
         if (this.stepT > 0.31) {
           this.stepT = 0;
           this.onStep();
@@ -692,7 +694,7 @@ export class Stage {
       actors: [...this.slots].map(([key, v]) => {
         v.view.group.updateMatrixWorld(true);
         const b = new THREE.Box3().setFromObject(v.view.body, true);
-        return { key, model: v.view.id, anim: v.view.anim.name, bottom: b.min.y, top: b.max.y, floor: this.level.geo.height(v.view.group.position), face: v.view.faceNow(c) };
+        return { key, model: v.view.id, anim: v.view.anim.name, legs: v.view.legs, bottom: b.min.y, top: b.max.y, floor: this.level.geo.height(v.view.group.position), face: v.view.faceNow(c) };
       }),
     };
   }

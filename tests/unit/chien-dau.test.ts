@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { COMBO, ENEMIES, MASTER, PLAYER, SKILLS } from '../../src/core/data/balance.ts';
+import { COMBO, ENEMIES, MASTER, PLAYER, SKILLS, STEP } from '../../src/core/data/balance.ts';
 import { castBlockers } from '../../src/core/level.ts';
-import { dist } from '../../src/core/math.ts';
+import { TAU, angleDiff, dist, yawTo } from '../../src/core/math.ts';
 import { ALL, NONE, makeWorld, run, tap } from './helpers.ts';
 
 /** Hình nộm đứng yên ngay trước mặt An (An nhìn về -z). */
@@ -191,7 +191,7 @@ describe('Dùi của thầy, trúng đòn và gục', () => {
     expect(e.maxHp - e.hp).toBeCloseTo(COMBO.hits[0]!.dmg * MASTER.dmg);
     for (const [k, s] of Object.entries(SKILLS) as [keyof typeof SKILLS, { cd: number }][]) {
       const v = makeWorld(1, { ...ALL, master: true });
-      v.step({ ...{ mx: 0, mz: 0, aim: 0, attack: false, dodge: false, q: false, e: false, r: false, f: false, fHeld: false, confirm: false, skipHeld: false }, [k]: true });
+      v.step({ ...{ mx: 0, mz: 0, aim: 0, attack: false, attackHeld: false, dodge: false, q: false, e: false, r: false, f: false, fHeld: false, confirm: false, skipHeld: false }, [k]: true });
       expect(v.player.cds[k]).toBeCloseTo(s.cd * 0.8, 1);
     }
   });
@@ -236,4 +236,180 @@ it('[CD-04] cháy hạ được quái yếu và vẫn trả lại tiếng', () =
   expect(ev.some((x) => x.type === 'enemyDown' && x.kind === 'ma-re')).toBe(true);
   expect(w.enemies.length).toBe(0);
   expect(ENEMIES['ma-re'].heal).toBeGreaterThan(0);
+});
+
+describe('Vừa di chuyển vừa đánh', () => {
+  const speedOf = (w: ReturnType<typeof makeWorld>, input: Parameters<typeof run>[2]) => {
+    const a = { x: w.player.x, z: w.player.z };
+    run(w, STEP, input);
+    return { v: dist(a, w.player) / STEP, dx: w.player.x - a.x, dz: w.player.z - a.z };
+  };
+  /** Bắt đầu đúng đòn thứ `stage` rồi đứng ở bước kế tiếp. */
+  const start = (stage: number, d = 6, input: Parameters<typeof run>[2] = {}) => {
+    const { w, e } = dummyAhead(d);
+    w.player.stage = stage;
+    w.player.chain = 1;
+    run(w, STEP, { ...input, attack: true });
+    expect(w.player.state).toBe('attack');
+    return { w, e };
+  };
+
+  it.each([0, 1, 2])('[CD-11] đòn %i: giữ phím thì đi theo hướng bấm, chậm hơn lúc chạy', (stage) => {
+    const h = COMBO.hits[stage]!;
+    expect(h.move).toBeGreaterThan(0.3);
+    expect(h.move).toBeLessThan(1);
+    for (const [mx, mz] of [[1, 0], [-1, 0], [0, 1]] as const) {
+      const { w } = start(stage, 1.6, { mx, mz });
+      for (let i = 0; i < 12; i++) {
+        const s = speedOf(w, { mx, mz, attackHeld: true });
+        expect(s.v).toBeCloseTo(PLAYER.speed * h.move, 1);
+        expect((s.dx * mx + s.dz * mz) / STEP).toBeCloseTo(PLAYER.speed * h.move, 1);
+      }
+    }
+    expect(COMBO.hits[2]!.move).toBeLessThan(COMBO.hits[0]!.move);
+  });
+  it('[CD-11] bấm lùi thì không bị cú lao kéo về phía quái; bấm tới thì không chậm hơn cú lao', () => {
+    const back = start(0, 3.2, { mz: 1 });
+    const z = back.w.player.z;
+    run(back.w, COMBO.hits[0]!.at, { mz: 1 });
+    expect(back.w.player.z).toBeGreaterThan(z + 0.4);
+    const still = start(0, 3.2);
+    const fwd = start(0, 3.2, { mz: -1 });
+    run(still.w, 0.1);
+    run(fwd.w, 0.1, { mz: -1 });
+    expect(fwd.w.player.z).toBeLessThanOrEqual(still.w.player.z + 0.001);
+  });
+  it('[CD-11] không bấm di chuyển thì vẫn lao tới như cũ và dừng khi đòn chạm', () => {
+    const { w } = start(0, 3.2);
+    const z = w.player.z;
+    run(w, COMBO.hits[0]!.at + STEP);
+    expect(z - w.player.z).toBeGreaterThan(0.8);
+    expect(z - w.player.z).toBeLessThan(COMBO.hits[0]!.lunge + 0.15);
+    expect(speedOf(w, {}).v).toBe(0);
+  });
+
+  it('[CD-12] vừa lùi hoặc đi ngang vừa đánh: mặt hướng vào quái, đòn trúng', () => {
+    for (const [mx, mz] of [[0, 1], [1, 0], [-1, 0], [0.7, 0.7]] as const) {
+      const { w, e } = dummyAhead(1.6);
+      const ev = run(w, STEP, { mx, mz, attack: true });
+      ev.push(...run(w, COMBO.hits[0]!.at + STEP, { mx, mz }));
+      expect(ev.filter((x) => x.type === 'hit'), `${mx},${mz}`).toHaveLength(1);
+      expect(Math.abs(angleDiff(w.player.yaw, yawTo(w.player, e)))).toBeLessThan(0.5);
+    }
+  });
+  it('[CD-12] vòng quanh quái cả vòng mà camera đứng yên: mọi đòn đều trúng', () => {
+    const { w, e } = dummyAhead(1.8);
+    let hits = 0;
+    let swings = 0;
+    let turned = 0;
+    let was = yawTo(e, w.player);
+    for (let i = 0; i < 60 * 6; i++) {
+      const a = yawTo(e, w.player);
+      turned += Math.abs(angleDiff(was, a));
+      was = a;
+      const pull = dist(e, w.player) > 1.9 ? 0.35 : 0;
+      const ev = run(w, STEP, { mx: Math.sin(a + Math.PI / 2 + pull), mz: Math.cos(a + Math.PI / 2 + pull), attackHeld: true, attack: i % 13 === 0 });
+      hits += ev.filter((x) => x.type === 'hit').length;
+      swings += ev.filter((x) => x.type === 'swing').length;
+      if (i > 5 && w.player.state === 'attack') expect(Math.abs(angleDiff(w.player.yaw, yawTo(w.player, e)))).toBeLessThan(0.6);
+    }
+    expect(turned).toBeGreaterThan(TAU);
+    expect(swings).toBeGreaterThan(9);
+    expect(hits).toBeGreaterThanOrEqual(swings - 1);
+  });
+  it('[CD-12] chạy khỏi quái ở sau lưng, camera cũng nhìn đi chỗ khác, thì đánh theo hướng chạy', () => {
+    const { w, e } = dummyAhead(3);
+    w.player.yaw = 0;
+    run(w, 0.3, { mz: 1, aim: 0 });
+    run(w, 0.2, { mz: 1, aim: 0, attack: true });
+    expect(Math.abs(angleDiff(w.player.yaw, 0))).toBeLessThan(0.1);
+    expect(e.hp).toBe(e.maxHp);
+  });
+
+  it.each([0, 1, 2])('[CD-13] đòn %i đã chạm rồi chỉ di chuyển thì chạy đủ tốc độ ngay; đòn chưa chạm thì không hủy', (stage) => {
+    const h = COMBO.hits[stage]!;
+    const { w } = start(stage, 1.6, { mx: 1 });
+    const n = Math.ceil(h.at / STEP - 1e-6);
+    for (let i = 1; i < n; i++) {
+      run(w, STEP, { mx: 1 });
+      expect(w.player.state, `bước ${i}`).toBe('attack');
+    }
+    const ev = run(w, STEP, { mx: 1 });
+    expect(ev.some((x) => x.type === 'hit')).toBe(true);
+    expect(speedOf(w, { mx: 1 }).v).toBeCloseTo(PLAYER.speed, 1);
+    expect(w.player.state).toBe('free');
+  });
+  it('[CD-13] đứng yên thì phần thu đòn vẫn chạy hết', () => {
+    const { w } = start(2, 1.6);
+    run(w, COMBO.hits[2]!.dur - 0.05);
+    expect(w.player.state).toBe('attack');
+  });
+  it('[CD-13] cắt thu đòn thì chuỗi vẫn giữ đúng cửa sổ cũ, quá lâu thì về đòn 1', () => {
+    const next = (wait: number) => {
+      const { w } = start(0, 1.6, { mx: 1 });
+      run(w, wait, { mx: 1 });
+      const ev = run(w, 0.3, { mx: 1, attack: true }).find((x) => x.type === 'swing');
+      return ev?.type === 'swing' ? ev.stage : -1;
+    };
+    const end = COMBO.hits[0]!.dur + COMBO.window;
+    expect(next(0.4)).toBe(1);
+    expect(next(end - 0.08)).toBe(1);
+    expect(next(end + 0.08)).toBe(0);
+  });
+
+  it('[CD-14] mẹo chạy cắt thu đòn rồi đánh liên tục không nhanh hơn đứng đánh', () => {
+    const gaps = (mode: (i: number) => Parameters<typeof run>[2]) => {
+      const { w } = dummyAhead(1.6);
+      const at: { n: number; stage: number }[] = [];
+      for (let i = 0; i < 60 * 8; i++) for (const e of run(w, STEP, mode(i))) if (e.type === 'swing') at.push({ n: i, stage: e.stage });
+      return at.slice(1).map((s, k) => ({ stage: at[k]!.stage, t: s.n - at[k]!.n }));
+    };
+    const still = gaps(() => ({ attack: true }));
+    const tricks = [
+      gaps(() => ({ mx: 1, attack: true })),
+      gaps((i) => ({ mx: i % 2 ? 1 : -1, attack: i % 2 === 0 })),
+      gaps((i) => (i % 3 ? { mz: 1 } : { attack: true })),
+      gaps((i) => ({ mx: Math.sin(i), mz: Math.cos(i), attack: i % 5 === 0, attackHeld: i % 7 < 3 })),
+    ];
+    for (const g of tricks) {
+      expect(g.length).toBeGreaterThan(8);
+      expect(g.length).toBeLessThanOrEqual(still.length);
+      for (const { stage, t } of g) {
+        expect(t * STEP).toBeGreaterThanOrEqual(COMBO.hits[stage]!.dur);
+        expect(t).toBeGreaterThanOrEqual(still.find((s) => s.stage === stage)!.t);
+      }
+    }
+  });
+
+  it('[CD-15] giữ chuột vừa chạy: đòn ra đều như đứng yên, không lẫn động tác chạy cả người', () => {
+    // Đúng nhịp của `Controls`: giữ chuột thì cứ hơn 0,2 giây lại có một lần bấm.
+    const hold = (mx: number) => {
+      const w = makeWorld();
+      const at: number[] = [];
+      const anims = new Set<string>();
+      let slow = 99;
+      for (let i = 0; i < 60 * 4; i++) {
+        const x = w.player.x;
+        const z = w.player.z;
+        const a = i * 0.02;
+        const ev = run(w, STEP, { mx: Math.sin(a) * mx, mz: Math.cos(a) * mx, attack: i % 13 === 0, attackHeld: true });
+        if (ev.some((e) => e.type === 'swing')) at.push(i);
+        if (i > 1) anims.add(w.player.anim.name);
+        if (i > 1) slow = Math.min(slow, Math.hypot(w.player.x - x, w.player.z - z) / STEP);
+      }
+      return { at, anims, slow };
+    };
+    const run1 = hold(1);
+    expect(run1.at).toEqual(hold(0).at);
+    expect([...run1.anims].sort()).toEqual(['atk1', 'atk2', 'atk3']);
+    expect(run1.slow).toBeGreaterThan(PLAYER.speed * COMBO.hits[2]!.move - 0.05);
+  });
+
+  it('[CD-03] vừa đi vừa đánh thì né và chiêu vẫn cắt đòn như cũ', () => {
+    const { w } = start(0, 1.6, { mx: 1 });
+    expect(run(w, STEP, { mx: 1, dodge: true }).some((e) => e.type === 'dodge')).toBe(true);
+    const s = start(0, 1.6, { mx: 1 });
+    expect(run(s.w, 0.1, { mx: 1, q: true }).some((e) => e.type === 'skill')).toBe(false);
+    expect(run(s.w, 0.1, { mx: 1 }).some((e) => e.type === 'skill')).toBe(true);
+  });
 });
