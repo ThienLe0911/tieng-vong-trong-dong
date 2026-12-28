@@ -7,7 +7,7 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 253 trên 253 ca đạt |
+| Test luật chơi (Vitest) | 258 trên 258 ca đạt |
 | Test chơi thật (Playwright) | 29 trên 29 ca đạt |
 | Tiêu chí trong spec | 72: 70 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
@@ -369,10 +369,10 @@ Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-0
 | Hồ Tinh | 1.088 → 13.995 | 14.000 | 131 → 392 KB | [cận cảnh](images/nang-cap/ho-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ho-tinh-luc-choi.jpg) |
 | Cụ Trầm trong Giáp Đồng | 1.102 → 13.878 | 14.000 | 82 → 347 KB | [cận cảnh](images/nang-cap/cu-tram-giap-dong-can-canh.jpg), [lúc chơi](images/nang-cap/cu-tram-giap-dong-luc-choi.jpg), [lúc nứt](images/nang-cap/cu-tram-giap-dong-nut.jpg) |
 | Ngư Tinh | 1.840 → 11.714 | 14.000 | 58 → 284 KB | [cận cảnh](images/nang-cap/ngu-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/ngu-tinh-luc-choi.jpg) |
-| Vô Thanh | 1.000 → 12.754 | 14.000 | 109 → 284 KB | [cận cảnh](images/nang-cap/vo-thanh-can-canh.jpg), [lúc chơi](images/nang-cap/vo-thanh-luc-choi.jpg) |
+| Vô Thanh | 1.000 → 12.862 | 14.000 | 109 → 286 KB | [cận cảnh](images/nang-cap/vo-thanh-can-canh.jpg), [lúc chơi](images/nang-cap/vo-thanh-luc-choi.jpg) |
 | Màn Câm | 1.212 → 9.812 | 14.000 | 35 → 126 KB | [cận cảnh](images/nang-cap/man-cam-can-canh.jpg), [lúc chơi](images/nang-cap/man-cam-luc-choi.jpg) |
 | Cụ Trầm | 812 → 8.812 | 10.000 | 54 → 209 KB | [cận cảnh](images/nang-cap/tram-can-canh.jpg) |
-| Ngân | 976 → 9.522 | 10.000 | 65 → 237 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg) |
+| Ngân | 976 → 9.452 | 10.000 | 65 → 236 KB | [cận cảnh](images/nang-cap/ngan-can-canh.jpg) |
 | Đốm | 462 → 4.026 | 5.000 | 16 → 77 KB | [cận cảnh](images/nang-cap/dom-can-canh.jpg) |
 | Ma Rễ | 488 → 4.995 | 5.000 | 39 → 155 KB | [cận cảnh](images/nang-cap/ma-re-can-canh.jpg), [lúc chơi](images/nang-cap/ma-re-luc-choi.jpg) |
 | Nấm Câm | 388 → 4.545 | 5.000 | 13 → 84 KB | [cận cảnh](images/nang-cap/nam-cam-can-canh.jpg), [lúc chơi](images/nang-cap/nam-cam-luc-choi.jpg) |
@@ -380,9 +380,9 @@ Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-0
 | Lính Vỏ Ốc | 662 → 4.802 | 5.000 | 45 → 143 KB | [cận cảnh](images/nang-cap/linh-vo-oc-can-canh.jpg), [lúc chơi](images/nang-cap/linh-vo-oc-luc-choi.jpg) |
 | Tượng Đất | 336 → 4.148 | 5.000 | 34 → 120 KB | [cận cảnh](images/nang-cap/tuong-dat-can-canh.jpg), [lúc chơi](images/nang-cap/tuong-dat-luc-choi.jpg) |
 | Bác hàng xóm | 808 → 5.981 | 6.000 | 53 → 151 KB | [cận cảnh](images/nang-cap/hang-xom-can-canh.jpg) |
-| Chị hàng rau | 800 → 5.934 | 6.000 | 53 → 154 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg) |
+| Chị hàng rau | 800 → 5.948 | 6.000 | 53 → 154 KB | [cận cảnh](images/nang-cap/lang-nu-can-canh.jpg) |
 | Trai làng | 808 → 5.934 | 6.000 | 53 → 150 KB | [cận cảnh](images/nang-cap/lang-nam-can-canh.jpg) |
-| Bà cụ (file mới) | 800 → 5.336 | 6.000 | 53 → 135 KB | [cận cảnh](images/nang-cap/lang-ba-can-canh.jpg) |
+| Bà cụ (file mới) | 800 → 5.350 | 6.000 | 53 → 135 KB | [cận cảnh](images/nang-cap/lang-ba-can-canh.jpg) |
 | Hình nộm | 252 → 1.819 | 2.000 | 8 → 44 KB | [cận cảnh](images/nang-cap/hinh-nom-can-canh.jpg) |
 
 Kết 2: [cả làng](images/nang-cap/ket-2-ca-lang.jpg), [mâm cơm cuối](images/nang-cap/ket-2-mam-com.jpg).
@@ -393,8 +393,8 @@ Tải của cảnh nặng nhất, đo trong game (1280×720, tính cả lượt 
 |---|---|---|
 | Ải 1, đợt đông nhất: 3 Nấm Câm, 2 Ma Rễ | 441.470 → 492.426 (+12%) | 91 → 100 |
 | Ải 2, đợt đông nhất: 5 Bóng Cáo | 365.908 → 410.836 (+12%) | 111 → 118 |
-| Kết 2, cả làng quanh trống | 125.436 → 189.594 (+51%) | 56 → 98 |
-| Kết 2, mâm cơm | 120.828 → 161.048 (+33%) | 41 → 55 |
+| Kết 2, cả làng quanh trống | 125.436 → 189.510 (+51%) | 56 → 98 |
+| Kết 2, mâm cơm | 120.828 → 160.908 (+33%) | 41 → 55 |
 
 Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ nhưng vẫn chưa bằng nửa cảnh quái ở ải 1. Số tam giác không thay được khung hình đo thật trên máy yếu.
 
@@ -402,7 +402,7 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 253/253 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 258/258 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 17/17 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
@@ -412,7 +412,7 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 
 | Mã | Cần đo | Cách làm |
 |---|---|---|
-| HA-07 | 60 khung hình/giây lúc giao tranh dày hiệu ứng, trên laptop phổ thông | Mở bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, đánh boss ải 2 và ải 5. Đã đo một phần: Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải được khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console. Đánh Mộc Tinh 12 giây ở 1920×1080, cùng máy: model cũ 58,4 khung hình/giây (p95 18,9 ms), model mới 60,1 (p95 19,4 ms, chậm nhất 29,5 ms). Các model của CHG-03 chưa đo trên card thật |
+| HA-07 | 60 khung hình/giây lúc giao tranh dày hiệu ứng, trên laptop phổ thông | Mở bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, đánh boss ải 2 và ải 5. Đã đo một phần: Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải được khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console. Đánh Mộc Tinh 12 giây ở 1920×1080, cùng máy: model cũ 58,4 khung hình/giây (p95 18,9 ms), model mới 60,1 (p95 19,4 ms, chậm nhất 29,5 ms). Đo CHG-03 ở commit 459d56d, cùng máy, 1920×1080, đang giao tranh, mỗi cảnh 4,5 giây, bản trước mọi nâng cấp → bản mới: Hồ Tinh 60,2 → 60,2 khung hình/giây; Cụ Trầm 58,7 → 60,0; Vô Thanh 60,2 → 60,2; ải 5 với 4 quái 59,8 → 60,0; p95 bản mới 19,9–20,6 ms, không lỗi console. Trình duyệt giới hạn khoảng 60 nên chưa biết còn dư bao nhiêu; chưa đo trên máy yếu |
 | GM-04 | 35–45 phút một lượt | Cho người chưa chơi bao giờ chơi tới một kết, bấm giờ. Người chơi máy mất 20–26 phút, nên con số cho người thật mới là ước tính |
 
 Độ khó cũng chưa có người thật thử. Máu và sát thương cân theo người chơi máy, có thể cần chỉnh.

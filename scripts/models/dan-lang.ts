@@ -121,7 +121,9 @@ export function buildLangNu(id: string, ba = false): Sculpt {
   if (!ba) for (const [x, l, c] of [[0.03, 0.3, '#8fb05a'], [-0.03, 0.24, '#d8708a'], [0.0, 0.2, '#8fb05a']] as const) p.grid('vai', 1, 5, (u, v) => ({ p: vec(x * (1 + v) + (u - 0.5) * 0.036, 0.985 - v * l, 0.15 + 0.095 * v ** 0.7 + 0.006 * Math.sin(v * 7)), c: mix(c, '#3d3a24', 0.2 + 0.2 * Math.sin(v * 9)), w: f.legs(x, 0.985 - v * l, 0.6) }), { crease: 70 });
   const flesh: Paint = (a, v) => mix(S.skin, S.warm, 0.25 + 0.25 * noise(a * 2, v * 6));
   for (const [n, s] of SIDES) {
-    f.leg('da', n, s, { y0: 0.4, y1: 0.05, r: [[0.5, 0.046], [0.3, 0.048], [0.05, 0.031]], color: flesh, seg: 7, div: 5 });
+    // Không dựng đùi vì sẽ đâm xuyên váy khi ngồi; váy lót ôm cẳng chân để quỳ vẫn kín và liền bàn chân.
+    f.leg('vai', n, s, { y0: 0.34, y1: 0.13, r: [[0.34, 0.054], [0.13, 0.04]], color: () => (ba ? '#3a2f25' : '#282c38'), seg: 7, div: 2 });
+    f.leg('da', n, s, { y0: 0.155, y1: 0.05, r: [[0.155, 0.035], [0.05, 0.031]], color: flesh, seg: 7, div: 2 });
     f.foot(n, s, { color: flesh, sole: '#6b4a2c', toes: '#cf9268', strap: '#8a2f28', k: 0.92 });
     f.sleeve('vai', n, s, { end: 0.47, yoke: 0.88, r: (t) => (ba ? 0.066 : 0.05) + 0.012 * smooth(0.4, 1, t), color: (a, v) => (v > 0.95 ? '#e0c48c' : ao(a, 1 + v)), shape: (a, v) => 1 + 0.05 * Math.sin(v * 30 + Math.sin(a) * 2) * smooth(0.35, 0.8, v), seg: 9, div: 12 });
     f.flesh(n, 0.4, flesh, 0.9, { seg: 8 });

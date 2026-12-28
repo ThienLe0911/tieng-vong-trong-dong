@@ -97,6 +97,7 @@ export function buildVoThanh(id: string): Sculpt {
       return { p: vec(o.x + Math.sin(a) * 0.075 * (1 - 0.3 * v), o.y + 0.05 - v * (0.36 + rag(u * TAU, 5, 0.1, 9 + s)), o.z + Math.cos(a) * 0.1 * (1 - 0.2 * v) - 0.03 * v), c: cloth(0.6 * Math.sin(u * 16) + 0.3, 0.2 * v), w: [[`fore${n}`, 1]], uv: [u * 0.2, v * 0.36] };
     }, { group: `vat${n}`, crease: 70 });
     f.hand(n, s, (a, v) => mix('#c9d2dd', W3, 0.35 + 0.3 * Math.cos(a * 2) + 0.45 * smooth(0.6, 1, v)), { k: 1.08, curl: 1.5, len: 1.35, claw: { color: '#2a3242', len: 0.03 } });
+    f.leg('voan', n, s, { y0: 0.3, y1: 0.07, r: [[0.3, 0.05], [0.07, 0.036]], color: () => W2, seg: 6, div: 3 });
     f.foot(n, s, { mat: 'voan', color: () => W2, sole: W3, k: 0.7, lift: 0.055 });
   }
 

@@ -172,4 +172,44 @@ describe('Nâng cấp hình nhân vật', () => {
     expect(ba['nc-toc']! / nu['nc-toc']!).not.toBeCloseTo(1, 1);
     expect(ba['nc-da']).not.toBe(nu['nc-da']);
   });
+
+  // Da vốn nằm dưới váy lúc đứng (cao hơn gấu 3 cm trở lên) thì ngồi, quỳ cũng không được lộ.
+  // Từ mỗi đỉnh, bắn tia ra 48 hướng nhìn. Có hướng nào không gặp vải thì da đang lộ.
+  it.each([['ngan', 0.1], ['lang-nu', 0.16], ['lang-ba', 0.16], ['ho-tinh', 0.05], ['vo-thanh', 0.09]] as const)('[HA-03] %s ngồi, quỳ, gõ mâm: váy phủ kín chân, không lộ da', async (id, hem) => {
+    const g = await scene(id);
+    const skins: THREE.SkinnedMesh[] = [];
+    g.scene.traverse((o) => { if (o instanceof THREE.SkinnedMesh && (o.material as THREE.Material).name !== 'nc-nut') skins.push(o); });
+    const legs = skins.filter((m) => (m.material as THREE.Material).name === 'nc-da').flatMap((m) => {
+      const [P, B, W] = ['position', 'skinIndex', 'skinWeight'].map((n) => m.geometry.getAttribute(n)!);
+      g.scene.updateMatrixWorld(true);
+      return Array.from({ length: P!.count }, (_, i) => i).filter((i) => {
+        const w = [0, 1, 2, 3].reduce((n, j) => n + (/^(leg|shin)/.test(m.skeleton.bones[B!.getComponent(i, j)]!.name) ? W!.getComponent(i, j) : 0), 0);
+        return w > 0.5 && m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld).y > hem + 0.03;
+      }).map((i) => [m, i] as const);
+    });
+    const dirs = [0.1, 0.4, 0.8].flatMap((e) => Array.from({ length: 16 }, (_, i) => new THREE.Vector3(Math.sin((i * Math.PI) / 8) * Math.cos(e), Math.sin(e), Math.cos((i * Math.PI) / 8) * Math.cos(e))));
+    for (const name of ['sit', 'knock-sit', 'kneel']) {
+      const clip = g.animations.find((c) => c.name === name);
+      if (!clip) continue;
+      const mixer = new THREE.AnimationMixer(g.scene);
+      mixer.clipAction(clip).play();
+      mixer.setTime(clip.duration * 0.12);
+      g.scene.updateMatrixWorld(true);
+      const tris = skins.flatMap((m) => {
+        const at = Array.from({ length: m.geometry.getAttribute('position').count }, (_, i) => m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld));
+        const ix = m.geometry.index!;
+        return Array.from({ length: ix.count / 3 }, (_, i) => [at[ix.getX(i * 3)]!, at[ix.getX(i * 3 + 1)]!, at[ix.getX(i * 3 + 2)]!] as const);
+      });
+      const hit = new THREE.Vector3();
+      const bare = legs.filter(([m, i]) => {
+        const v = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld);
+        return dirs.some((d) => {
+          const ray = new THREE.Ray(v.clone().addScaledVector(d, 0.004), d);
+          return !tris.some(([a, b, c]) => ray.intersectTriangle(a, b, c, false, hit));
+        });
+      });
+      expect(bare.length, `${name}: số đỉnh da chân bị lộ`).toBe(0);
+      mixer.stopAllAction();
+    }
+  });
 });

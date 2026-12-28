@@ -11,6 +11,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-03 | Ải 1–5: chân chạm đất, có động tác, camera không xuyên vật cản | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-03 | Đứng, đi, chạy: chân của mọi model có xương chạm đất, không lún, không lơ lửng | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-03 | Vô Thanh, Hồ Tinh: khuỵu người khi ra đòn, chuyển giai đoạn: gấu áo và mũi chân không cắm xuống đất | Đúng | `unit/hinh-am.test.ts` | Đạt |
+| HA-03 | Ngân, chị hàng rau, bà cụ, Hồ Tinh, Vô Thanh: ngồi, quỳ, gõ mâm: váy phủ kín chân, không lộ da | Đúng | `unit/nang-cap.test.ts` | Đạt |
 | HA-03 | Xem ảnh mọi quái, boss và cảnh truyện: không đứng chữ T, không lún | Đúng | Xem ảnh | Đạt (đã xem ảnh) |
 | HA-04 | Ải 1–5: chân chạm đất, có động tác, camera không xuyên vật cản | Sai | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-04 | Dừng trước vật cản thấp hơn tầm nhìn, bỏ qua vật ở ngoài tầm cao | Biên | `unit/chien-dau.test.ts` | Đạt |
@@ -20,7 +21,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-06 | Ải 1 có nhạc; ải 5 chỉ có tiếng thở và bước chân | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-06 | Giai đoạn im lặng của Vô Thanh tắt hẳn tiếng, vùng báo trước vẫn hiện | Đúng | `e2e/nhanh/hinh-am.spec.ts` | Đạt |
 | HA-06 | Ải 1–4 có nhạc nền riêng, ải 5 không có | Đúng | `unit/hinh-am.test.ts` | Đạt |
-| HA-07 | Đo khung hình trên laptop phổ thông có card đồ họa thật | Đúng | Tay | Kiểm tay. Bước: mở bản chơi bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, chơi ải 2 và ải 5, ghi số khung hình. Còn thiếu: chưa đo lúc giao tranh dày hiệu ứng và trên laptop phổ thông. Đã đo một phần ngày 28/12/2026 trên Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải: khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console. Đo thêm trước và sau CHG-02, cùng máy, 1920×1080, đánh Mộc Tinh bằng người chơi máy ở tốc độ thật trong 12 giây: model cũ 58,4 khung hình/giây, p95 18,9 ms; model mới 60,1 khung hình/giây, p95 19,4 ms, chậm nhất 29,5 ms, không lỗi console. 18 model của CHG-03 chưa đo trên card đồ họa thật; số tam giác và lượt vẽ có trong tài liệu tổng |
+| HA-07 | Đo khung hình trên laptop phổ thông có card đồ họa thật | Đúng | Tay | Kiểm tay. Bước: mở bản chơi bằng Chrome, bật Rendering → Frame Rendering Stats trong DevTools, chơi ải 2 và ải 5, ghi số khung hình. Còn thiếu: chưa đo lúc giao tranh dày hiệu ứng và trên laptop phổ thông. Đã đo một phần ngày 28/12/2026 trên Apple M2 Pro, Chrome, 1280×720, cảnh boss đứng yên của cả 5 ải: khoảng 60 khung hình/giây, p95 dưới 19 ms, không lỗi console. Đo thêm trước và sau CHG-02, cùng máy, 1920×1080, đánh Mộc Tinh bằng người chơi máy ở tốc độ thật trong 12 giây: model cũ 58,4 khung hình/giây, p95 18,9 ms; model mới 60,1 khung hình/giây, p95 19,4 ms, chậm nhất 29,5 ms, không lỗi console. Đo CHG-03 ở commit 459d56d, cùng máy, 1920×1080, đang giao tranh, mỗi cảnh 4,5 giây, bản trước mọi nâng cấp → bản mới: Hồ Tinh 60,2 → 60,2 khung hình/giây; Cụ Trầm 58,7 → 60,0; Vô Thanh 60,2 → 60,2; ải 5 với 4 quái 59,8 → 60,0; p95 bản mới 19,9–20,6 ms, không lỗi console. Trình duyệt giới hạn khoảng 60 nên chưa biết còn dư bao nhiêu; chưa đo trên máy yếu. |
 | HA-08 | Tổng dung lượng model dưới 10 MB | Đúng | `unit/hinh-am.test.ts` | Đạt |
 | HA-09 | Menu không còn báo là bản dựng thử | Đúng | `e2e/that/choi-that.spec.ts` | Đạt |
 | HA-09 | Mọi nhân vật trong manifest là bản chính thức dựng bằng code, file có thật và có hình riêng | Đúng | `unit/hinh-am.test.ts` | Đạt |
@@ -40,6 +41,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 
 ## Test đã sửa và lý do
 
+- `[HA-03]` lúc xem ảnh mâm cơm cuối: Ngân ngồi thì đùi đâm xuyên váy, lộ một mảng da. Ca cũ chỉ đo chân lún đất nên không bắt được. Thêm ca bắn tia từ da chân ra 48 hướng ở `sit`, `knock-sit`, `kneel`, cho mọi nhân vật mặc váy. Trên model cũ ca này đỏ: Ngân lộ 30 đỉnh, chị hàng rau 40, bà cụ 39. Sửa ở model: bỏ phần da nằm dưới váy, thêm váy lót ôm cẳng chân; không đổi động tác. Hồ Tinh và Vô Thanh không có da chân nên ca này chỉ giữ cho về sau; Vô Thanh cũng được thêm ống lót vì khi quỳ bàn chân rời khỏi áo.
 - `[HA-03]` ải 5 (Playwright) đỏ khi làm CHG-03: lúc khuỵu người chuyển giai đoạn, chân Vô Thanh cắm xuống đất 19–21 cm. Bản cũ cũng lún như vậy, chỉ là phép đo chưa trúng nhịp. Giữ nguyên mốc, sửa gấu áo và bàn chân của Vô Thanh, Hồ Tinh, thêm ca đo mọi đòn của hai boss này.
 - `[HA-13]` đổi phạm vi theo CHG-03: trước khóa 17 file chưa nâng cấp, nay chính 17 file đó phải đổi nên ca này khóa `an.glb` và `moc-tinh.glb`, hai file người dùng đã duyệt. Mã băm lấy từ `main` trước khi làm.
 - `[HA-11]` đổi mốc "chi tiết hơn bản cũ" từ một số cố định 3.900 (gấp ba bản cũ của An) sang gấp ba số tam giác cũ của từng model, vì trần của mỗi loại khác nhau.

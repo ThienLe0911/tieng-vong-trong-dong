@@ -170,7 +170,7 @@ export function buildNgan(id: string): Sculpt {
   teeth(p, 'vai', 26, (k, v) => ({ p: f.skin(k * TAU - PI, 1.064 + v * 0.05, 0.0155), c: '#f0d9a6', w: T(1.09) }));
   // Váy hai tầng: tầng trong đỏ son dài chấm gót, tầng ngoài trắng ngà xẻ hai bên.
   f.skirt('vai', {
-    y0: 0.46, y1: 0.1, nu: 26, nv: 4, bands: [0.84], at: (v) => [0.165 + 0.05 * v, 0.14 + 0.045 * v, -0.004], pleat: (a, v) => 0.05 * (0.4 + 0.6 * v) * Math.sin(a * 9),
+    y0: 0.36, y1: 0.1, nu: 26, nv: 4, bands: [0.84], at: (v) => [0.165 + 0.05 * v, 0.14 + 0.045 * v, -0.004], pleat: (a, v) => 0.05 * (0.4 + 0.6 * v) * Math.sin(a * 9),
     color: (a, v) => (v > 0.84 ? '#e2b765' : mix(SON_DARK, SON, 0.55 + 0.45 * Math.sin(a * 9))),
   });
   for (const m of [0, PI]) f.skirt('voan', {
@@ -188,7 +188,9 @@ export function buildNgan(id: string): Sculpt {
 
   const flesh: Paint = (a, v) => mix(NG.skin, NG.warm, 0.2 + 0.2 * noise(a, v * 5));
   for (const [n, s] of SIDES) {
-    f.leg('da', n, s, { y0: 0.75, y1: 0.05, r: [[0.75, 0.066], [0.52, 0.046], [0.4, 0.05], [0.2, 0.034], [0.05, 0.03]], color: flesh, seg: 7, div: 8 });
+    // Không dựng đùi và gối vì sẽ đâm xuyên váy khi ngồi; váy lót ôm cẳng chân để quỳ vẫn kín và liền bàn chân.
+    f.leg('vai', n, s, { y0: 0.32, y1: 0.08, r: [[0.32, 0.05], [0.08, 0.037]], color: () => SON_DARK, seg: 7, div: 2 });
+    f.leg('da', n, s, { y0: 0.115, y1: 0.05, r: [[0.115, 0.032], [0.05, 0.03]], color: flesh, seg: 7, div: 2 });
     f.foot(n, s, { color: flesh, sole: '#7d5a3a', toes: '#e2a67f', strap: SON, k: 0.92 });
     // Tay áo loe ba phần, viền son.
     f.sleeve('voan', n, s, { end: 0.4, yoke: 0.86, r: (t) => [0.042 + 0.046 * smooth(0.45, 1, t), 0.046 + 0.059 * smooth(0.45, 1, t)], color: (a, v) => (v > 0.94 ? SON : mix(shirt(a, 1.4), NGA_DARK, 0.25 * Math.max(0, Math.sin(v * 20 + a * 2)))), shape: (a, v) => 1 + 0.05 * Math.sin(a * 5 + v * 4) * smooth(0.5, 1, v), seg: 12 });
