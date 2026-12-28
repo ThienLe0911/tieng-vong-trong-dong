@@ -7,9 +7,9 @@ Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 163 trên 163 ca đạt |
+| Test luật chơi (Vitest) | 172 trên 172 ca đạt |
 | Test chơi thật (Playwright) | 29 trên 29 ca đạt |
-| Tiêu chí trong spec | 66: 64 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Tiêu chí trong spec | 70: 68 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -358,13 +358,20 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 ## 7. Nguồn model và credit
 
-20 nhân vật dùng 19 file GLB, tổng 1,2 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
+20 nhân vật dùng 19 file GLB, tổng 1,6 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
+
+An và Mộc Tinh đã được dựng lại chi tiết hơn ([CHG-02](features/game/hinh-am/spec.md#change-log)). Luật chơi, chiều cao và động tác giữ nguyên. Các nhân vật khác chưa nâng cấp nên trông thô hơn hai nhân vật này.
+
+| Nhân vật | Tam giác trước → sau | File trước → sau | Ảnh trước và sau |
+|---|---|---|---|
+| An | 1.280 → 9.946 | 106 KB → 273 KB | [cận cảnh](images/nang-cap/an-can-canh.jpg), [lúc chơi](images/nang-cap/an-luc-choi.jpg), [ra đòn](images/nang-cap/an-ra-don.jpg) |
+| Mộc Tinh | 1.260 → 13.985 | 96 KB → 376 KB | [cận cảnh](images/nang-cap/moc-tinh-can-canh.jpg), [lúc chơi](images/nang-cap/moc-tinh-luc-choi.jpg), [ra đòn](images/nang-cap/moc-tinh-ra-don.jpg) |
 
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 163/163 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 172/172 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 17/17 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
@@ -397,5 +404,6 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 ### Tồn đọng
 
+- 17 file model còn lại chưa nâng cấp hình như An và Mộc Tinh.
 - Đo khung hình lúc giao tranh dày trên laptop phổ thông; bấm giờ một lượt của người mới; chỉnh độ khó theo phản hồi.
 - Ngoài phạm vi bản đầu theo kịch bản: điện thoại, chơi mạng, lồng tiếng.

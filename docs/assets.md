@@ -5,6 +5,7 @@ Mọi thứ trong game hoặc do code trong repo tạo ra, hoặc là font mã n
 | Tài nguyên | Nguồn | Giấy phép |
 |---|---|---|
 | 20 nhân vật, 19 file GLB trong `public/models` | dựng bằng `scripts/build-models.ts`, chạy lại bằng `npm run models` | của dự án |
+| Chất liệu vải, da, đồng, gỗ, vỏ cây, rêu, lá của An và Mộc Tinh | sinh bằng công thức trong `src/render/surface.ts`, không có file ảnh | của dự án |
 | Cảnh vật, hiệu ứng, hoa văn trống, biểu tượng chiêu | dựng bằng code trong `src/render` và `src/ui` | của dự án |
 | Mọi âm thanh và nhạc | tổng hợp bằng Web Audio trong `src/audio`, không có file | của dự án |
 | Font Be Vietnam Pro | gói `@fontsource/be-vietnam-pro` | SIL OFL 1.1 |
