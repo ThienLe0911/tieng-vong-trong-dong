@@ -10,7 +10,7 @@ const SKIN = '#c98f62';
 const HAIR = '#1b1512';
 const BRONZE = '#a8752f';
 const PI = Math.PI;
-const PEOPLE = ['idle', 'walk', 'sit', 'knock', 'work', 'kneel', 'atk1'];
+const PEOPLE = ['idle', 'walk', 'sit', 'knock', 'knock-sit', 'work', 'kneel', 'atk1'];
 
 interface Look {
   skin?: string;
@@ -140,7 +140,7 @@ function robed(p: Puppet, k: number, white: string, shade: string) {
 async function voThanh() {
   const p = new Puppet('vo-thanh');
   const k = 1.18;
-  const b = robed(p, k, '#e4e6ea', '#aab2bd');
+  const b = robed(p, k, '#4a5468', '#c9d0da');
   // Khăn trùm và mặt nạ đồng không miệng.
   p.add('head', ball(0.17, 1), '#eceef1', { p: [0, 0.13 * k, -0.035 * k], s: [k, k * 1.2, k] });
   p.add('head', cyl(0.13, 0.24, 0.3, 9), '#dfe2e7', { p: [0, -0.08 * k, -0.03 * k], s: k });
@@ -154,8 +154,8 @@ async function voThanh() {
   for (const [i, x] of [-0.26, -0.1, 0.1, 0.26].entries()) {
     p.bone(`sash${i}`, 'chest', [x * k, 0.2 * k, -0.12 * k]);
     p.bone(`tail${i}`, `sash${i}`, [0, -0.5 * k, -0.06 * k]);
-    p.add(`sash${i}`, box(0.12, 0.54, 0.02), '#f1f3f5', { p: [0, -0.25 * k, -0.03 * k], r: [0.12, 0, 0], s: k });
-    p.add(`tail${i}`, box(0.1, 0.6, 0.018), '#d9dde3', { p: [0, -0.28 * k, 0], s: k });
+    p.add(`sash${i}`, box(0.17, 0.56, 0.02), '#ffffff', { p: [0, -0.25 * k, -0.03 * k], r: [0.12, 0, 0], s: k });
+    p.add(`tail${i}`, box(0.15, 0.66, 0.018), '#eef1f5', { p: [0, -0.28 * k, 0], s: k });
   }
   const flow = (o: number): Pose => Object.fromEntries([0, 1, 2, 3].flatMap((i) => [[`sash${i}`, [0.35, 0, (i - 1.5) * 0.16]], [`tail${i}`, [0.25 + o, 0, 0]]])) as Pose;
   humanClips(p, { base: { armL: [-0.1, 0, 0.16], armR: [-0.1, 0, -0.16], foreL: [-0.3, 0, 0], foreR: [-0.3, 0, 0], ...flow(0) }, stride: 0.3, breath: 0.045 },
@@ -272,10 +272,10 @@ async function giap() {
   const k = 2.05;
   const b = { hip: 0.8, torso: 0.6, neck: 0.04, shoulder: 0.36, arm: 0.32, fore: 0.34, hipW: 0.15 };
   humanBones(p, b, k);
-  const A = '#9a6a2c';
-  const D = '#6b4720';
-  const G = '#d3a04a';
-  const PAT = '#4f7a6a';
+  const A = '#c0913f';
+  const D = '#3f6a60';
+  const G = '#f0c264';
+  const PAT = '#6fb39c';
   p.add('hips', cyl(0.2, 0.27, 0.22, 9), D, { p: [0, 0, 0], s: k });
   p.add('spine', cyl(0.24, 0.2, 0.34, 9), D, { p: [0, 0.14 * k, 0], s: k });
   p.add('chest', cyl(0.27, 0.27, 0.4, 9), A, { p: [0, 0.12 * k, 0], s: [k * 1.15, k, k * 0.92] });

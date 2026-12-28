@@ -32,8 +32,8 @@ const BASE: Record<Theme, Look> = {
   rung: { top: '#0f2a26', low: '#4f7a62', fog: '#44695a', near: 12, far: 58, hemi: ['#a9d6b8', '#2a3320', 1.5], sun: ['#e2f2b0', 2.0, [0.45, 1, 0.35]], ground: ['#6b6a45', '#46603a', '#2e4a30'], air: 'la', rim: '#a8e0b8' },
   dam: { top: '#070d1f', low: '#1d4a5e', fog: '#163c4e', near: 12, far: 60, hemi: ['#6fb8d8', '#142430', 1.35], sun: ['#8fd8ff', 1.7, [-0.4, 1, 0.5]], ground: ['#4a5148', '#36443c', '#22302f'], air: 'dom-dom', rim: '#6fe0ff' },
   ghenh: { top: '#2a333d', low: '#8996a0', fog: '#76838d', near: 16, far: 74, hemi: ['#c2d0dc', '#30363c', 1.6], sun: ['#dfe8f2', 1.7, [0.5, 1, -0.4]], ground: ['#5d6166', '#43484e', '#2f343a'], air: 'mua', rim: '#cfe2f2' },
-  lo: { top: '#1a0b0a', low: '#8a3218', fog: '#5c2415', near: 14, far: 66, hemi: ['#ffb08a', '#5a1c10', 1.25], sun: ['#ffb070', 2.1, [-0.3, 1, -0.5]], ground: ['#6a4a3c', '#4f342b', '#35221e'], air: 'tan-lua', rim: '#ff9a50' },
-  dai: { top: '#b9c6d2', low: '#eef2f4', fog: '#dde5ea', near: 20, far: 84, hemi: ['#ffffff', '#a9b4c0', 1.9], sun: ['#fff6e8', 2.0, [0.35, 1, 0.5]], ground: ['#c9ced2', '#b2bac1', '#98a3ad'], air: 'suong', rim: '#ffffff' },
+  lo: { top: '#1a0b0a', low: '#8a3218', fog: '#5c2415', near: 14, far: 66, hemi: ['#ffc4a8', '#8a4a3a', 1.5], sun: ['#ffd0a0', 2.3, [-0.3, 1, -0.5]], ground: ['#5e4c48', '#463733', '#322523'], air: 'tan-lua', rim: '#ffd08a' },
+  dai: { top: '#8fa3b8', low: '#e3eaef', fog: '#d3dde4', near: 20, far: 84, hemi: ['#ffffff', '#a9b4c0', 1.9], sun: ['#fff6e8', 2.0, [0.35, 1, 0.5]], ground: ['#c9ced2', '#b2bac1', '#98a3ad'], air: 'suong', rim: '#ffffff' },
 };
 
 export const lookOf = (theme: Theme, mood: Mood): Look => (theme === 'lang' ? { ...BASE.lang, ...LANG[mood] } : BASE[theme]);

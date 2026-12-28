@@ -73,7 +73,7 @@ export class LevelView {
     else this.group.add(this.terrain());
     this.addLiquid();
     if (def.theme === 'ghenh') this.addRock();
-    this.addProps();
+    this.addProps(mood);
     this.group.add(this.air());
     this.addMarkers();
 
@@ -186,7 +186,7 @@ export class LevelView {
     const s = new Shape();
     for (const n of Object.values(this.def.nodes)) {
       const R = n.r + 0.7;
-      s.add(cyl(R, R - 0.4, 0.7, 26), '#cfd5da', [n.x, n.y - 0.35, n.z], [0, 0, 0], 1, 0.02);
+      s.add(cyl(R, R - 0.4, 0.7, 26), '#a9b3be', [n.x, n.y - 0.35, n.z], [0, 0, 0], 1, 0.02);
       s.add(cyl(R + 0.15, R + 0.15, 0.2, 26), '#b0884a', [n.x, n.y - 0.42, n.z], [0, 0, 0], 1, 0.03);
       s.add(new THREE.ConeGeometry(R - 0.6, R * 0.9, 9), '#a3adb6', [n.x, n.y - 0.7 - R * 0.45, n.z], [Math.PI, 0, 0], 1, 0.05);
     }
@@ -212,7 +212,7 @@ export class LevelView {
     m.castShadow = true;
     // Mặt trống khắc trên đài boss.
     const n = this.geo.node('boss');
-    const face = new THREE.Mesh(new THREE.CircleGeometry(n.r, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: drumTexture(1024, '#a7afb6', null), transparent: true, polygonOffset: true, polygonOffsetFactor: -1, depthWrite: false }));
+    const face = new THREE.Mesh(new THREE.CircleGeometry(n.r, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: drumTexture(1024, '#7f8b98', null), transparent: true, polygonOffset: true, polygonOffsetFactor: -1, depthWrite: false }));
     face.position.set(n.x, n.y + 0.012, n.z);
     face.receiveShadow = true;
     g.add(m, face);
@@ -266,7 +266,7 @@ export class LevelView {
     const n = this.geo.node('boss');
     const g = new THREE.Group();
     const s = new Shape();
-    s.add(cyl(n.r + 0.3, n.r - 1.2, 1.2, 30), '#565b61', [0, -0.6, 0], [0, 0, 0], 1, 0.04);
+    s.add(cyl(n.r + 0.3, n.r - 1.2, 1.2, 30), '#565b61', [0, -0.6, 0], [0, 0, 0], 1, 0.006);
     s.add(cyl(n.r - 1.2, n.r * 0.6, 6, 14), '#3a3f45', [0, -4.2, 0], [0, 0, 0], 1, 0.05);
     const m = new THREE.Mesh(s.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
     m.receiveShadow = true;
@@ -305,7 +305,7 @@ export class LevelView {
 
   // ---------- Cảnh vật ----------
 
-  private addProps() {
+  private addProps(mood: Mood) {
     const by = new Map<string, Prop[]>();
     for (const p of this.def.props) {
       const kind = p.kind === 'ky-vat' ? `ky-vat-${Math.floor(p.v * 4)}` : p.kind;
@@ -351,7 +351,10 @@ export class LevelView {
       this.lamps.push(l);
       this.group.add(l);
     };
-    if (this.def.theme === 'lang') lamp(-8.6, 1.4, -2.4, 0xff8a3a, 26, 15);
+    if (this.def.theme === 'lang') {
+      lamp(-8.6, 1.4, -2.4, 0xff8a3a, 26, 15);
+      if (mood === 'dem' || mood === 'sang' || mood === 'toi') lamp(1.5, 5.4, -23, 0xffc27a, mood === 'dem' ? 46 : 22, 15);
+    }
     if (this.def.theme === 'dam') lamp(0, 3, -30.5, 0xffb45a, 30, 16);
     if (this.def.theme === 'lo') lamp(4, 3.5, -144.5, 0xff7a2a, 90, 34);
   }
@@ -456,10 +459,10 @@ export class LevelView {
       depthWrite: false,
       side: THREE.DoubleSide,
       uniforms: { uTime: this.uTime, uK: { value: 0 }, uC: { value: new THREE.Color(this.def.theme === 'dai' ? '#8fa2b4' : '#e8eef2') } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-      fragmentShader: `uniform float uTime, uK; uniform vec3 uC; varying vec2 vUv; ${noiseGLSL}
+      vertexShader: `varying vec2 vUv; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform float uTime, uK; uniform vec3 uC; varying vec2 vUv; varying float vD; ${noiseGLSL}
         void main(){ float n = fbm(vec2(vUv.x*42.0 + uTime*0.35, vUv.y*2.6 - uTime*0.22));
-          float a = smoothstep(1.0, 0.1, vUv.y + (n-0.5)*0.7) * (0.35 + n*0.75) * uK * 0.72; gl_FragColor = vec4(uC, a); 
+          float a = smoothstep(1.0, 0.1, vUv.y + (n-0.5)*0.7) * (0.35 + n*0.75) * uK * 0.72 * (0.1 + 0.9*smoothstep(6.0, 11.0, vD)); gl_FragColor = vec4(uC, a); 
           #include <colorspace_fragment>
         }`,
     });

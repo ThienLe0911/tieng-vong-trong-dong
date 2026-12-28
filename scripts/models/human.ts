@@ -93,7 +93,12 @@ export function humanClips(p: Puppet, st: Style, want: string[], hip: number) {
     open: [2.0, (t) => mix(B, { spine: [-0.3 + 0.04 * sin(t, 2), 0, 0], head: [-0.3, 0.1 * sin(t), 0], armL: [0.3, 0, 0.9], armR: [0.3, 0, -0.9], legL: [-0.4, 0, 0], shinL: [0.7, 0, 0], legR: [0.1, 0, 0], shinR: [0.4, 0, 0], $root: [0, -0.1 * hip, 0] })],
     kneel: [2.4, (t) => mix(B, { spine: [0.35 + br * sin(t), 0, 0], head: [0.15, 0, 0], armL: [-0.5, 0, 0.1], foreL: [-0.4, 0, 0], legL: [-1.45, 0, 0], shinL: [1.5, 0, 0], legR: [0.15, 0, 0], shinR: [1.45, 0, 0], $root: [0, -0.47 * hip, 0] })],
     // Ngồi bệt khoanh chân.
-    sit: [2.4, (t) => mix(B, { spine: [0.12 + br * sin(t), 0, 0], legL: [-1.45, 0.75, 0.25], shinL: [1.9, 0, 0], legR: [-1.45, -0.75, -0.25], shinR: [1.9, 0, 0], armL: [-0.55, 0, 0.1], foreL: [-0.7, 0, 0], armR: [-0.55, 0, -0.1], foreR: [-0.7, 0, 0], $root: [0, -0.84 * hip, 0] })],
+    sit: [2.4, (t) => mix(B, { spine: [0.12 + br * sin(t), 0, 0], legL: [-1.45, 0.75, 0.25], shinL: [1.9, 0, 0], legR: [-1.45, -0.75, -0.25], shinR: [1.9, 0, 0], armL: [-0.55, 0, 0.1], foreL: [-0.7, 0, 0], armR: [-0.55, 0, -0.1], foreR: [-0.7, 0, 0], ...(B['handR'] ? { handR: [1.35, 0, 0] as V3 } : {}), $root: [0, -0.84 * hip, 0] })],
+    // Vẫn ngồi mà gõ hai nhịp lên mép mâm.
+    'knock-sit': [1.2, (t) => {
+      const k = Math.max(0, Math.sin(t * Math.PI * 4));
+      return mix(B, { spine: [0.16, 0, 0], head: [0.12 * k, 0, 0], legL: [-1.45, 0.75, 0.25], shinL: [1.9, 0, 0], legR: [-1.45, -0.75, -0.25], shinR: [1.9, 0, 0], armL: [-0.55, 0, 0.1], foreL: [-0.7, 0, 0], armR: [-0.7 - 0.35 * k, 0, 0.05], foreR: [-0.55 - 0.25 * k, 0, 0], $root: [0, -0.84 * hip, 0] });
+    }],
     // Gõ hai nhịp chậm.
     knock: [1.2, (t) => {
       const k = Math.max(0, Math.sin(t * Math.PI * 4));

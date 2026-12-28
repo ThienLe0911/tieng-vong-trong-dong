@@ -90,8 +90,8 @@ function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
         float rim = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
         outgoingLight += uRim * rim * 0.3;
         outgoingLight = mix(outgoingLight, vec3(1.0, 0.95, 0.85), uFlash);
-        outgoingLight = mix(outgoingLight, vec3(0.62, 0.9, 0.95) * (0.35 + rim * 1.6), uGhost);
-        diffuseColor.a *= mix(1.0, 0.45 + rim * 0.5, uGhost);
+        outgoingLight = mix(outgoingLight, vec3(0.62, 0.9, 0.95) * (0.55 + rim * 1.5), uGhost);
+        diffuseColor.a *= mix(1.0, 0.68 + rim * 0.3, uGhost);
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `actor-${bend}`;

@@ -131,7 +131,7 @@ export const PROPS: Record<string, () => THREE.BufferGeometry> = {
     return s.rough(0.06).build();
   },
   'lo-lon': () => {
-    const s = new Shape().add(cyl(2.6, 4.4, 9, 9), '#4a302a', [0, 4, 0], [0, 0, 0], 1, 0.06).add(cyl(1.8, 2.4, 3, 9), '#3a2520', [0, 9.6, 0]);
+    const s = new Shape().add(cyl(2.6, 4.4, 9, 9), '#8a5a4a', [0, 4, 0], [0, 0, 0], 1, 0.06).add(cyl(1.8, 2.4, 3, 9), '#74493d', [0, 9.6, 0]);
     s.add(box(2.6, 2.6, 0.6), '#2a1712', [0, 1.4, 4]).add(box(2.0, 2.0, 0.5), '#ff9a3c', [0, 1.3, 4.2], [0, 0, 0], 1, 0.02);
     s.add(cyl(4.6, 4.8, 0.7, 9), '#7a5428', [0, 5.4, 0]);
     return s.build();
