@@ -66,6 +66,7 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-30. Ngư Tinh, Màn Câm, Nấm Câm không có chân: thân uốn liền mạch theo sóng chạy dọc các đốt; Nấm Câm nảy có nén lúc chạm đất và giãn lúc bay, thể tích thay đổi không quá 15% (CHG-09).
 - HA-31. Phần mềm của 11 con (rễ, lá, đuôi, tóc, vải, râu, vây, giáp treo) đung đưa bằng lò xo tắt dần: có góc tối đa, dừng thì lắng, không vỡ khi khung hình tụt, khi tạm dừng hay khi đổi chỗ đột ngột (CHG-09).
 - HA-32. Đo trên lưới đã biến dạng trong trận thật: không đỉnh nào chìm dưới đất quá mốc HA-03; tay, vũ khí và đuôi không cắm vào thân sâu hơn lúc đứng yên quá 6% chiều cao của con đó; ống chân Hồ Tinh và Vô Thanh nằm trong lòng váy lúc đi và ra đòn (CHG-09).
+- HA-33. Ở khớp mà hai khối rời úp lên nhau lúc đứng yên (vai với thân, bắp tay với miếng vai, đùi với hông, đầu với cổ), khối này không rời khối kia ở mọi động tác, của An và cả 11 con: từ trong khớp nhìn ra, phần hướng không gặp vỏ tăng chưa tới một phần tư so với lúc đứng yên (CHG-09).
 
 ## Out Of Scope
 Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ) và quái. Hoạt ảnh mới cho Đốm, Cụ Trầm lúc thường, Ngân, dân làng và hình nộm (CHG-09). Khớp miệng theo từng âm vị, vì game không có giọng đọc.
@@ -76,7 +77,7 @@ Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu â
 - **Trước:** 6 boss và 5 quái dùng chung một bộ động tác dạng người, 1 đến 32 xương, cả thân chuyển cùng lúc. Chân trượt 48 đến 512% quãng đường đi. Cú vung chạm đích sớm hơn lúc tính trúng 0,3 đến 0,6 giây, nên dáng boss không giúp người chơi đọc vùng đỏ. Ngư Tinh, Màn Câm và Nấm Câm là khối cứng được đẩy và xoay.
 - **Sau:** mỗi con có bộ xương và động tác riêng, mỗi bộ phận có mốc riêng. Bộ phát động tác của An được tách thành phần chung cho mọi cơ thể (bàn chân bám đất, giữ đà khi đổi động tác, lò xo cho phần mềm). Lấy đà, vung và dư âm được canh theo thời điểm trúng đòn của luật chơi.
 - **Lý do:** người dùng chơi thử An sau CHG-08 và yêu cầu "làm tiếp boss", "giao phiên cloud làm mượt quái và boss ở PR riêng".
-- **Tiêu chí:** thêm HA-27 đến HA-32. HA-12 không còn khóa chuyển động của 11 con này, vẫn khóa tên, thời lượng và chiều cao. Ngoại lệ nhấc người của Mộc Tinh trong HA-12 không còn cần, vì động tác mới không lún.
+- **Tiêu chí:** thêm HA-27 đến HA-33. HA-12 không còn khóa chuyển động của 11 con này, vẫn khóa tên, thời lượng và chiều cao. Ngoại lệ nhấc người của Mộc Tinh trong HA-12 không còn cần, vì động tác mới không lún.
 - **Không đổi:** luật chơi, sát thương, máu, tầm đánh, thời gian báo trước, thời điểm đòn chạm, hình lúc đứng yên, sắc mặt và miệng, khe nứt theo giai đoạn, trần tam giác và dung lượng, hoạt ảnh của An và các nhân vật khác. Không thêm thư viện, không dùng dịch vụ trả phí.
 
 ### CHG-08 (28/12/2026): hoạt ảnh An mượt hơn

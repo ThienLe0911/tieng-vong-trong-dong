@@ -392,3 +392,107 @@ export function bare(p: Puppet, cloth: RegExp) {
     return worst;
   };
 }
+
+/**
+ * Khớp có hở ra không. Đi dọc trục xương từ khớp cha tới khớp con; chỗ nào lúc nghỉ được vỏ bọc kín thì lúc cử động cũng phải kín.
+ * Khớp được một tấm lưới liền bọc qua thì không thể rời, nên không đo; chỉ đo chỗ hai khối rời úp lên nhau.
+ * Mỗi chỗ nhìn ra 26 hướng, chỉ tính vỏ ở gần (1,6 lần chỗ xa nhất lúc nghỉ, ít nhất 8% chiều cao). Trả về phần hướng hở thêm so với lúc nghỉ, chỗ tệ nhất.
+ */
+export function gaps(p: Pick<Puppet, 'meshes' | 'bone' | 'names' | 'still' | 'height'>, skip: RegExp) {
+  p.still();
+  const dirs: THREE.Vector3[] = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) dirs.push(new V(x + 0.013, y + 0.007, z + 0.019).normalize());
+  const list = p.meshes.map((m) => {
+    const n = m.geometry.attributes['position']!.count;
+    const ix = m.geometry.index!;
+    // Mảnh lưới liền: các đỉnh trùng chỗ và chung tam giác thuộc cùng một mảnh.
+    const head = Array.from({ length: n }, (_, i) => i);
+    const top = (i: number): number => { while (head[i] !== i) i = head[i] = head[head[i]!]!; return i; };
+    const same = new Map<string, number>();
+    for (let i = 0; i < n; i++) {
+      const key = [0, 1, 2].map((c) => m.geometry.attributes['position']!.getComponent(i, c).toFixed(3)).join();
+      if (same.has(key)) head[top(i)] = top(same.get(key)!);
+      else same.set(key, i);
+    }
+    for (let k = 0; k < ix.count; k += 3) for (const j of [1, 2]) head[top(ix.getX(k + j))] = top(ix.getX(k));
+    const { skinIndex: B, skinWeight: W } = m.geometry.attributes as Record<string, THREE.BufferAttribute>;
+    /** Mảnh này đi theo những xương nào. */
+    const held = new Map<number, Set<string>>();
+    for (let i = 0; i < n; i++) for (const j of [0, 1, 2, 3]) if (W!.getComponent(i, j) > 0.5) {
+      const t = top(i);
+      if (!held.has(t)) held.set(t, new Set());
+      held.get(t)!.add(m.skeleton.bones[B!.getComponent(i, j)]!.name);
+    }
+    const tri = Uint32Array.from({ length: ix.count }, (_, k) => ix.getX(k));
+    return { m, tri, of: (k: number) => held.get(top(tri[k]!)), at: new Float64Array(n * 3), box: new Float64Array(tri.length * 2) };
+  });
+  const v = new V();
+  /** Chép lưới đang hiện ra mảng số, kèm hộp bao của từng tam giác. */
+  const pose = () => {
+    for (const { m, tri, at, box } of list) {
+      for (let i = 0; i < at.length; i += 3) m.getVertexPosition(i / 3, v).applyMatrix4(m.matrixWorld).toArray(at, i);
+      for (let k = 0; k < tri.length; k += 3) for (let c = 0; c < 3; c++) {
+        const [x, y, z] = [at[tri[k]! * 3 + c]!, at[tri[k + 1]! * 3 + c]!, at[tri[k + 2]! * 3 + c]!];
+        box[k * 2 + c] = Math.min(x, y, z);
+        box[k * 2 + c + 3] = Math.max(x, y, z);
+      }
+    }
+  };
+  /** Khoảng cách tới vỏ gần nhất ở từng hướng, không xa quá `far`. Phép cắt tia với tam giác theo Möller và Trumbore. */
+  const look = (o: THREE.Vector3, far: number, who?: (Set<string> | undefined)[]) => {
+    const out = dirs.map(() => Infinity);
+    const { x: ox, y: oy, z: oz } = o;
+    for (const { tri, of, at, box } of list) for (let k = 0; k < tri.length; k += 3) {
+      const b = k * 2;
+      if (box[b]! > ox + far || box[b + 3]! < ox - far || box[b + 1]! > oy + far || box[b + 4]! < oy - far || box[b + 2]! > oz + far || box[b + 5]! < oz - far) continue;
+      const [p0, p1, p2] = [tri[k]! * 3, tri[k + 1]! * 3, tri[k + 2]! * 3];
+      const ax = at[p0]!, ay = at[p0 + 1]!, az = at[p0 + 2]!;
+      const e1x = at[p1]! - ax, e1y = at[p1 + 1]! - ay, e1z = at[p1 + 2]! - az;
+      const e2x = at[p2]! - ax, e2y = at[p2 + 1]! - ay, e2z = at[p2 + 2]! - az;
+      const tx = ox - ax, ty = oy - ay, tz = oz - az;
+      const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+      const near = e2x * qx + e2y * qy + e2z * qz;
+      for (let i = 0; i < dirs.length; i++) {
+        const d = dirs[i]!;
+        const hx = d.y * e2z - d.z * e2y, hy = d.z * e2x - d.x * e2z, hz = d.x * e2y - d.y * e2x;
+        const det = e1x * hx + e1y * hy + e1z * hz;
+        if (Math.abs(det) < 1e-14) continue;
+        const u = (tx * hx + ty * hy + tz * hz) / det;
+        if (u < 0 || u > 1) continue;
+        const w = (d.x * qx + d.y * qy + d.z * qz) / det;
+        const t = near / det;
+        if (w < 0 || u + w > 1 || t < 0 || t >= out[i]!) continue;
+        out[i] = t;
+        if (who) who[i] = of(k);
+      }
+    }
+    return out;
+  };
+  pose();
+  const spots = p.names.flatMap((n) => {
+    const b = p.bone(n);
+    const up = b.parent!;
+    if (skip.test(n) || skip.test(up.name) || !p.names.includes(up.name) || b.position.length() < 0.01 * p.height) return [];
+    return [0.25, 0.5, 0.75, 1].flatMap((t) => {
+      const at = () => b.position.clone().multiplyScalar(t).applyMatrix4(up.matrixWorld);
+      const who: (Set<string> | undefined)[] = [];
+      const rest = look(at(), p.height * 0.3, who);
+      const miss = rest.filter((d) => d === Infinity).length;
+      if (miss > 2 || who.filter((h) => h?.has(n) && h.has(up.name)).length > dirs.length / 2) return [];
+      return [{ name: `${up.name}-${n} ${t}`, at, miss, far: Math.max(0.08 * p.height, 1.6 * Math.max(...rest.filter((d) => d < Infinity))) }];
+    });
+  });
+  return {
+    count: spots.length,
+    names: spots.map((s) => s.name),
+    worst() {
+      pose();
+      let worst = [0, ''] as [number, string];
+      for (const s of spots) {
+        const open = (look(s.at(), s.far).filter((d) => d > s.far).length - s.miss) / dirs.length;
+        if (open > worst[0]) worst = [open, s.name];
+      }
+      return worst;
+    },
+  };
+}

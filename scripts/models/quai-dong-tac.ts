@@ -1,6 +1,6 @@
 /** Động tác của các quái dạng người: Ma Rễ lom khom vuốt dài, Lính Vỏ Ốc thủ khiên đâm giáo, Tượng Đất nện hai nắm đấm. */
 import { FRAMES } from '../../src/render/beasts.ts';
-import { Person } from './dang-nguoi.ts';
+import { Person, pads } from './dang-nguoi.ts';
 import { pair } from './nhip.ts';
 import { sin, type Pose, type Puppet } from './rig.ts';
 
@@ -53,6 +53,7 @@ export function vocClips(p: Puppet, base: Pose, hip: number) {
 
 /** Tượng Đất: khối đất nung biết đi, mỗi khớp nhích một chút; hai nắm đấm nhấc rất chậm rồi rơi như chày giã. */
 export function tuongClips(p: Puppet, base: Pose, hip: number) {
+  pads(p, base, 'vai', 0.5);
   const a = new Person(p, {
     base, frame: FRAMES['tuong-dat']!, hip, breath: 0.022, rate: 24,
     stroll: { lean: 0.08, bob: 0.03, twist: 0.12, arm: 0.26, sway: 0.07, low: 0.05 },

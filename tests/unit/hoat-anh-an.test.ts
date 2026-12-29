@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { COMBO } from '../../src/core/data/balance.ts';
 import { HeroBody } from '../../src/render/hero.ts';
+import { gaps, puppet, type Frame } from './do-quai.ts';
 import { apron, buried, DT, jumps, LOOSE, rig, slip, strike, type Rig } from './do-dong-tac.ts';
 
 const AN = 'public/models/an.glb';
@@ -256,4 +257,28 @@ describe('Tay, tạp dề, tóc và khăn', () => {
     r.run(0.3, ok);
     expect(Math.hypot(r.feet()[0]![2]!.x - 40, r.feet()[0]![2]!.z + 25)).toBeLessThan(0.6);
   });
+});
+
+describe('Khớp liền', () => {
+  it('[HA-33] khối rời úp lên nhau ở khớp thì không hở ra: chạy, ba đòn, né, bốn chiêu, trúng đòn, gục', async () => {
+    const p = await puppet(AN, (root, find) => new HeroBody(root, find), false);
+    const g = gaps(p, LOOSE);
+    expect(g.count).toBeGreaterThan(20);
+    const acts: [string, number, number][] = [['run', 0, 0.8], ...COMBO.hits.map((h, i): [string, number, number] => [`atk${i + 1}`, h.dur, h.dur]), ...ACTS.map(([n, d]): [string, number, number] => [n, d, d + 0.2]), ['die', 1.6, 2]];
+    const frames: Frame[] = [];
+    let [t, z] = [0, 0];
+    acts.forEach(([name, dur, s], seq) => {
+      for (let i = 0; i < Math.round(s / DT); i++) {
+        if (name === 'run') z += 6 * DT;
+        frames.push({ t: (t += DT), x: 0, z, yaw: 0, slide: false, scale: 1, anim: { name, seq, dur } });
+      }
+    });
+    let worst = [0, ''] as [number, string];
+    p.roll({ name: 'An', hits: [], frames }, (f, i) => {
+      if (i % 3) return;
+      const [v, at] = g.worst();
+      if (v > worst[0]) worst = [v, `${at} ở ${f.anim.name} ${f.t.toFixed(2)}`];
+    });
+    expect(worst[0], worst[1]).toBeLessThan(0.25);
+  }, 60_000);
 });

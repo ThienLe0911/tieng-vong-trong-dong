@@ -175,8 +175,10 @@ export function buildGiap(id: string): Sculpt {
     p.grid('dong', 18, prof.length - 1, (u, v) => { const [r, h, e] = prof[Math.round(v * (prof.length - 1))]!; const a = u * TAU; return { p: c0.clone().addScaledVector(N, h).addScaledVector(E2, Math.cos(a) * r).addScaledVector(E3, Math.sin(a) * r), c: rust(a * 0.8 + s, h * 6, e), w: PAD, uv: [a * 0.18, h] }; }, { crease: 35, group: `vai${n}` });
     drumFace(p, 'dong', c0.clone().addScaledVector(N, 0.096), N, 0.176, PAD, 14, true);
     teeth(p, 'dong', 18, (q, v) => { const a = q * TAU; const r = 0.154 + 0.008 * v; return { p: c0.clone().addScaledVector(N, -0.05 + v * 0.05).addScaledVector(E2, Math.cos(a) * r * (1.06 - 0.06 * v)).addScaledVector(E3, Math.sin(a) * r * (1.06 - 0.06 * v)), c: GOLD, w: PAD }; });
+    // Chỏm vai đặc lấp lòng tang trống, nối thân với bắp tay: giơ búa lên cũng không thấy ruột rỗng.
+    p.tube('dong', [{ p: [A.x - s * 0.16, A.y, A.z], r: 0.1 }, { p: [A.x - s * 0.07, A.y + 0.005, A.z], r: 0.135 }, { p: [A.x + s * 0.05, A.y + 0.005, A.z], r: 0.125 }, { p: [A.x + s * 0.11, A.y, A.z], r: 0.07 }], { seg: 7, div: 3, color: (a, v) => rust(a, v * 2, 0.1), w: PAD, group: `chom${n}`, start: 'flat', end: 'flat' });
     // Bắp tay bọc đai xếp lớp.
-    p.tube('dong', [0.02, 0.1, 0.2, 0.3, 0.37].map((d) => ({ p: [A.x, A.y - d, 0] as V3, r: d < 0.05 ? 0.09 : 0.084, w: f.armW(n, A.y - d) })), { seg: 10, div: 10, color: (a, v) => rust(a, v * 2, 0.75 * (((v * 5) % 1) > 0.6 ? 1 : 0)), shape: (_, v) => 1 + 0.12 * ((v * 5 + 0.01) % 1), group: `tay${n}`, crease: 40 });
+    p.tube('dong', [-0.04, 0.02, 0.1, 0.2, 0.3, 0.37].map((d) => ({ p: [A.x, A.y - d, 0] as V3, r: d < 0.05 ? 0.09 : 0.084, w: f.armW(n, A.y - d) })), { seg: 10, div: 10, color: (a, v) => rust(a, v * 2, 0.75 * (((v * 5) % 1) > 0.6 ? 1 : 0)), shape: (_, v) => 1 + 0.12 * ((v * 5 + 0.01) % 1), group: `tay${n}`, crease: 40 });
     const F = f.J[`fore${n}`]!;
     const FW: Weights = [[`fore${n}`, 1]];
     const gy: [number, number, number][] = [[0.035, 0.088, 0.3], [0.03, 0.125, 0.9], [0.005, 0.128, 0.9], [-0.005, 0.108, 0.1], [-0.08, 0.103, 0.1], [-0.09, 0.114, 0.9], [-0.105, 0.114, 0.9], [-0.115, 0.107, 0.1], [-0.2, 0.119, 0.1], [-0.215, 0.136, 0.9], [-0.25, 0.146, 0.9], [-0.27, 0.142, 0.6], [-0.272, 0.09, 0]];

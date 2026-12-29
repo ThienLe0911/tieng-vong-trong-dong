@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { PLAYS } from '../../src/render/beat.ts';
 import { FRAMES, bodyOf } from '../../src/render/beasts.ts';
 import { STEP, type BossId, type EnemyKind } from '../../src/core/data/balance.ts';
-import { BOSS_IDS, bare, bossStory, bossTakes, bossWalk, enemyTake, grounded, inside, jolts, landing, lowest, points, puppet, type Puppet, type Take } from './do-quai.ts';
+import { BOSS_IDS, bare, bossStory, bossTakes, bossWalk, enemyTake, gaps, grounded, inside, jolts, landing, lowest, points, puppet, type Puppet, type Take } from './do-quai.ts';
 
 const DIR = 'public/models/';
 const KINDS: EnemyKind[] = ['ma-re', 'nam-cam', 'bong-cao', 'linh-vo-oc', 'tuong-dat'];
@@ -19,6 +19,8 @@ interface Beast {
   /** Thân, và các phần không được cắm vào thân. */
   torso: string[];
   limbs: RegExp;
+  /** Khớp không đo khe hở. */
+  sewn?: RegExp;
   /** Sống dưới nước: ngập nửa mình, lặn hẳn được, nên không có mặt đất để chìm. */
   swims?: boolean;
 }
@@ -26,13 +28,15 @@ const both = (bone: string, x: number, y: number, z: number): Beast['tips'] => [
 const TRUNK = ['hips', 'spine', 'chest'];
 const B: Record<string, Beast> = {
   'moc-tinh': { tips: both('hand', 0, -1, 0.3), blows: /./, torso: TRUNK, limbs: /^(fore|hand|f\d)/ },
-  'ho-tinh': { tips: both('hand', 0, -0.2, 0), blows: /^(luot|cao|lua-xanh|chin-duoi)$/, torso: TRUNK, limbs: /^(fore|hand)/ },
+  // Chân ở trong váy, đo ở ca riêng.
+  'ho-tinh': { tips: both('hand', 0, -0.2, 0), blows: /^(luot|cao|lua-xanh|chin-duoi)$/, torso: TRUNK, limbs: /^(fore|hand)/, sewn: /^(shin|foot)/ },
   // Đầu búa.
   'cu-tram': { tips: [['handR', [0, 0, 1.6]]], blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
   // Hàm dưới và vây đuôi.
   'ngu-tinh': { tips: [['ham', [0, -0.6, 2.2]], ['duoi', [0, 0, -1.7]]], blows: /./, torso: ['co', 'than', 'd0'], limbs: /^(d3|duoi|vi|vay|mep)/, swims: true },
   // Hai bàn tay dài.
-  'man-cam': { tips: both('tay', 0, -1, 0.6), blows: /./, torso: ['than', 'nguc'], limbs: /^(tay|ngon)/ },
+  // Khuỷu là một ống sương liền.
+  'man-cam': { tips: both('tay', 0, -1, 0.6), blows: /./, torso: ['than', 'nguc'], limbs: /^(tay|ngon)/, sewn: /^khuyu/ },
   'ma-re': { tips: both('hand', 0, -0.25, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
   // Mõm và hai chân trước.
   'bong-cao': { tips: [['head', [0, 0, 0.3]], ['footFL', [0, 0, 0.05]], ['footFR', [0, 0, 0.05]]], blows: /./, torso: ['hips', 'spine', 'chest'], limbs: /^(l[FB]|foot|tip)/ },
@@ -41,7 +45,8 @@ const B: Record<string, Beast> = {
   // Mũi giáo.
   'linh-vo-oc': { tips: [['handR', [0, 0, 1.3]]], blows: /./, torso: TRUNK, limbs: /^(foreR|handR)/ },
   'tuong-dat': { tips: both('hand', 0, -0.25, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
-  'vo-thanh': { tips: both('hand', 0, -0.2, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
+  // Chân ở trong váy, đo ở ca riêng.
+  'vo-thanh': { tips: both('hand', 0, -0.2, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/, sewn: /^(shin|foot)/ },
 };
 
 const takes = (id: string): Take[] => (isBoss(id) ? [bossWalk(id), ...bossTakes(id), bossStory(id)] : [enemyTake(id as EnemyKind)]);
@@ -176,6 +181,22 @@ describe.each(Object.keys(B))('%s', (id) => {
     }
     for (const [bone, v] of spin) expect(v * 60, `${bone} còn rung (radian/giây)`).toBeLessThan(0.6);
   });
+
+  it('[HA-33] khối rời úp lên nhau ở khớp thì không hở ra ở mọi động tác', () => {
+    const soft = new RegExp(`^(${F.strands.filter((x) => !/^(trong|d\d|duoi)/.test(x.bone)).map((x) => x.bone).join('|')})$`);
+    const g = gaps(p, beast.sewn ? new RegExp(`${soft.source}|${beast.sewn.source}`) : soft);
+    expect(g.count).toBeGreaterThan(5);
+    let worst = [0, ''] as [number, string];
+    for (const take of list) p.roll(take, (f, i) => {
+      if (i % 8 || f.scale < 1 || (id === 'man-cam' && f.anim.name === 'die')) return;
+      // Dáng đi và đứng đã đo ở cảnh đầu.
+      if (isBoss(id) && take !== list[0] && /^(run|idle)$/.test(f.anim.name)) return;
+      const [v, at] = g.worst();
+      if (v > worst[0]) worst = [v, `${at} ở ${take.name} ${f.anim.name} ${f.t.toFixed(2)}`];
+    });
+    // Phần tư số hướng nhìn từ trong khớp ra mà không gặp vỏ thì mắt thấy khe.
+    expect(worst[0], worst[1]).toBeLessThan(0.25);
+  }, 120_000);
 
   it('[HA-32] không chìm xuống đất', () => {
     // Cùng mốc với HA-03.

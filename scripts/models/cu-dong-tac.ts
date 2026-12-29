@@ -1,8 +1,6 @@
 /** Động tác của Giáp Đồng: khối đồng rỗng nặng nề. Hông dồn trước, thân theo sau, cây búa trống tới cuối cùng rồi mới dừng. */
-import * as THREE from 'three';
 import { FRAMES } from '../../src/render/beasts.ts';
-import { Person } from './dang-nguoi.ts';
-import { euler, quat } from './nhip.ts';
+import { Person, pads } from './dang-nguoi.ts';
 import { sin, type Pose, type Puppet } from './rig.ts';
 
 const BASE: Pose = {
@@ -13,16 +11,7 @@ const BASE: Pose = {
 const PAD = 0.4;
 
 export function cuClips(p: Puppet, hip: number) {
-  const add = p.clip.bind(p);
-  const none = new THREE.Quaternion();
-  p.clip = (name, dur, pose, rate) => add(name, dur, (t) => {
-    const q = pose(t);
-    for (const n of ['L', 'R'] as const) {
-      const rest = quat(BASE[`arm${n}`]!);
-      q[`trong${n}`] = euler(none.clone().slerp(quat(q[`arm${n}`] ?? [0, 0, 0]).multiply(rest.clone().invert()), PAD).multiply(rest));
-    }
-    return q;
-  }, rate);
+  pads(p, BASE, 'trong', PAD);
 
   const a = new Person(p, {
     base: BASE, frame: FRAMES['cu-tram']!, hip, breath: 0.03, rate: 30,

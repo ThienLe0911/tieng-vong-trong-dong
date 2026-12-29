@@ -2,8 +2,9 @@
  * Động tác chung cho boss và quái dạng người. Mỗi con có tính nết riêng (nặng nhẹ, tay buông hay thủ, dáng đi),
  * nên cùng một khung mốc mà ra chuyển động khác nhau. Mọi giá trị là phần cộng thêm vào tư thế nền của con đó.
  */
+import * as THREE from 'three';
 import type { Frame } from '../../src/render/walker.ts';
-import { Actor, pair, type Row, type Sheet, type Tip } from './nhip.ts';
+import { Actor, euler, pair, quat, type Row, type Sheet, type Tip } from './nhip.ts';
 import { sin, type Pose, type Puppet } from './rig.ts';
 
 export interface Nature {
@@ -137,4 +138,18 @@ export class Person extends Actor {
       ...pair('arm', [[-0.3, 0, -0.1], [-0.35, 0, 0], [-0.25, 0, 0.5], [-0.12, 0, 0.3], 0]), ...pair('fore', [[-0.7, 0, 0], [-0.6, 0, 0], [-0.1, 0, 0], null, 0]), ...rows,
     });
   }
+}
+
+/** Miếng vai có khớp riêng, xoay theo `share` phần của cánh tay: tay lật ngược qua đầu mà miếng vai vẫn giữ nguyên khối. */
+export function pads(p: Puppet, base: Pose, bone: string, share: number) {
+  const add = p.clip.bind(p);
+  const none = new THREE.Quaternion();
+  p.clip = (name, dur, pose, rate) => add(name, dur, (t) => {
+    const q = pose(t);
+    for (const n of ['L', 'R'] as const) {
+      const rest = quat(base[`arm${n}`]!);
+      q[`${bone}${n}`] = euler(none.clone().slerp(quat(q[`arm${n}`] ?? [0, 0, 0]).multiply(rest.clone().invert()), share).multiply(rest));
+    }
+    return q;
+  }, rate);
 }

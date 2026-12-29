@@ -446,10 +446,12 @@ export function buildTuongDat(id: string): Sculpt {
   for (const [n, s] of SIDES) {
     const [A, F, H, K] = [J(`arm${n}`), J(`fore${n}`), J(`hand${n}`), J(`shin${n}`)];
     const aw: Weights = [[`arm${n}`, 1]];
-    const sw: Weights = [[`arm${n}`, 0.65], [`shoulder${n}`, 0.35]];
+    // Miếng vai có khớp riêng; bắp tay có đầu tròn nằm trong miếng vai, giơ quá đầu cũng không rời nhau.
+    p.bone(`vai${n}`, `shoulder${n}`, arr(A.clone().sub(J(`shoulder${n}`))));
+    const sw: Weights = [[`vai${n}`, 1]];
     const fw: Weights = [[`fore${n}`, 1]];
     block(vec(A.x + s * 0.02, A.y, 0), [[-0.13, 0.1, 0.11, 0, -0.5], [-0.12, 0.13, 0.14, 0, 0.7], [-0.02, 0.135, 0.148, 0, 0.2], [0.05, 0.12, 0.135, 0, 0.8], [0.1, 0.07, 0.085, 0, 0.4]], () => sw, 7 + s, `vai${n}`, 14, 4, 0.07, ash);
-    block(A, [[-0.36, 0.07, 0.07, 0, -0.5], [-0.33, 0.085, 0.085, 0, 0], [-0.1, 0.09, 0.09, 0, 0]], () => aw, 3, `tay${n}`, 10, 3);
+    block(A, [[-0.36, 0.07, 0.07, 0, -0.5], [-0.33, 0.085, 0.085, 0, 0], [-0.1, 0.09, 0.09, 0, 0], [0.03, 0.09, 0.09, 0, -0.3], [0.075, 0.055, 0.055, 0, -0.5]], () => aw, 3, `tay${n}`, 10, 3);
     block(F, [[-0.35, 0.115, 0.115, 0, 0.6], [-0.3, 0.125, 0.125, 0, 0.8], [-0.29, 0.108, 0.108, 0, -0.4], [-0.08, 0.1, 0.1, 0, 0.1], [-0.07, 0.115, 0.115, 0, 0.8], [0.0, 0.11, 0.11, 0, 0.6], [0.02, 0.07, 0.07, 0, -0.4]], () => fw, 5 + s, `ong${n}`, 14, 4, 0.04, ash);
     crack([[0.3, -0.03], [0.6, -0.12], [0.25, -0.18], [0.55, -0.28]].map(([a, y]) => vec(F.x + s * Math.sin(a!) * 0.108 * sq(a!, 4), F.y + y!, Math.cos(a!) * 0.108 * sq(a!, 4) + 0.006)), () => fw, 0.01, () => vec(s * 0.35, 0, 1).normalize());
     const hw: Weights = [[`hand${n}`, 1]];
@@ -465,7 +467,7 @@ export function buildTuongDat(id: string): Sculpt {
   }
   // Mảng vai trái vỡ: lõi than hồng lộ ra.
   const A = J('armL');
-  p.blob('dat-nung', [A.x + 0.1, A.y + 0.06, 0.075], [0.06, 0.055, 0.075], { color: (d) => mix(HOT, HOT2, 0.5 + 0.5 * noise(d.x * 5, d.y * 5, d.z * 5)), glow: 0.95, w: [['armL', 1]], detail: 1, ao: 0, dent: (d) => 1 + 0.15 * noise(d.x * 7, d.y * 7) });
+  p.blob('dat-nung', [A.x + 0.1, A.y + 0.06, 0.075], [0.06, 0.055, 0.075], { color: (d) => mix(HOT, HOT2, 0.5 + 0.5 * noise(d.x * 5, d.y * 5, d.z * 5)), glow: 0.95, w: [['vaiL', 1]], detail: 1, ao: 0, dent: (d) => 1 + 0.15 * noise(d.x * 7, d.y * 7) });
 
   p.resize(k);
   tuongClips(p, { spine: [0.12, 0, 0], armL: [-0.15, 0, 0.18], armR: [-0.15, 0, -0.18], foreL: [-0.3, 0, 0], foreR: [-0.3, 0, 0] }, b.hip * k);
