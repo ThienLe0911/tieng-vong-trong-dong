@@ -55,6 +55,13 @@ export const PLAYS: Record<string, Record<string, Play>> = {
     charge: { mark: one(0.62, 1, 0.17), at: (dur) => [dur] },
     atk2: { mark: one(0, 0.02, 0.02), at: [0.02], beat: (dur) => [[0, 0], [dur, 1]] },
   },
+  // Động tác soạn đúng bằng thời lượng của đòn, chỉ cần ghi lại lúc chạm.
+  'man-cam': {
+    atk1: { mark: one(0.37, 0.4348, 0.15), at: [1] },
+    atk2: { mark: { draw: 0.255, hit: [0.95 / 3, 0.45, 1.75 / 3, 2.15 / 3, 0.85], whip: 0.18 }, at: [0.985, 1.385, 1.785, 2.185, 2.585] },
+    e: { mark: one(0.285, 0.3235, 0.13), at: [1.1] },
+    spin: { mark: one(0.39, 0.575, 0.58), at: [1.7] },
+  },
   'cu-tram': {
     atk1: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },
     atk2: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },

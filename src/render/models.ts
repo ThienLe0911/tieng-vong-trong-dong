@@ -110,6 +110,28 @@ function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
   return m;
 }
 
+/** Sương có xương: file nén giữ toạ độ đỉnh theo đơn vị riêng, đưa về mét để độ trôi trong shader đúng cỡ. */
+export function unpack(root: THREE.Object3D) {
+  root.updateMatrixWorld(true);
+  const done = new Set<THREE.Skeleton>();
+  root.traverse((o) => {
+    if (!(o instanceof THREE.SkinnedMesh) || done.has(o.skeleton)) return;
+    const { bones, boneInverses } = o.skeleton;
+    const unit = bones[0]!.matrixWorld.clone().multiply(boneInverses[0]!);
+    const back = unit.clone().invert();
+    done.add(o.skeleton);
+    root.traverse((m) => {
+      if (!(m instanceof THREE.SkinnedMesh) || m.skeleton !== o.skeleton) return;
+      const g = m.geometry as THREE.BufferGeometry;
+      const p = g.getAttribute('position');
+      const v = new THREE.Vector3();
+      const f = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(unit).toArray(f, i * 3);
+      g.setAttribute('position', new THREE.BufferAttribute(f, 3));
+    });
+    for (const m of boneInverses) m.multiply(back);
+  });
+}
 /** Đưa mesh không xương về toạ độ của nhân vật để uốn đỉnh theo mét. */
 function bake(root: THREE.Object3D) {
   root.updateMatrixWorld(true);
@@ -184,10 +206,13 @@ export class ModelLibrary {
   private prepare(entry: ModelEntry, scene: THREE.Object3D, clips: THREE.AnimationClip[]): Loaded {
     let skinned = false;
     let face = false;
+    let misty = false;
     scene.traverse((o) => {
+      misty ||= o instanceof THREE.Mesh && (o.material as THREE.Material).name === 'nc-suong';
       skinned ||= o instanceof THREE.SkinnedMesh;
       face ||= o instanceof THREE.Mesh && !!o.morphTargetDictionary && SHAPES[0] in o.morphTargetDictionary;
     });
+    if (skinned && misty) unpack(scene);
     const root = skinned ? scene : bake(scene);
     const boxOf = new THREE.Box3().setFromObject(root, true);
     return { entry, root, clips: new Map(clips.map((c) => [c.name, c])), height: Math.max(0.2, boxOf.max.y), skinned, face };

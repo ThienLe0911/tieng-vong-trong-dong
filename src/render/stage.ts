@@ -329,10 +329,12 @@ export class Stage {
       if (b.visible) {
         const slot = this.actor(`u:${b.id}`, b.id);
         const diving = b.id === 'ngu-tinh';
+        // Cá nằm trong nước và khối sương trong thì không in bóng.
+        const clear = diving || b.id === 'man-cam';
         this.place(slot, b, diving ? 0 : this.level.geo.height(b), b.yaw, dt, b.slide ? 60 : 22);
         slot.view.play(b.anim);
         slot.view.setCracked(cracked(s, b.id));
-        if (water !== null && !diving) slot.view.mirror(this.scene, true, water);
+        if (water !== null && !clear) slot.view.mirror(this.scene, true, water);
         const g = slot.view.group.position;
         if (b.weak > 0) {
           this.weakGlow.visible = true;

@@ -31,6 +31,8 @@ const B: Record<string, Beast> = {
   'cu-tram': { tips: [['handR', [0, 0, 1.6]]], blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
   // Hàm dưới và vây đuôi.
   'ngu-tinh': { tips: [['ham', [0, -0.6, 2.2]], ['duoi', [0, 0, -1.7]]], blows: /./, torso: ['co', 'than', 'd0'], limbs: /^(d3|duoi|vi|vay|mep)/, swims: true },
+  // Hai bàn tay dài.
+  'man-cam': { tips: both('tay', 0, -1, 0.6), blows: /./, torso: ['than', 'nguc'], limbs: /^(tay|ngon)/ },
   'vo-thanh': { tips: both('hand', 0, -0.2, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
 };
 

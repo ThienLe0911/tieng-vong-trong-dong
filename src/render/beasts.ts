@@ -168,6 +168,27 @@ export const FRAMES: Record<string, Frame> = {
     ],
     beat: (name, dur, clip) => beatOf('ngu-tinh', name, dur, clip.duration),
   },
+  // Khối sương không chân: thân đung đưa như cột khói, gấu sương và tay áo kéo lê theo sau.
+  'man-cam': {
+    ...HUMAN_FRAME,
+    root: 'than',
+    k: 3,
+    legs: [],
+    lean: 0,
+    free: new Set(),
+    leap: 3,
+    blend: 2,
+    soft: ['than'],
+    loop: new Set(['stun']),
+    smooth: true,
+    glide: true,
+    wave: [{ bones: ['than', 'nguc', 'dau'], amp: [[0.015, 0.02, 0.02], [0.02, 0.03, 0.03], [0.02, 0.03, 0.035]], hz: 0.27, lag: 0.13, gain: { run: [1.3, 1.3], stun: [0.6, 1], die: [0, 1] } }],
+    strands: [
+      ...range(8).map((i): Strand => { const a = (i / 8) * Math.PI * 2; return { bone: `gau${i}`, tip: [Math.sin(a) * 0.65, -1.8, Math.cos(a) * 0.5], k: 26 - (i % 3) * 3, c: 5, wind: 1, hang: 0, max: 0.55 }; }),
+      ...(['L', 'R'] as const).map((n): Strand => ({ bone: `mang${n}`, tip: [n === 'L' ? 0.05 : -0.05, -0.75, 0.32], k: 45, c: 9, wind: 1, hang: 0.15, max: 0.7 })),
+    ],
+    beat: (name, dur, clip) => beatOf('man-cam', name, dur, clip.duration),
+  },
 };
 
 /** Bộ phát động tác của một boss hay quái. */

@@ -12,7 +12,7 @@
   "ho-tinh": { "file": "ho-tinh.glb", "source": "code" },
   "ngu-tinh": { "file": "ngu-tinh.glb", "source": "code" },
   "cu-tram": { "file": "cu-tram.glb", "source": "code" },
-  "man-cam": { "file": "man-cam.glb", "source": "code", "motion": "mist" },
+  "man-cam": { "file": "man-cam.glb", "source": "code" },
   "ma-re": { "file": "ma-re.glb", "source": "code" },
   "nam-cam": { "file": "nam-cam.glb", "source": "code", "motion": "mushroom" },
   "bong-cao": { "file": "bong-cao.glb", "source": "code" },
