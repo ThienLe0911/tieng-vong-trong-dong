@@ -97,8 +97,9 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-31 | Phần mềm có góc tối đa, dừng thì lắng, khung hình tụt còn 9 hình/giây cũng không vỡ | Sai | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-31 | Đốt lò xo có góc đích được đặt lại mỗi khung hình, góc không cộng dồn | Sai | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-32 | Tay, vũ khí, đuôi không cắm vào thân, đo trên lưới đã biến dạng | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
+| HA-32 | Ống chân Hồ Tinh, Vô Thanh không thò ra ngoài mặt vải lúc đi và ra đòn (dưới 1% khung hình, không tính lúc gục) | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-32 | Không đỉnh nào chìm dưới đất quá mốc HA-03; riêng Ngư Tinh thì phải nhô khỏi mặt nước nửa giây trước khi trúng | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
-| HA-27 | Xem từng khung hình mọi động tác của 11 con, từ trước, bên và sau (`quai-boss.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; người dùng chưa xem |
+| HA-27 | Xem từng khung hình mọi động tác của 11 con, từ trước, bên và sau (`quai-boss.jpg`, `quai-boss-2.jpg`) | Đúng | Xem ảnh | Người dựng xem và chấm đạt; người dùng chưa xem |
 
 ## Test đã sửa và lý do
 
@@ -106,6 +107,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 - `[HA-03]` ca đo chân từng model bỏ qua Ngư Tinh và Màn Câm: hai con này nay có xương nhưng không có chân, một con nổi nửa mình dưới nước, một con là sương trôi. Trước đây chúng được bỏ qua vì chưa có xương.
 - `[HA-27]` đến `[HA-29]`: mốc trong bản spec đầu của CHG-09 đặt trước khi đo, nay chỉnh theo số thật. Trượt 6% thành 8%, bằng mốc vừa đi vừa đánh của An, vì phép đo tính cả lúc khởi bước, dừng và rẽ. Lệch nhịp 0,05 thành 0,08 giây, vì phép đo lấy lúc tay đã chậm lại, tức là sau lúc nhanh nhất một, hai khung hình. Khớp chân Bóng Cáo 0,25 thành 0,51, vì mức đổi tốc tự nhiên tăng theo bình phương nhịp chân (0,6 giây so với 0,42 giây một vòng).
 - `[HA-28]` cảnh thử cho quái trúng đòn chỉ ép động tác `hit` khi quái không đang lấy đà, vì luật chơi không bao giờ ngắt lúc lấy đà bằng `hit`.
+- `[HA-32]` ca ống chân trong lòng váy thêm sau khi xem ảnh cận cảnh: các ca trước chỉ đo tay và vũ khí với thân nên không thấy chân thò ra trước gấu áo. Trước khi sửa, ca này đỏ ở 38% số khung hình của Hồ Tinh và 49% của Vô Thanh.
 - `[HA-31]` ca "góc không cộng dồn" thêm sau khi xem số đo của Bóng Cáo: ba đốt đuôi bị xếp nhầm vào nhóm không có động tác nên góc đích không được đặt lại, đuôi cuộn ngược lên lưng tới 100 độ. Chín con làm trước không bị.
 - `[HA-25]` bản đánh giá PR phát hiện đùi An lòi qua tạp dề lúc chạy dù ca cũ báo đạt: ca đó chỉ so góc xương vải với góc xương đùi, không xét bề dày đùi. Thay bằng ca đo trên lưới đã biến dạng: từ từng đỉnh và tâm tam giác mặt trước đùi nhìn ra ngoài phải gặp vải, ở mọi khung hình của chạy tám hướng, vừa đi vừa đánh, né, ba đòn, bốn chiêu. Ca mới đỏ trên bản d200703 (tới 48 chỗ lòi), bản này không còn chỗ nào. Bỏ ca so góc vì vải nay ngả xuống áp vào mặt đùi nên góc xương vải được nhỏ hơn góc đùi.
 - `[HA-03]` ải 1 (Playwright) đỏ trên CI: rễ chân Mộc Tinh cắm 41 cm, quá mốc 36 cm. Bản trên `main` cũng lún như vậy (tới 51 cm lúc chuyển giai đoạn), chỉ lộ khi phép đo rơi đúng 1–2 khung hình đầu lúc đổi từ tư thế khuỵu về đứng. Giữ nguyên mốc, sửa động tác, thêm Mộc Tinh và các động tác `f`, `hit`, `open` vào ca đo từng động tác để lần nào cũng bắt được.

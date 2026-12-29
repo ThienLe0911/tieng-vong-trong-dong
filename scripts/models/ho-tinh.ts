@@ -64,7 +64,7 @@ export function buildHoTinh(id: string): Sculpt {
   }
 
   // Gấu váy có năm vạt mềm đi chậm hơn chân.
-  f.hem([0.75, -0.75, 2.1, PI, -2.1], [0.15, 0.13], 0.12, [0.72, 0.2], 0.9, 8);
+  f.hem([0, 1.1, -1.1, 2.1, -2.1, PI], [0.15, 0.13], 0.12, [0.72, 0.2], 0.9, 8);
 
   // ---------- Tay: áo phượng rộng, bàn tay lông sẫm, vuốt ngà ----------
   for (const [n, s] of SIDES) {

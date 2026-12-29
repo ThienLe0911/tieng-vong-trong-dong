@@ -16,6 +16,7 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] CHG-09: tách bộ phát của An thành phần chung cho mọi cơ thể (`walker.ts`), hoạt ảnh An không đổi
 - [x] CHG-09: Mộc Tinh, Hồ Tinh, Vô Thanh, Giáp Đồng, Ngư Tinh, Màn Câm
 - [x] CHG-09: Ma Rễ, Lính Vỏ Ốc, Tượng Đất, Bóng Cáo, Nấm Câm
+- [x] CHG-09: váy Hồ Tinh và Vô Thanh phủ theo chân
 - [x] CHG-09: bỏ chuyển động bằng code cũ của Ngư Tinh, Màn Câm và Nấm Câm (chỉ giữ chớp sáng của nấm)
 - [x] Manifest, nạp model, khối thay thế khi hỏng file
 - [x] Sáu bối cảnh

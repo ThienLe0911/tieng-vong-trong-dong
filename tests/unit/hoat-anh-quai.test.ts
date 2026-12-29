@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { PLAYS } from '../../src/render/beat.ts';
 import { FRAMES, bodyOf } from '../../src/render/beasts.ts';
 import { STEP, type BossId, type EnemyKind } from '../../src/core/data/balance.ts';
-import { BOSS_IDS, bossStory, bossTakes, bossWalk, enemyTake, grounded, inside, jolts, landing, lowest, points, puppet, type Puppet, type Take } from './do-quai.ts';
+import { BOSS_IDS, bare, bossStory, bossTakes, bossWalk, enemyTake, grounded, inside, jolts, landing, lowest, points, puppet, type Puppet, type Take } from './do-quai.ts';
 
 const DIR = 'public/models/';
 const KINDS: EnemyKind[] = ['ma-re', 'nam-cam', 'bong-cao', 'linh-vo-oc', 'tuong-dat'];
@@ -294,4 +294,21 @@ describe('nam-cam', () => {
 it('[HA-27] đủ 11 con được đo', () => {
   expect(Object.keys(B).sort()).toEqual([...ALL].sort());
   expect(Object.keys(FRAMES).sort()).toEqual([...ALL].sort());
+});
+
+describe.each([['ho-tinh', /nc-vai/], ['vo-thanh', /nc-voan/]] as const)('%s', (id, cloth) => {
+  it('[HA-32] ống chân nằm trong lòng váy lúc đi và ra đòn, không thò ra ngoài mặt vải', async () => {
+    const p = await puppet(`${DIR}${id}.glb`, (r, f) => bodyOf(id, r, f), true);
+    const open = bare(p, cloth);
+    let seen = 0;
+    const out: string[] = [];
+    for (const take of [bossWalk(id), ...bossTakes(id), bossStory(id)]) p.roll(take, (f, i) => {
+      // Gục xuống đất thì váy xòe ra, không tính.
+      if (i % 4 || f.anim.name === 'die') return;
+      seen++;
+      if (open() > 2) out.push(`${take.name} ${f.anim.name} ${f.t.toFixed(2)}`);
+    });
+    // Còn chừa vài khung hình lúc vọt đi: vải chậm hơn chân một nhịp.
+    expect(out.length / seen, out.slice(0, 9).join('; ')).toBeLessThan(0.01);
+  });
 });

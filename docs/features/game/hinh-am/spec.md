@@ -65,7 +65,7 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-29. Dáng đòn khớp vùng đỏ: cú vung chạm đích lệch không quá 0,08 giây (dưới 5 khung hình) so với lúc luật chơi tính trúng, với mọi đòn cận chiến và mọi lần trúng của đòn liên hoàn. Trong 60% đầu của thời gian lấy đà, có bộ phận đã rời dáng đứng hơn 12% chiều cao. Nấm Câm không vung: nó phồng dần từng nấc và to nhất đúng lúc nổ (CHG-09).
 - HA-30. Ngư Tinh, Màn Câm, Nấm Câm không có chân: thân uốn liền mạch theo sóng chạy dọc các đốt; Nấm Câm nảy có nén lúc chạm đất và giãn lúc bay, thể tích thay đổi không quá 15% (CHG-09).
 - HA-31. Phần mềm của 11 con (rễ, lá, đuôi, tóc, vải, râu, vây, giáp treo) đung đưa bằng lò xo tắt dần: có góc tối đa, dừng thì lắng, không vỡ khi khung hình tụt, khi tạm dừng hay khi đổi chỗ đột ngột (CHG-09).
-- HA-32. Đo trên lưới đã biến dạng trong trận thật: không đỉnh nào chìm dưới đất quá mốc HA-03; tay, vũ khí và đuôi không cắm vào thân sâu hơn lúc đứng yên quá 6% chiều cao của con đó (CHG-09).
+- HA-32. Đo trên lưới đã biến dạng trong trận thật: không đỉnh nào chìm dưới đất quá mốc HA-03; tay, vũ khí và đuôi không cắm vào thân sâu hơn lúc đứng yên quá 6% chiều cao của con đó; ống chân Hồ Tinh và Vô Thanh nằm trong lòng váy lúc đi và ra đòn (CHG-09).
 
 ## Out Of Scope
 Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ) và quái. Hoạt ảnh mới cho Đốm, Cụ Trầm lúc thường, Ngân, dân làng và hình nộm (CHG-09). Khớp miệng theo từng âm vị, vì game không có giọng đọc.

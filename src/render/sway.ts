@@ -19,6 +19,8 @@ export interface Strand {
   led?: boolean;
   /** Đầu đốt không được vào trong các khối này. */
   off?: readonly Capsule[];
+  /** Tấm váy: luôn nằm phía ngoài các khối `off` theo hướng chỗ gắn của nó quanh hông, chân bước tới đâu vải phủ tới đó. */
+  wrap?: boolean;
   /** Gấu vải không chìm xuống đất: đầu đốt cao hơn mặt đất ít nhất chừng này, thiếu chỗ thì xoè ra ngoài. */
   floor?: number;
 }
@@ -122,13 +124,14 @@ export class Sway {
         dir.copy(want).applyQuaternion(q);
       }
       if (l.walls.length || l.floor !== undefined) {
-        this.shove(l);
+        if (l.wrap) this.cover(l);
+        else this.shove(l);
         if (l.floor !== undefined) this.spread(l, ground + l.floor * size);
         // Bị đùi hất thì đi nhanh nhưng không nhảy cóc.
         q.copy(pq).invert();
         dir.applyQuaternion(q);
         const far = this.fresh ? 0 : dir.angleTo(l.lay);
-        const most = 12 * dt;
+        const most = (l.wrap ? 7.4 : 12) * dt;
         if (far > most) dir.applyQuaternion(back.setFromAxisAngle(was.crossVectors(dir, l.lay).normalize(), far - most));
         l.lay.copy(dir);
         dir.applyQuaternion(pq);
@@ -155,6 +158,29 @@ export class Sway {
     dir.set(wa.x, low, wa.z);
     // Nằm trên đất thì ma sát hãm lại.
     l.vel.multiplyScalar(0.6).setY(Math.max(0, l.vel.y));
+  }
+
+  /** Ngả tấm váy ra ngoài cho tới khi mọi chỗ của chân nằm phía trong nó. */
+  private cover(l: Link) {
+    const n = wa.set(l.node.position.x, 0, l.node.position.z).applyQuaternion(pq).setY(0).normalize();
+    let need = -Infinity;
+    for (const w of l.walls) for (const f of [0.25, 0.5, 0.75, 1]) {
+      wb.copy(w.a).lerp(w.b, f).applyMatrix4(w.node.matrixWorld).sub(o);
+      const deep = -wb.y;
+      if (deep < 0.12) continue;
+      const far = wb.dot(n);
+      // Chân lệch hẳn sang bên thì để tấm bên cạnh lo.
+      const beside = Math.sqrt(Math.max(0, wb.x * wb.x + wb.z * wb.z - far * far));
+      const k = 1 - THREE.MathUtils.smoothstep(beside, w.r * 1.5, w.r * 1.5 + 0.16);
+      if (k > 0) need = Math.max(need, THREE.MathUtils.lerp(-0.4, (far + w.r) / deep, k));
+    }
+    const down = Math.max(0.2, -dir.y);
+    const out = dir.x * n.x + dir.z * n.z;
+    const least = Math.min(need, 1.4) * down;
+    if (out >= least) return;
+    dir.addScaledVector(n, least - out).normalize();
+    // Vải bị ống chân giữ lại thì hết đà.
+    l.vel.addScaledVector(n, Math.max(0, -l.vel.dot(n)) * 0.7);
   }
 
   /** Đẩy đốt ra khỏi các khối; đốt đi từ `o` theo `dir`. */

@@ -358,3 +358,37 @@ export function landing(path: { t: number; p: THREE.Vector3 }[], hit: number, be
   const stop = v.slice(top.i).find((q) => q.v < top.v * rest);
   return { speed: top.v, off: stop?.t ?? Infinity };
 }
+
+/**
+ * Nửa trên ống chân có nằm trong lòng váy không: từ trục ống chân nhìn ngang ra 12 hướng, đếm số hướng không gặp vải.
+ * Trả về số hướng hở nhiều nhất trong các chỗ đo.
+ */
+export function bare(p: Puppet, cloth: RegExp) {
+  const list = p.meshes.filter((m) => cloth.test((m.material as THREE.Material).name)).map((m) => ({ m, ix: m.geometry.index!, at: Array.from({ length: m.geometry.attributes['position']!.count }, () => new V()) }));
+  const legs = (['L', 'R'] as const).map((s) => [p.bone(`shin${s}`), p.bone(`foot${s}`)] as const);
+  const ray = new THREE.Ray();
+  const hit = new V();
+  return () => {
+    for (const c of list) c.at.forEach((v, i) => c.m.getVertexPosition(i, v).applyMatrix4(c.m.matrixWorld));
+    let worst = 0;
+    for (const [knee, foot] of legs) for (const f of [0.1, 0.3, 0.5]) {
+      ray.origin.copy(knee.getWorldPosition(new V())).lerp(foot.getWorldPosition(new V()), f);
+      const { y } = ray.origin;
+      const near = list.flatMap(({ ix, at }) => {
+        const out: [THREE.Vector3, THREE.Vector3, THREE.Vector3][] = [];
+        for (let k = 0; k < ix.count; k += 3) {
+          const [a, b, c] = [at[ix.getX(k)]!, at[ix.getX(k + 1)]!, at[ix.getX(k + 2)]!];
+          if (Math.min(a.y, b.y, c.y) <= y && Math.max(a.y, b.y, c.y) >= y) out.push([a, b, c]);
+        }
+        return out;
+      });
+      let open = 0;
+      for (let i = 0; i < 12; i++) {
+        ray.direction.set(Math.sin((i / 6) * Math.PI), 0, Math.cos((i / 6) * Math.PI));
+        if (!near.some(([a, b, c]) => ray.intersectTriangle(a, b, c, false, hit))) open++;
+      }
+      worst = Math.max(worst, open);
+    }
+    return worst;
+  };
+}
