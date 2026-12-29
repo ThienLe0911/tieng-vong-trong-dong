@@ -9,6 +9,8 @@ export interface LegSize {
   toe: number;
   /** Nhấc gót nhiều nhất (radian) khi với không tới; bỏ trống là chân người. */
   raise?: number;
+  /** Khớp giữa gập ra sau thay vì ra trước, như chân sau của thú. */
+  hock?: boolean;
 }
 export interface LegPose {
   leg: THREE.Quaternion;
@@ -65,13 +67,14 @@ export function solveLeg(hip: THREE.Vector3, hips: THREE.Quaternion, toe: THREE.
   pole.addScaledVector(d, -pole.dot(d)).normalize();
   const a = Math.acos(THREE.MathUtils.clamp((z.thigh ** 2 + D * D - z.shin ** 2) / (2 * z.thigh * D), -1, 1));
   const knee = Math.PI - Math.acos(THREE.MathUtils.clamp((z.thigh ** 2 + z.shin ** 2 - D * D) / (2 * z.thigh * z.shin), -1, 1));
-  thigh.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pole, Math.sin(a));
+  const fold = z.hock ? -1 : 1;
+  thigh.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pole, Math.sin(a) * fold);
   Y.copy(thigh).negate();
   Z.copy(pole).addScaledVector(Y, -pole.dot(Y)).normalize();
   X.crossVectors(Y, Z);
   q.setFromRotationMatrix(M.makeBasis(X, Y, Z));
   out.leg.copy(inv.copy(hips).invert()).multiply(q);
-  out.shin.setFromAxisAngle(RIGHT, knee);
+  out.shin.setFromAxisAngle(RIGHT, knee * fold);
   inv.copy(q).multiply(out.shin).invert();
   footTurn(yaw, pitch, q);
   out.foot.copy(inv).multiply(q);

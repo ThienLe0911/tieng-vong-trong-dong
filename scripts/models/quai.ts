@@ -1,8 +1,9 @@
 /** Năm loại quái: mỗi con một bóng dáng riêng để nhận ra ngay từ xa. */
 import { HUMAN, humanBones } from './human.ts';
 import { Figure, PI, SIDES, TAU, arr, curve, vec, wide, type Paint } from './people.ts';
+import { caoClips } from './cao-dong-tac.ts';
 import { maClips, tuongClips, vocClips } from './quai-dong-tac.ts';
-import { keys, sin, type Pose, type V3 } from './rig.ts';
+import type { Pose, V3 } from './rig.ts';
 import { Sculpt, bump, mix, noise, rand, smooth, type Key, type Tone, type Vert, type Weights } from './sculpt.ts';
 
 type P3 = ReturnType<typeof vec>;
@@ -162,16 +163,20 @@ export function buildBongCao(id: string): Sculpt {
   const [INK, FUR, RIM] = ['#0a1220', '#1d3350', '#5b8fb8'];
   const [CY, CY2] = ['#2fb6f0', '#c9f6ff'];
   p.bone('hips', null, [0, 0.56, -0.32]);
-  p.bone('chest', 'hips', [0, 0.03, 0.5]);
-  p.bone('head', 'chest', [0, 0.17, 0.2]);
+  p.bone('spine', 'hips', [0, 0.03, 0.22]);
+  p.bone('chest', 'spine', [0, 0, 0.28]);
+  p.bone('neck', 'chest', [0, 0.06, 0.09]);
+  p.bone('head', 'neck', [0, 0.11, 0.11]);
   p.bone('tail', 'hips', [0, 0.06, -0.14]);
-  p.bone('tip', 'tail', [0, 0.05, -0.36]);
+  p.bone('duoi', 'tail', [0, 0.035, -0.17]);
+  p.bone('tip', 'duoi', [0, 0.02, -0.19]);
   for (const [n, par, x, z] of [['FL', 'chest', 0.11, 0.06], ['FR', 'chest', -0.11, 0.06], ['BL', 'hips', 0.11, -0.02], ['BR', 'hips', -0.11, -0.02]] as const) {
     p.bone(`u${n}`, par, [x, -0.05, z]);
     p.bone(`l${n}`, `u${n}`, [0, -0.25, 0]);
+    p.bone(`foot${n}`, `l${n}`, [0, n[0] === 'B' ? -0.21 : -0.24, 0]);
   }
   const fur = (n: number): Tone => mix(mix(INK, FUR, smooth(-0.8, 0.3, n)), RIM, 0.7 * smooth(0.45, 1.1, n));
-  const bw = (z: number): Weights => { const t = smooth(-0.25, 0.12, z); return [['hips', 1 - t], ['chest', t]]; };
+  const bw = (z: number): Weights => { const [a, b] = [smooth(-0.24, -0.02, z), smooth(0.02, 0.22, z)]; return [['hips', 1 - a], ['spine', a * (1 - b)], ['chest', a * b]]; };
   // Mình thon, ngực sâu, bụng thót.
   p.tube('long', ([[-0.47, 0.6, 0.03, 0.035], [-0.4, 0.6, 0.095, 0.11], [-0.28, 0.605, 0.122, 0.13], [-0.1, 0.625, 0.084, 0.088], [0.08, 0.595, 0.116, 0.145], [0.2, 0.58, 0.132, 0.18], [0.31, 0.62, 0.105, 0.14], [0.4, 0.7, 0.075, 0.095]] as const).map(([z, y, rx, ry]) => ({ p: [0, y, z] as V3, r: [rx, ry] as [number, number], w: bw(z) })), { seg: 14, div: 15, front: [0, 1, 0], group: 'minh', start: 'round', end: 'round', crease: 60, color: (a, v) => fur(0.6 * Math.cos(a) + 0.5 * Math.sin(a * 6 + v * 16) + 0.3 * noise(a * 3, v * 12)), shape: (a, v) => 1 + 0.035 * Math.sin(a * 6 + v * 16) });
   // Bờm bóng tối dựng ngược dọc sống lưng.
@@ -188,14 +193,17 @@ export function buildBongCao(id: string): Sculpt {
   const cut = curve([[-0.1, 0.004, 0.004, 0.004, 0.01], [-0.07, 0.07, 0.07, 0.06, 0.008], [-0.01, 0.096, 0.09, 0.078, 0], [0.05, 0.082, 0.078, 0.07, -0.008], [0.095, 0.05, 0.05, 0.05, -0.02], [0.15, 0.034, 0.03, 0.036, -0.032], [0.215, 0.022, 0.02, 0.024, -0.038], [0.235, 0.004, 0.004, 0.006, -0.036]]);
   const hd = (z: number, t: number, off = 0) => { const [rx, up, dn, yc] = cut(z) as [number, number, number, number]; const c = Math.cos(t); const m = 1 + 0.18 * bump(z, 0.045) * bump(Math.abs(t) - 1.9, 0.4) + 0.12 * bump(z - 0.055, 0.03) * bump(Math.abs(t) - 0.75, 0.25); return vec(C.x + Math.sin(t) * (rx * m + off), C.y + yc + c * ((c > 0 ? up : dn) * m + off), C.z + z); };
   p.grid('long', 18, 14, (u, v) => { const t = u * TAU - PI; const z = wide(v, -0.1, 0.235); return { p: hd(z, t), c: mix(fur(0.5 * Math.cos(t) + 0.4 * Math.sin(t * 5 + z * 60)), INK, 0.8 * smooth(0.12, 0.23, z)), w: HEAD, uv: [t * 0.07, -z] }; }, { group: 'dau', crease: 70 });
-  p.tube('long', [{ p: [0, 0.64, 0.28], r: [0.095, 0.11], w: CHEST }, { p: [0, 0.71, 0.33], r: [0.082, 0.095], w: [['chest', 0.6], ['head', 0.4]] }, { p: [0, 0.785, 0.375], r: [0.075, 0.08], w: HEAD }], { seg: 11, div: 4, color: (a, v) => fur(0.4 * Math.cos(a) + 0.5 * Math.sin(a * 6 + v * 5)), group: 'minh', front: [0, 1, 0] });
+  p.tube('long', [{ p: [0, 0.64, 0.28], r: [0.095, 0.11], w: CHEST }, { p: [0, 0.71, 0.33], r: [0.082, 0.095], w: [['chest', 0.3], ['neck', 0.7]] }, { p: [0, 0.785, 0.375], r: [0.075, 0.08], w: [['neck', 0.4], ['head', 0.6]] }], { seg: 11, div: 4, color: (a, v) => fur(0.4 * Math.cos(a) + 0.5 * Math.sin(a * 6 + v * 5)), group: 'minh', front: [0, 1, 0] });
   for (const s of [1, -1]) {
+    const ear = s > 0 ? 'taiL' : 'taiR';
+    p.bone(ear, 'head', arr(vec(C.x + s * 0.055, C.y + 0.055, C.z - 0.01).sub(p.joint('head'))));
+    p.loose.add(ear);
     // Mắt: vạch xếch sáng, kéo đuôi như vệt lửa.
     const eye = (m: number, off: number, c: Tone, g: number) => { const V = (a: number, q: number): Vert => { const [x, y] = [Math.cos(a) * q, Math.sin(a) * q]; return { p: hd(0.066 - 0.034 * x * m, s * (0.98 - 0.16 * y * m - 0.16 * x * m), off), c, w: HEAD, g }; }; p.faces('long', Array.from({ length: 8 }, (_, i) => { const t: [Vert, Vert, Vert] = [V(0, 0), V((i / 8) * TAU, 1), V(((i + 1) / 8) * TAU, 1)]; return s > 0 ? t : [t[0], t[2], t[1]]; }), { ao: 0, crease: 80 }); };
     eye(1.4, 0.003, '#04070d', 0); eye(1, 0.005, CY, 1); eye(0.5, 0.0065, CY2, 1);
     spike(arr(hd(0.035, s * 0.86, 0)), [s * 0.02, 0.03, -0.11], 0.012, HEAD, CY, '#1a5f8c', 'mat');
     // Tai nhọn cao, lòng tai xanh.
-    for (const [m, off, c0, c1, f] of [[1, -0.004, INK, FUR, true], [0.72, 0.006, '#1f6f9c', '#0c2740', false]] as const) p.grid('long', 4, 5, (u, v) => { const t = u * 2 - 1; const w = 0.045 * m * (1 - v) ** 0.75; return { p: vec(C.x + s * (0.055 + 0.045 * v) + t * w, C.y + 0.055 + v * 0.185 * (0.85 + 0.15 * m) - Math.abs(t) * 0.012, C.z - 0.005 - 0.05 * v - (1 - t * t) * 0.022 * (1 - v) + off), c: mix(c0, c1, v), w: HEAD, uv: [t * 0.04, v * 0.18] }; }, { flip: f, crease: 80, group: 'tai', ao: 0.4 });
+    for (const [m, off, c0, c1, f] of [[1, -0.004, INK, FUR, true], [0.72, 0.006, '#1f6f9c', '#0c2740', false]] as const) p.grid('long', 4, 5, (u, v) => { const t = u * 2 - 1; const w = 0.045 * m * (1 - v) ** 0.75; return { p: vec(C.x + s * (0.055 + 0.045 * v) + t * w, C.y + 0.055 + v * 0.185 * (0.85 + 0.15 * m) - Math.abs(t) * 0.012, C.z - 0.005 - 0.05 * v - (1 - t * t) * 0.022 * (1 - v) + off), c: mix(c0, c1, v), w: [['head', 1 - smooth(0, 0.3, v)], [ear, smooth(0, 0.3, v)]], uv: [t * 0.04, v * 0.18] }; }, { flip: f, crease: 80, group: 'tai', ao: 0.4 });
     // Túm lông má xé gió.
     for (let i = 0; i < 4; i++) { const o = hd(0.0 - i * 0.02, s * (1.45 + i * 0.3), -0.006); spike(arr(o), [s * 0.065, -0.02 - 0.02 * i, -0.09], 0.026, HEAD, FUR, RIM, 'ma'); }
     // Răng nanh hở và mép miệng.
@@ -207,22 +215,22 @@ export function buildBongCao(id: string): Sculpt {
   // ---------- Chân: khuỷu gập, vuốt sáng ----------
   for (const [n, s, back] of [['FL', 1, 0], ['FR', -1, 0], ['BL', 1, 1], ['BR', -1, 1]] as const) {
     const [U, L] = [p.joint(`u${n}`), p.joint(`l${n}`)];
-    const w = (y: number): Weights => { const t = smooth(L.y + 0.04, L.y - 0.04, y); return [[`u${n}`, 1 - t], [`l${n}`, t]]; };
+    const w = (y: number): Weights => { const t = smooth(L.y + 0.04, L.y - 0.04, y); const f = smooth(0.085, 0.045, y); return [[`u${n}`, 1 - t], [`l${n}`, t * (1 - f)], [`foot${n}`, t * f]]; };
     const body: Weights = [[back ? 'hips' : 'chest', 0.55], [`u${n}`, 0.45]];
     const K: Key[] = back
       ? [{ p: [U.x * 0.75, U.y + 0.09, U.z + 0.02], r: [0.05, 0.1], w: body }, { p: [U.x, U.y - 0.02, U.z + 0.03], r: [0.06, 0.1], w: w(U.y) }, { p: [U.x, U.y - 0.15, U.z + 0.045], r: [0.045, 0.062], w: w(U.y - 0.15) }, { p: [U.x, L.y + 0.02, L.z - 0.015], r: [0.032, 0.04], w: w(L.y + 0.02) }, { p: [U.x, L.y - 0.06, L.z - 0.05], r: [0.024, 0.03], w: w(L.y - 0.06) }, { p: [U.x, 0.06, L.z - 0.015], r: [0.022, 0.024], w: w(0.06) }, { p: [U.x, 0.03, L.z + 0.01], r: [0.026, 0.026], w: w(0.03) }]
       : [{ p: [U.x * 0.75, U.y + 0.08, U.z - 0.01], r: [0.05, 0.085], w: body }, { p: [U.x, U.y - 0.04, U.z - 0.02], r: [0.05, 0.07], w: w(U.y) }, { p: [U.x, U.y - 0.17, U.z - 0.025], r: [0.036, 0.045], w: w(U.y - 0.17) }, { p: [U.x, L.y - 0.02, L.z], r: [0.028, 0.03], w: w(L.y - 0.02) }, { p: [U.x, 0.08, L.z + 0.004], r: [0.022, 0.024], w: w(0.08) }, { p: [U.x, 0.03, L.z + 0.015], r: [0.027, 0.027], w: w(0.03) }];
     p.tube('long', K, { seg: 7, div: 11, color: (a, v) => mix(fur(0.3 * Math.cos(a) + 0.4 * Math.sin(a * 4 + v * 12)), INK, smooth(0.45, 0.85, v)), group: `chan${n}`, end: 'round' });
-    p.blob('long', [U.x, 0.026, L.z + 0.032], [0.036, 0.026, 0.052], { color: INK, w: [[`l${n}`, 1]], detail: 1, group: `chan${n}` });
-    for (let i = 0; i < 3; i++) p.tube('long', [{ p: [U.x + (i - 1) * 0.02, 0.026, L.z + 0.07], r: 0.007 }, { p: [U.x + (i - 1) * 0.024, 0.006, L.z + 0.105], r: 0.001 }], { seg: 4, div: 1, w: [[`l${n}`, 1]], color: CY2, glow: () => 0.6, ao: 0 });
+    p.blob('long', [U.x, 0.026, L.z + 0.032], [0.036, 0.026, 0.052], { color: INK, w: [[`foot${n}`, 1]], detail: 1, group: `chan${n}` });
+    for (let i = 0; i < 3; i++) p.tube('long', [{ p: [U.x + (i - 1) * 0.02, 0.026, L.z + 0.07], r: 0.007 }, { p: [U.x + (i - 1) * 0.024, 0.006, L.z + 0.105], r: 0.001 }], { seg: 4, div: 1, w: [[`foot${n}`, 1]], color: CY2, glow: () => 0.6, ao: 0 });
     // Khói bóng bay ra sau khuỷu.
     spike([U.x + s * 0.01, L.y + 0.02, L.z - 0.03], [s * 0.015, 0.03, -0.12], 0.022, w(L.y), INK, '#2f6690', 'khuyu');
   }
 
   // ---------- Đuôi: lông đen bốc thành lửa xanh ----------
   const T = p.joint('tail');
-  const Q = p.joint('tip');
-  const tw = (z: number): Weights => { const t = smooth(Q.z + 0.1, Q.z - 0.06, z); return [['tail', 1 - t], ['tip', t]]; };
+  const [Q1, Q2] = [p.joint('duoi'), p.joint('tip')];
+  const tw = (z: number): Weights => { const [a, t] = [smooth(Q1.z + 0.08, Q1.z - 0.05, z), smooth(Q2.z + 0.08, Q2.z - 0.06, z)]; return [['tail', 1 - a], ['duoi', a * (1 - t)], ['tip', a * t]]; };
   const ax = (t: number): V3 => [0, wide(t, T.y, T.y + 0.1) + 0.05 * Math.sin(t * PI * 1.2), T.z + 0.04 - t * 0.72];
   p.tube('long', [0, 0.15, 0.35, 0.55, 0.72, 0.85].map((t, i) => { const q = ax(t); return { p: q, r: [0.035, 0.068, 0.095, 0.088, 0.055, 0.01][i]!, w: tw(q[2]) }; }), { seg: 9, div: 9, front: [0, 1, 0], group: 'duoi', color: (a, v) => mix(fur(0.5 * Math.cos(a) + 0.5 * Math.sin(a * 5 + v * 9)), CY, 0.8 * smooth(0.55, 0.95, v)), glow: (_, v) => 0.6 * smooth(0.55, 0.95, v), shape: (a, v) => 1 + 0.07 * Math.sin(a * 5 + v * 9) });
   const flame = (lo: number, hi: number, r: number, seg: number, div: number, c0: Tone, c1: Tone, dx: number, dy: number, salt: number) => p.grid('lua', seg, div, (u, v) => { const a = u * TAU; const m = ax(wide(v, lo, hi)); const k = r * Math.sin(Math.min(1, v * 1.35 + 0.2) * PI * 0.62) * (1 - v ** 2.2) * (1 + 0.2 * Math.sin(a * 3 + v * 6)) + 0.002; return { p: vec(m[0] + Math.sin(a) * k + dx * v * v, m[1] + Math.cos(a) * k + dy * v * v, m[2]), c: mix(c0, c1, v), w: tw(m[2]), g: 1, uv: [u + salt, 1 - v] }; }, { ao: 0, group: `lua${salt}` });
@@ -230,17 +238,7 @@ export function buildBongCao(id: string): Sculpt {
   flame(0.45, 0.98, 0.06, 5, 5, '#6fdcff', CY2, 0, 0.03, 2);
   for (const s of [1, -1]) flame(0.3, 0.86, 0.055, 5, 5, '#124a78', CY, s * 0.12, 0.09, 3 + s);
 
-  // ---------- Động tác: giữ nguyên như bản cũ ----------
-  const leg = (f: number, k: number, kf = 0, kb = 0): Pose => ({ uFL: [f, 0, 0], uFR: [f, 0, 0], uBL: [k, 0, 0], uBR: [k, 0, 0], lFL: [kf, 0, 0], lFR: [kf, 0, 0], lBL: [kb, 0, 0], lBR: [kb, 0, 0] });
-  p.clip('idle', 1.8, (t) => ({ chest: [0.03 * sin(t), 0, 0], head: [-0.05 * sin(t), 0.15 * sin(t, 1, 0.2), 0], tail: [0.3, 0.35 * sin(t), 0], tip: [0.2, 0.3 * sin(t, 1, -0.15), 0], $root: [0, 0.008 * sin(t), 0] }));
-  // Phi sát đất: lúc cả bốn chân rời đất cũng không cao quá 18 cm.
-  p.clip('run', 0.42, (t) => {
-    const s = sin(t);
-    return { ...leg(-0.85 * s, 0.85 * sin(t, 1, 0.1), 0.6 + 0.5 * sin(t, 1, 0.25), -0.5 + 0.4 * sin(t, 1, 0.35)), hips: [0.16 * s, 0, 0], chest: [-0.25 * s, 0, 0], head: [0.1 * s, 0, 0], tail: [0.15 + 0.2 * s, 0, 0], tip: [0.2 * sin(t, 1, -0.2), 0, 0], $root: [0, 0.04 * sin(t, 1, 0.1) - 0.01 - 0.05 * Math.max(0, sin(t, 1, -0.45)) ** 4, 0] };
-  });
-  p.clip('attack', 0.77, keys({ tail: [0.3, 0, 0] }, [[0, {}], [0.32, { ...leg(-0.5, -0.9, 0.9, 1.1), hips: [0.12, 0, 0], head: [-0.2, 0, 0], tail: [0.8, 0, 0], $root: [0, -0.16, -0.1] }], [0.55, { ...leg(-1.4, 0.9, 0.2, -0.2), hips: [-0.25, 0, 0], head: [-0.3, 0, 0], $root: [0, 0.18, 0.1] }], [0.75, { ...leg(-0.4, 0.2, 0.4), head: [0.4, 0, 0] }], [1, {}]]));
-  p.clip('hit', 0.3, keys({}, [[0, {}], [0.35, { hips: [-0.25, 0.3, 0], head: [-0.4, 0.4, 0], tail: [-0.4, 0, 0] }], [1, {}]]));
-  p.clip('spawn', 0.8, keys({}, [[0, { ...leg(-1.2, -1.2, 1.8, 1.6), head: [0.6, 0, 0], $root: [0, -0.36, 0] }], [0.8, { head: [-0.5, 0, 0] }], [1, {}]]));
+  caoClips(p);
   return p;
 }
 

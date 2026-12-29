@@ -34,6 +34,8 @@ const B: Record<string, Beast> = {
   // Hai bàn tay dài.
   'man-cam': { tips: both('tay', 0, -1, 0.6), blows: /./, torso: ['than', 'nguc'], limbs: /^(tay|ngon)/ },
   'ma-re': { tips: both('hand', 0, -0.25, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
+  // Mõm và hai chân trước.
+  'bong-cao': { tips: [['head', [0, 0, 0.3]], ['footFL', [0, 0, 0.05]], ['footFR', [0, 0, 0.05]]], blows: /./, torso: ['hips', 'spine', 'chest'], limbs: /^(l[FB]|foot|tip)/ },
   // Mũi giáo.
   'linh-vo-oc': { tips: [['handR', [0, 0, 1.3]]], blows: /./, torso: TRUNK, limbs: /^(foreR|handR)/ },
   'tuong-dat': { tips: both('hand', 0, -0.25, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
@@ -95,7 +97,10 @@ describe.each(Object.keys(B))('%s', (id) => {
         else j.look(`${take.name} ${f.anim.name} ${f.t.toFixed(2)}`);
       });
     }
-    for (const [bone, [v, at]] of Object.entries(j.jerk)) expect(v, `${bone} ở ${at}`).toBeLessThan(0.25);
+    // Thú bốn chân phi nước đại 0,42 giây một vòng: riêng khớp chân, mức đổi tốc tự nhiên tăng theo bình phương nhịp chân so với nhịp 0,6 giây.
+    const legs = new Set(F.legs.flatMap((l) => l.bones));
+    const quick = F.legs.length > 2 ? (0.6 / F.steps.cycle[1]) ** 2 : 1;
+    for (const [bone, [v, at]] of Object.entries(j.jerk)) expect(v, `${bone} ở ${at}`).toBeLessThan(0.25 * (legs.has(bone) ? quick : 1));
   });
 
   it('[HA-29] cú vung chạm đích đúng lúc luật chơi tính trúng', () => {
@@ -162,6 +167,11 @@ describe.each(Object.keys(B))('%s', (id) => {
       expect(lowest(p, /lua|bong/), `${take.name} ${f.anim.name} ${f.t.toFixed(2)}`).toBeGreaterThan(-0.04 - 0.05 * h);
     });
   });
+  it('[HA-31] đốt lò xo có góc đích đều được đặt lại mỗi khung hình, không cộng dồn', () => {
+    const posed = new Set(p.find('idle')!.tracks.map((t) => t.name.split('.')[0]));
+    expect(FRAMES[id]!.strands.filter((s) => s.led && !posed.has(s.bone)).map((s) => s.bone)).toEqual([]);
+  });
+
   it('[HA-32] tay, vũ khí và đuôi không cắm vào thân', () => {
     const body = inside(p, beast.torso, p.height * 0.02);
     const skin = points(p, beast.limbs, 0.8, 3);

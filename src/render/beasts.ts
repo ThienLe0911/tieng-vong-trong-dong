@@ -248,6 +248,31 @@ export const FRAMES: Record<string, Frame> = {
     ],
     beat: (name, dur, clip) => beatOf('tuong-dat', name, dur, clip.duration),
   },
+  // Bốn chân, phi nước đại: hai chân sau đạp gần như cùng lúc, nửa vòng sau tới hai chân trước.
+  'bong-cao': {
+    ...BIPED,
+    k: 0.6,
+    legs: ([['BL', 1, 0], ['BR', -1, 0.12], ['FL', 1, 0.5], ['FR', -1, 0.62]] as const).map(([n, side, beat]): LegSpec => ({
+      bones: [`u${n}`, `l${n}`, `foot${n}`], side, beat, wide: 0.085, fore: n[0] === 'B' ? -0.32 : 0.24, sole: { ankle: 0.05, toe: 0.07, raise: 0.4, hock: n[0] === 'B' },
+    })),
+    speed: { walk: 1.5, run: 5.4 },
+    steps: { cycle: [0.6, 0.42], speed: [1, 5.4], reach: [0.3, 0.4], duty: 0.5 },
+    high: [0.05, 0.05],
+    hipTurn: 0,
+    roll: 0.2,
+    carry: 0.8,
+    stretch: 0.85,
+    step: 0.16,
+    settle: 0.7,
+    leap: 1.1,
+    strands: [
+      { bone: 'tail', tip: [0, 0.03, -0.17], k: 120, c: 22, wind: 0.8, hang: 0, max: 0.4, fast: 8, led: true },
+      { bone: 'duoi', tip: [0, 0.02, -0.19], k: 85, c: 19, wind: 1, hang: 0, max: 0.4, fast: 8, led: true },
+      { bone: 'tip', tip: [0, 0.05, -0.3], k: 60, c: 17, wind: 1.2, hang: 0, max: 0.45, fast: 8, led: true },
+      { bone: 'taiL', tip: [0.04, 0.17, -0.04], k: 300, c: 26, wind: 0.8, hang: 0, max: 0.45 },
+      { bone: 'taiR', tip: [-0.04, 0.17, -0.04], k: 300, c: 26, wind: 0.8, hang: 0, max: 0.45 },
+    ],
+  },
 };
 
 /** Bộ phát động tác của một boss hay quái. */

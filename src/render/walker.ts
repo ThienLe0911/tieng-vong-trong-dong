@@ -19,7 +19,7 @@ export interface LegSpec {
   /** Chạm đất sớm hơn đầu vòng bao nhiêu phần vòng. */
   beat: number;
   /** Cổ chân cao hơn đế, mũi trước cổ chân, và nhấc gót nhiều nhất bao nhiêu (radian). */
-  sole: { ankle: number; toe: number; raise?: number };
+  sole: { ankle: number; toe: number; raise?: number; hock?: boolean };
   /** Hai bàn chân cách nhau bao nhiêu khi đi (tính từ giữa), và lệch trước sau so với khớp háng. */
   wide: number;
   fore?: number;
@@ -60,6 +60,8 @@ export interface Frame {
   high: readonly [number, number];
   /** Lúc sắp chạm đất bàn chân đã đứng yên so với mặt đất chưa: 1 là đứng hẳn, 0 là còn bay theo người. */
   settle: number;
+  /** Lúc rời đất bàn chân còn văng ra sau bao nhiêu phần đà: bỏ trống là 1; con chân ngắn chạy nhanh phải thu chân về sớm. */
+  carry?: number;
   /** Bước đặt lại chân mất bao lâu. */
   step: number;
   /** Động tác mà chân được đi riêng khi có lệnh di chuyển. */
@@ -121,6 +123,10 @@ interface Foot {
   soft: number;
   /** Chỗ chân trong động tác ở khung hình trước, so với người. */
   aim: THREE.Vector3;
+  /** Chỗ chân so với người ở khung hình trước, đang bay nhanh bao nhiêu, và đà mang vào bước đặt lại. */
+  rel: THREE.Vector3;
+  fly: THREE.Vector3;
+  drive: THREE.Vector3;
 }
 
 const V = () => new THREE.Vector3();
@@ -181,6 +187,8 @@ export class Walker implements Rig {
   private feet: Foot[];
   private sway: Sway;
   private restY: number;
+  /** Gốc xương lúc nghỉ nằm lệch trước sau bao nhiêu (thú bốn chân có gốc ở hông sau). */
+  private restZ = 0;
   private waves: { at: number; gain: number }[];
 
   constructor(root: THREE.Object3D, find: Find, frame: Frame) {
@@ -204,10 +212,11 @@ export class Walker implements Rig {
       const [leg, shin, foot] = spec.bones.map((n) => this.bones[n]!) as [THREE.Object3D, THREE.Object3D, THREE.Object3D];
       const chain: string[] = [];
       for (let o = leg.parent; o && this.names.has(o.name); o = o.parent) chain.unshift(o.name);
-      return { spec, chain, size: { thigh: -shin.position.y, shin: -foot.position.y, ...spec.sole }, at: V(), yaw: 0, pitch: 0, mode: 'down', from: V(), u0: 0, pitch0: 0, fall: 0, yaw0: 0, t: 0, shown: 0, soft: 0, aim: V() };
+      return { spec, chain, size: { thigh: -shin.position.y, shin: -foot.position.y, ...spec.sole }, at: V(), yaw: 0, pitch: 0, mode: 'down', from: V(), u0: 0, pitch0: 0, fall: 0, yaw0: 0, t: 0, shown: 0, soft: 0, aim: V(), rel: V(), fly: V(), drive: V() };
     });
     this.sway = new Sway(root, frame.strands);
     this.restY = rest.y;
+    this.restZ = rest.z;
     this.waves = (frame.wave ?? []).map(() => ({ at: 0, gain: 1 }));
     this.play('idle', 0, 0);
   }
@@ -539,7 +548,8 @@ export class Walker implements Rig {
       const reach = (Z.thigh + Z.shin) * (F.stretch ?? (F.glide ? 0.945 : 0.995));
       const raise = Z.raise ?? 1.15;
       const heel = f.pitch;
-      const settled = this.feet.every((o) => o === f || o.mode === 'down');
+      // Hai chân thì đổi từng chân một; bốn chân thì được nhấc hai chân cùng lúc.
+      const settled = this.feet.filter((o) => o !== f && o.mode !== 'down').length < this.feet.length / 2;
       if (walk) {
         // Vừa hiện ra đã đi: hai chân bắt đầu từ ngay dưới người.
         if (!this.started) f.at.set(f.spec.wide * f.spec.side, 0, f.spec.fore ?? 0).applyAxisAngle(UP, this.yaw).add(this.pos);
@@ -548,8 +558,8 @@ export class Walker implements Rig {
         const mid = centre(ahead) * K + (f.spec.fore ?? 0);
         // Chỗ chân sẽ đáp, so với người.
         const land = a1.set(Math.cos(hipYaw), 0, -Math.sin(hipYaw)).multiplyScalar(f.spec.wide * f.spec.side).addScaledVector(toward, g.step / 2);
-        land.x += Math.sin(hipYaw) * mid + (this.out.at.x * Math.cos(this.yaw) + this.out.at.z * Math.sin(this.yaw));
-        land.z += Math.cos(hipYaw) * mid + (this.out.at.z * Math.cos(this.yaw) - this.out.at.x * Math.sin(this.yaw));
+        land.x += Math.sin(hipYaw) * mid + (this.out.at.x * Math.cos(this.yaw) + (this.out.at.z - this.restZ) * Math.sin(this.yaw));
+        land.z += Math.cos(hipYaw) * mid + ((this.out.at.z - this.restZ) * Math.cos(this.yaw) - this.out.at.x * Math.sin(this.yaw));
         if (f.mode === 'down') {
           f.at.addScaledVector(this.tread, -dt);
           const s = Math.min(1, ph / g.duty);
@@ -569,7 +579,8 @@ export class Walker implements Rig {
             const u = clamp((ph - f.u0) / Math.max(0.05, 1 - f.u0), 0, 1);
             const back = -speed * g.cycle * (1 - f.u0) * F.settle;
             const end = back * (1 + (1 - F.settle) * (1 - ahead));
-            f.at.set(swing(u, f.from.x, land.x, back * toward.x, end * toward.x), 0, swing(u, f.from.z, land.z, back * toward.z, end * toward.z)).add(this.pos);
+            const off = back * (F.carry ?? 1);
+            f.at.set(swing(u, f.from.x, land.x, off * toward.x, end * toward.x), 0, swing(u, f.from.z, land.z, off * toward.z, end * toward.z)).add(this.pos);
             const high = F.high[0] + F.high[1] * Math.min(1, speed / F.speed.run) * (0.6 + 0.4 * Math.max(0, ahead));
             f.pitch = f.pitch0 + (pitchUp(u, f.pitch0, ahead, push) - f.pitch0) * roll + (roll < 1 ? -f.pitch0 * (1 - roll) * THREE.MathUtils.smoothstep(u, 0, 0.8) : 0);
             f.at.y = ground + lift(u, high, ahead) * (F.glide ? THREE.MathUtils.smoothstep(u, -0.1, 0.22) : 1) + f.from.y * (1 - THREE.MathUtils.smoothstep(u, 0, 0.6)) + Math.max(0, Math.sin(-f.pitch)) * (Z.toe + 0.055 * K);
@@ -638,7 +649,7 @@ export class Walker implements Rig {
             f.t += dt / (this.swinging ? F.step * (0.13 / 0.19) : F.step);
             const u = Math.min(1, f.t);
             const e = u * u * (3 - 2 * u);
-            f.at.set(f.from.x + this.pos.x, 0, f.from.z + this.pos.z).lerp(target, e);
+            f.at.set(f.from.x + this.pos.x, 0, f.from.z + this.pos.z).lerp(target, e).addScaledVector(f.drive, u * (1 - u) * (1 - u));
             f.at.y = ground + f.from.y * (1 - e) + high * e + 0.07 * K * Math.sin(Math.PI * u) ** (F.glide ? 1.7 : 1);
             f.pitch = f.pitch0 + (pitch - f.pitch0) * e;
             f.yaw = f.yaw0 + wrap(yaw - f.yaw0) * e;
@@ -648,6 +659,9 @@ export class Walker implements Rig {
         }
       }
       if (dt > 0) f.fall = snap ? 0 : (f.pitch - heel) / dt;
+      a0.copy(f.at).sub(this.pos);
+      if (dt > 0 && !snap) f.fly.copy(a0).sub(f.rel).setY(0).divideScalar(dt);
+      f.rel.copy(a0);
     }
     if (free) {
       this.sink = 0;
@@ -687,6 +701,9 @@ export class Walker implements Rig {
   private goal = V();
 
   private liftOff(f: Foot, mode: 'run' | 'step' | 'clip', ph: number) {
+    // Đang vung chân mà dừng thì bàn chân còn bay tiếp một đoạn theo đà rồi mới đặt xuống.
+    if (this.frame.glide && mode === 'step' && f.mode === 'run') f.drive.copy(f.fly).multiplyScalar(this.frame.step * 0.25);
+    else f.drive.set(0, 0, 0);
     f.mode = mode;
     f.u0 = ph;
     f.t = 0;
