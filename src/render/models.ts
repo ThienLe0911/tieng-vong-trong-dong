@@ -72,10 +72,9 @@ export interface Tint {
   uRim: { value: THREE.Color };
   uGhost: { value: number };
   uFlap: { value: number };
-  uWave: { value: THREE.Vector3 };
   uTime: { value: number };
 }
-const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.Color(0x9fb4c8) }, uGhost: { value: 0 }, uFlap: { value: 0 }, uWave: { value: new THREE.Vector3() }, uTime: { value: 0 } });
+const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.Color(0x9fb4c8) }, uGhost: { value: 0 }, uFlap: { value: 0 }, uTime: { value: 0 } });
 
 /** Vật liệu nhân vật: Lambert cộng viền sáng, chớp trắng khi trúng đòn, và uốn đỉnh cho cánh, thân cá. */
 function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
@@ -396,7 +395,7 @@ export class ActorView {
     this.tint.uTime.value = this.time;
     this.tint.uFlash.value = Math.max(0, this.tint.uFlash.value - dt * 7);
     this.rig?.update(dt);
-    if (this.motion) MOTIONS[this.motion](this, dt);
+    if (this.motion) MOTIONS[this.motion](this);
     this.face(dt);
   }
 

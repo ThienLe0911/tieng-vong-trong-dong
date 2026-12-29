@@ -133,6 +133,31 @@ describe.each(Object.keys(B))('%s', (id) => {
     }
   });
 
+  it('[HA-29] lấy đà thấy rõ từ 60% đầu của thời gian báo trước', () => {
+    const loose = new Set(F.strands.map((s) => s.bone));
+    const main = p.names.filter((n) => !loose.has(n));
+    const pose = () => main.map((n) => p.world.worldToLocal(p.bone(n).getWorldPosition(new THREE.Vector3())));
+    let seen = 0;
+    for (const take of list) {
+      const h = take.hits[0];
+      if (!h) continue;
+      const now = take.frames.findLast((f) => f.t < h.t + STEP / 2)!.anim;
+      const begun = take.frames.find((f) => f.anim.seq === now.seq && f.anim.name === now.name)!.t;
+      // Đòn nối ngay sau một động tác lấy đà khác thì đo ở động tác đó.
+      if (h.t - begun < 0.3) continue;
+      // Dáng đứng thở trước đó một giây làm mốc.
+      let rest: THREE.Vector3[] | null = null;
+      let far = 0;
+      p.roll(take, (f) => {
+        if (f.anim.name === 'idle' || f.anim.name === 'run' || !rest) rest = f.t < begun ? pose() : rest;
+        if (rest && f.t >= begun && f.t <= begun + 0.6 * (h.t - begun)) far = Math.max(...pose().map((q, i) => q.distanceTo(rest![i]!)));
+      });
+      expect(far / p.height, `${take.name} ${now.name}`).toBeGreaterThan(0.12);
+      seen++;
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it('[HA-31] phần mềm có góc tối đa, dừng thì lắng, khung hình tụt cũng không vỡ', () => {
     expect(F.strands.length).toBeGreaterThan(0);
     for (const s of F.strands) expect(p.names, s.bone).toContain(s.bone);
@@ -193,6 +218,29 @@ describe.each(Object.keys(B))('%s', (id) => {
   });
 });
 
+describe.each(['ngu-tinh', 'man-cam'])('%s', (id) => {
+  it('[HA-30] thân uốn liền mạch: sóng chạy từ đốt trước ra đốt sau, đốt nào cũng uốn, không gãy khúc', async () => {
+    const p = await puppet(`${DIR}${id}.glb`, (r, f) => bodyOf(id, r, f), true);
+    const chain = FRAMES[id]!.wave![0]!.bones;
+    const take: Take = { name: 'đi', hits: [], frames: Array.from({ length: 900 }, (_, i) => ({ t: (i + 1) * STEP, x: 0, z: i * 0.04, yaw: 0, slide: false, scale: 1, anim: { name: 'run', seq: 0, dur: 0 } })) };
+    const turn = chain.map(() => [] as number[]);
+    p.roll(take, (f) => { if (f.t > 3) chain.forEach((n, i) => { const e = new THREE.Euler().setFromQuaternion(p.bone(n).quaternion, 'YXZ'); turn[i]!.push(e.y); }); });
+    const flat = turn.map((v) => { const m = v.reduce((a, b) => a + b, 0) / v.length; return v.map((x) => x - m); });
+    flat.forEach((v, i) => {
+      const top = Math.max(...v.map(Math.abs));
+      expect(top, `${chain[i]} có uốn`).toBeGreaterThan(0.012);
+      expect(top, `${chain[i]} không gãy khúc`).toBeLessThan(0.45);
+      if (!i) return;
+      // Đốt sau lặp lại đốt trước, trễ một đoạn ngắn: khớp nhau nhất ở độ trễ dương.
+      const w = flat[i - 1]!;
+      const match = (d: number) => v.slice(120, -120).reduce((a, x, n) => a + x * w[n + 120 - d]!, 0);
+      const lag = Array.from({ length: 121 }, (_, d) => d - 60).reduce((a, d) => (match(d) > match(a) ? d : a), 0);
+      expect(lag, `${chain[i]} tới sau ${chain[i - 1]}`).toBeGreaterThan(0);
+      expect(lag).toBeLessThan(60);
+    });
+  });
+});
+
 describe('nam-cam', () => {
   it('[HA-27] nảy có nén và giãn, lúc chạm đất thì đế đứng yên', async () => {
     const p = await puppet(`${DIR}nam-cam.glb`, (r, f) => bodyOf('nam-cam', r, f), false);
@@ -220,6 +268,14 @@ describe('nam-cam', () => {
     expect(sum[0]! / sum[1]!, 'đế trượt').toBeLessThan(0.08);
     expect(Math.min(...tall), 'nén').toBeLessThan(0.8);
     expect(Math.max(...tall), 'giãn').toBeGreaterThan(1.1);
+  });
+  it('[HA-30] nảy thì thể tích gần như giữ nguyên', async () => {
+    const p = await puppet(`${DIR}nam-cam.glb`, (r, f) => bodyOf('nam-cam', r, f), false);
+    p.roll(enemyTake('nam-cam'), (f) => {
+      if (f.scale < 1 || f.anim.name !== 'run') return;
+      const { x, y, z } = p.bone('root').scale;
+      expect(Math.abs(x * y * z - 1), f.t.toFixed(2)).toBeLessThan(0.15);
+    });
   });
   it('[HA-29] trước khi nổ thì phồng to dần thấy rõ, to nhất đúng lúc nổ', async () => {
     const p = await puppet(`${DIR}nam-cam.glb`, (r, f) => bodyOf('nam-cam', r, f), false);

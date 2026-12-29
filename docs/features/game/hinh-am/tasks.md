@@ -12,6 +12,11 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] CHG-08: đo hoạt ảnh An bản cũ, thêm xương cổ, vai, bàn chân, tóc và vải
 - [x] CHG-08: viết lại mười hai động tác của An, đòn đánh có lấy đà và dư âm
 - [x] CHG-08: bộ phát riêng cho An, bàn chân bám đất, lò xo cho tóc và vải
+- [x] CHG-09: đo hoạt ảnh cũ của 6 boss và 5 quái trong trận do luật chơi chạy ra (trượt chân, giật khớp, lún, lệch nhịp)
+- [x] CHG-09: tách bộ phát của An thành phần chung cho mọi cơ thể (`walker.ts`), hoạt ảnh An không đổi
+- [x] CHG-09: Mộc Tinh, Hồ Tinh, Vô Thanh, Giáp Đồng, Ngư Tinh, Màn Câm
+- [x] CHG-09: Ma Rễ, Lính Vỏ Ốc, Tượng Đất, Bóng Cáo, Nấm Câm
+- [x] CHG-09: bỏ chuyển động bằng code cũ của Ngư Tinh, Màn Câm và Nấm Câm (chỉ giữ chớp sáng của nấm)
 - [x] Manifest, nạp model, khối thay thế khi hỏng file
 - [x] Sáu bối cảnh
 - [x] Camera theo người chơi và camera cảnh truyện
