@@ -75,6 +75,8 @@ export const PLAYS: Record<string, Record<string, Play>> = {
   'ma-re': { attack: foe(0.16, 0.8) },
   // Lao đi trong nửa sau của lúc lấy đà; động tác dài đúng bằng đòn.
   'bong-cao': { attack: { mark: one(0.27, 0.545, 0.21), at: (dur) => [dur - 0.35] } },
+  // Phồng ba nấc rồi nổ; động tác dài đúng bằng đòn.
+  'nam-cam': { attack: { mark: one(0.1, 0.75, 0.3), at: (dur) => [dur - 0.35], beat: (dur) => [[0, 0], [dur - 0.35, 0.75], [dur, 1]] } },
   'linh-vo-oc': { attack: foe(0.16, 0.8) },
   'tuong-dat': { attack: foe(0.24, 1.1) },
   'cu-tram': {

@@ -2,6 +2,7 @@
 import { HUMAN, humanBones } from './human.ts';
 import { Figure, PI, SIDES, TAU, arr, curve, vec, wide, type Paint } from './people.ts';
 import { caoClips } from './cao-dong-tac.ts';
+import { namClips } from './nam-dong-tac.ts';
 import { maClips, tuongClips, vocClips } from './quai-dong-tac.ts';
 import type { Pose, V3 } from './rig.ts';
 import { Sculpt, bump, mix, noise, rand, smooth, type Key, type Tone, type Vert, type Weights } from './sculpt.ts';
@@ -103,6 +104,13 @@ export function buildMaRe(id: string): Sculpt {
 export function buildNamCam(id: string): Sculpt {
   const p = new Sculpt(id);
   p.bone('root', null, [0, 0, 0]);
+  p.bone('eo', 'root', [0, 0.16, 0]);
+  p.bone('mu', 'eo', [0, 0.28, 0]);
+  const RIM = 6;
+  for (let i = 0; i < RIM; i++) { const a = (i / RIM) * TAU; p.bone(`vanh${i}`, 'mu', [Math.sin(a) * 0.28, 0.13, Math.cos(a) * 0.28]); p.loose.add(`vanh${i}`); }
+  for (const [n, s] of [['L', 1], ['R', -1]] as const) { p.bone(`tay${n}`, 'eo', [s * 0.17, 0.065, 0.04]); p.bone(`chan${n}`, 'root', [s * 0.11, 0.07, 0.05]); }
+  const KIDS = [[-0.2, -0.12, 0.13, 0.065], [-0.27, -0.03, 0.075, 0.042], [0.19, -0.16, 0.1, 0.05]] as const;
+  KIDS.forEach(([x, z], i) => { p.bone(`con${i}`, 'root', [x * 0.9, 0.02, z * 0.9]); p.loose.add(`con${i}`); });
   const W: Weights = [['root', 1]];
   const [CAP, CAP_DARK, CAP_LIGHT] = ['#8a4a96', '#3d1d4b', '#d58ac6'];
   const [STEM, STEM_DARK] = ['#eadfc8', '#9c8570'];
@@ -117,7 +125,7 @@ export function buildNamCam(id: string): Sculpt {
   for (const [a, k, r] of [[0.45, 0.62, 0.075], [-0.6, 0.55, 0.06], [2.2, 0.6, 0.09], [3.9, 0.55, 0.065], [5.1, 0.85, 0.05], [1.4, 0.86, 0.055], [0.0, 0.2, 0.06], [3.1, 0.86, 0.05], [-0.05, 0.9, 0.035], [2.9, 0.25, 0.045]] as const) {
     const R = curve(dome.map(([q, y]) => [q, y]).slice(0, 6));
     const o = cap(a, k * 0.468, R(k * 0.468)[0]!);
-    p.blob('nam', arr(o), [r, r * 0.55, r], { color: (d) => mix('#7fd46a', GLOW, 0.5 + 0.5 * d.y), glow: 0.9, w: W, detail: 1, ao: 0 });
+    p.blob('nam', arr(o), [r, r * 0.55, r], { color: (d) => mix('#7fd46a', GLOW, 0.5 + 0.5 * d.y), glow: 0.9, w: W, detail: 1, ao: 0, group: 'dom' });
   }
   // Thân mập có vòng váy, hai má phồng, mặt nhăn vì nín.
   const body = (a: number, y: number) => {
@@ -149,11 +157,30 @@ export function buildNamCam(id: string): Sculpt {
   // Vòng váy rách quanh cổ nấm.
   for (const f of [0, 1]) p.grid('nam', 32, 3, (u, v) => { const a = u * TAU; const r = wide(v, 0.165, 0.265 + 0.015 * Math.sin(a * 8)); return { p: vec(Math.sin(a) * r, 0.43 - 0.055 * v ** 1.6 - (v === 1 ? 0.022 * Math.abs(Math.sin(a * 8)) : 0) - f * 0.004, Math.cos(a) * r), c: mix(STEM, '#b48ab0', v), w: W, uv: [a * 0.2, r] }; }, { group: 'vay', crease: 60, flip: f === 1 });
   // Nấm con mọc kèm và rêu dưới chân.
-  for (const [x, z, h, r] of [[-0.2, -0.12, 0.13, 0.065], [-0.27, -0.03, 0.075, 0.042], [0.19, -0.16, 0.1, 0.05]] as const) {
-    p.tube('nam', [{ p: [x * 0.85, 0, z * 0.85], r: 0.022 }, { p: [x, h, z], r: 0.016 }], { seg: 6, div: 2, w: W, color: STEM });
-    p.tube('nam', [{ p: [x, h - 0.012, z], r }, { p: [x, h + r * 0.3, z], r: r * 0.86 }, { p: [x, h + r * 0.62, z], r: r * 0.5 }, { p: [x, h + r * 0.75, z], r: 0.003 }], { seg: 9, div: 4, w: W, start: 'flat', color: (_, v) => mix(CAP_DARK, CAP_LIGHT, v) });
-  }
+  KIDS.forEach(([x, z, h, r], i) => {
+    const W: Weights = [[`con${i}`, 1]];
+    p.tube('nam', [{ p: [x * 0.85, 0, z * 0.85], r: 0.022 }, { p: [x, h, z], r: 0.016 }], { seg: 6, div: 2, w: W, group: 'con', color: STEM });
+    p.tube('nam', [{ p: [x, h - 0.012, z], r }, { p: [x, h + r * 0.3, z], r: r * 0.86 }, { p: [x, h + r * 0.62, z], r: r * 0.5 }, { p: [x, h + r * 0.75, z], r: 0.003 }], { seg: 9, div: 4, w: W, group: 'con', start: 'flat', color: (_, v) => mix(CAP_DARK, CAP_LIGHT, v) });
+  });
   for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; p.blob('reu', [Math.sin(a) * 0.19, 0.018, Math.cos(a) * 0.17 - 0.03], [0.06, 0.03, 0.05], { color: (d) => mix('#2c4020', '#86a84a', 0.4 + 0.5 * d.y), w: W, detail: 1, group: 'reu' }); }
+  // Đế đứng yên, thân uốn từ eo, mũ gật quanh cổ, vành mũ mềm hơn chóp.
+  const rim = (x: number, z: number): Weights => {
+    const k = 0.85 * smooth(0.2, 0.45, Math.hypot(x, z));
+    const a = ((Math.atan2(x, z) / TAU + 1) % 1) * RIM;
+    const [i, f] = [Math.floor(a) % RIM, a % 1];
+    return [['mu', 1 - k], [`vanh${i}`, k * (1 - f)], [`vanh${(i + 1) % RIM}`, k * f]];
+  };
+  p.reweigh((v, g) => {
+    const { x, y, z } = v.p;
+    if (g === 'con' || g === 'reu') return null;
+    if (g === 'mu' || g === 'dom') return rim(x, z);
+    if (g === 'chan') return [[x > 0 ? 'chanL' : 'chanR', 1]];
+    const e = smooth(0.05, 0.24, y);
+    if (g === 'tay') { const k = smooth(0.17, 0.225, Math.abs(x)); return [[x > 0 ? 'tayL' : 'tayR', k], ['eo', (1 - k) * e], ['root', (1 - k) * (1 - e)]]; }
+    const m = smooth(0.36, 0.46, y);
+    return [['root', 1 - e], ['eo', e * (1 - m)], ['mu', e * m]];
+  });
+  namClips(p);
   return p;
 }
 

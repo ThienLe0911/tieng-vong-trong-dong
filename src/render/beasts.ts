@@ -248,6 +248,28 @@ export const FRAMES: Record<string, Frame> = {
     ],
     beat: (name, dur, clip) => beatOf('tuong-dat', name, dur, clip.duration),
   },
+  // Khối nấm mềm: không bước mà nảy, cả khối nén giãn quanh đế; mũ, vành mũ và nấm con lắc theo.
+  'nam-cam': {
+    ...HUMAN_FRAME,
+    root: 'root',
+    k: 0.6,
+    legs: [],
+    lean: 0,
+    free: new Set(),
+    leap: 1.1,
+    soft: ['root'],
+    // Chạm đất là một góc gãy thật: nội suy cong sẽ làm đế chìm xuống đất.
+    smooth: false,
+    glide: true,
+    strands: [
+      { bone: 'mu', tip: [0, 0.36, 0], k: 260, c: 17, wind: 0.3, hang: 0, max: 0.22, fast: 7, led: true },
+      ...range(6).map((i): Strand => { const a = (i / 6) * Math.PI * 2; return { bone: `vanh${i}`, tip: [Math.sin(a) * 0.17, -0.06, Math.cos(a) * 0.17], k: 200 - (i % 3) * 15, c: 16, wind: 0.6, hang: 0, max: 0.34, fast: 7 }; }),
+      { bone: 'con0', tip: [-0.02, 0.15, -0.01], k: 190, c: 11, wind: 0.6, hang: 0, max: 0.4, fast: 8 },
+      { bone: 'con1', tip: [-0.03, 0.09, 0], k: 230, c: 11, wind: 0.6, hang: 0, max: 0.4, fast: 8 },
+      { bone: 'con2', tip: [0.02, 0.12, -0.02], k: 210, c: 11, wind: 0.6, hang: 0, max: 0.4, fast: 8 },
+    ],
+    beat: (name, dur, clip) => beatOf('nam-cam', name, dur, clip.duration),
+  },
   // Bốn chân, phi nước đại: hai chân sau đạp gần như cùng lúc, nửa vòng sau tới hai chân trước.
   'bong-cao': {
     ...BIPED,

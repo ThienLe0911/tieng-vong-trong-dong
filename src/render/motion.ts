@@ -15,28 +15,11 @@ export const MOTIONS: Record<Motion, (v: ActorView, dt: number) => void> = {
     v.pivot.position.y = flying ? Math.sin(t * 13 + 0.6) * 0.03 + Math.sin(t * 1.7) * 0.06 : 0;
     v.pivot.rotation.set(Math.sin(t * 1.3) * 0.06, 0, flying ? Math.sin(t * 0.9) * 0.08 : 0);
   },
-  mushroom(v, dt) {
-    const p = v.pivot;
-    const n = v.anim.name;
-    if (n === 'attack') {
-      // Phình lên trước khi nổ.
-      const k = Math.min(1, v.animT / Math.max(0.1, v.anim.dur - 0.35));
-      const s = 1 + k * 0.75 + Math.sin(v.time * 34) * 0.05 * k;
-      p.scale.set(s, 1 + k * 0.45, s);
-      p.position.y = 0;
-      v.tint.uFlash.value = Math.max(v.tint.uFlash.value, (0.5 + 0.5 * Math.sin(v.time * 26)) * k * 0.6);
-      return;
-    }
-    if (n === 'spawn') {
-      const k = Math.min(1, v.animT / 0.6);
-      p.scale.setScalar(0.2 + 0.8 * k);
-      return;
-    }
-    const hop = n === 'run' ? Math.abs(Math.sin(v.time * 7)) : 0;
-    const sq = n === 'run' ? 1 - 0.14 * Math.cos(v.time * 14) : 1 + 0.03 * Math.sin(v.time * 3);
-    p.position.y = damp(p.position.y, hop * 0.28, 30, dt);
-    p.scale.set(2 - sq, sq, 2 - sq);
-    p.rotation.z = n === 'hit' ? 0.35 * bump(v.animT, 0, 0.3) : n === 'run' ? Math.sin(v.time * 7) * 0.12 : 0;
+  /** Nấm Câm có bộ xương riêng; ở đây chỉ còn chớp sáng lúc phồng, càng gần lúc nổ càng rõ. */
+  mushroom(v) {
+    if (v.anim.name !== 'attack') return;
+    const k = Math.min(1, v.animT / Math.max(0.1, v.anim.dur - 0.35));
+    v.tint.uFlash.value = Math.max(v.tint.uFlash.value, (0.5 + 0.5 * Math.sin(v.time * 26)) * k * 0.6);
   },
   fish(v, dt) {
     const p = v.pivot;

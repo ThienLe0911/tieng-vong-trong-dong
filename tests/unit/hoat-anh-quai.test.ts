@@ -36,6 +36,8 @@ const B: Record<string, Beast> = {
   'ma-re': { tips: both('hand', 0, -0.25, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
   // Mõm và hai chân trước.
   'bong-cao': { tips: [['head', [0, 0, 0.3]], ['footFL', [0, 0, 0.05]], ['footFR', [0, 0, 0.05]]], blows: /./, torso: ['hips', 'spine', 'chest'], limbs: /^(l[FB]|foot|tip)/ },
+  // Nổ tại chỗ, không có cú vung; nhịp phồng đo ở ca riêng.
+  'nam-cam': { tips: [['mu', [0, 0.4, 0]]], blows: /^$/, torso: ['root', 'eo'], limbs: /^(tay|vanh|con)/ },
   // Mũi giáo.
   'linh-vo-oc': { tips: [['handR', [0, 0, 1.3]]], blows: /./, torso: TRUNK, limbs: /^(foreR|handR)/ },
   'tuong-dat': { tips: both('hand', 0, -0.25, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
@@ -188,6 +190,48 @@ describe.each(Object.keys(B))('%s', (id) => {
       });
     });
     expect(worst[0], worst[1]).toBeLessThan(0.06 * p.height);
+  });
+});
+
+describe('nam-cam', () => {
+  it('[HA-27] nảy có nén và giãn, lúc chạm đất thì đế đứng yên', async () => {
+    const p = await puppet(`${DIR}nam-cam.glb`, (r, f) => bodyOf('nam-cam', r, f), false);
+    // Nén thì mép đế loang đều ra mọi phía, nên đo tâm đế.
+    const base = () => p.bone('root').getWorldPosition(new THREE.Vector3());
+    let was: THREE.Vector3 | null = null;
+    const sum = [0, 0, 0];
+    const tall: number[] = [];
+    let last: THREE.Vector3 | null = null;
+    p.roll(enemyTake('nam-cam'), (f) => {
+      const now = base();
+      const slid = was && Math.max(now.y, was.y) < 0.012 ? Math.hypot(now.x - was.x, now.z - was.z) : null;
+      was = now;
+      const at = p.world.position.clone();
+      const gone = last ? at.distanceTo(last) : 0;
+      last = at;
+      if (f.scale < 1 || f.anim.name !== 'run') return;
+      tall.push(p.bone('root').scale.y);
+      if (gone < 0.004) return;
+      sum[2]! += gone;
+      if (slid !== null) [sum[0], sum[1]] = [sum[0]! + slid, sum[1]! + gone];
+    });
+    expect(sum[2], 'có đi').toBeGreaterThan(2);
+    expect(sum[1]! / sum[2]!, 'phần đường đi lúc chạm đất').toBeGreaterThan(0.15);
+    expect(sum[0]! / sum[1]!, 'đế trượt').toBeLessThan(0.08);
+    expect(Math.min(...tall), 'nén').toBeLessThan(0.8);
+    expect(Math.max(...tall), 'giãn').toBeGreaterThan(1.1);
+  });
+  it('[HA-29] trước khi nổ thì phồng to dần thấy rõ, to nhất đúng lúc nổ', async () => {
+    const p = await puppet(`${DIR}nam-cam.glb`, (r, f) => bodyOf('nam-cam', r, f), false);
+    const take = enemyTake('nam-cam');
+    const end = take.hits[0]!.t;
+    const size: { t: number; w: number }[] = [];
+    p.roll(take, (f) => { if (f.anim.name === 'attack') size.push({ t: f.t - end, w: p.bone('root').scale.x }); });
+    const at = (t: number) => size.reduce((a, b) => (Math.abs(b.t - t) < Math.abs(a.t - t) ? b : a)).w;
+    expect(at(-0.7)).toBeGreaterThan(1.15);
+    expect(at(-0.35)).toBeGreaterThan(at(-0.7) + 0.1);
+    expect(at(0)).toBeGreaterThan(1.7);
+    expect(Math.max(...size.filter((q) => q.t < 0.01).map((q) => q.w)) - at(0)).toBeLessThan(0.05);
   });
 });
 
