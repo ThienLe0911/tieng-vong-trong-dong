@@ -208,7 +208,7 @@ export class Puppet {
     const time = doc.createAccessor().setType('SCALAR').setArray(times).setBuffer(buf);
     const poses = Array.from({ length: n }, (_, i) => c.pose(i / (n - 1)));
     const anim = doc.createAnimation(c.name);
-    const track = (node: GNode, path: 'rotation' | 'translation', data: Float32Array<ArrayBuffer>) => {
+    const track = (node: GNode, path: 'rotation' | 'translation' | 'scale', data: Float32Array<ArrayBuffer>) => {
       const s = doc.createAnimationSampler().setInput(time).setOutput(doc.createAccessor().setType(path === 'rotation' ? 'VEC4' : 'VEC3').setArray(data).setBuffer(buf)).setInterpolation('LINEAR');
       anim.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s));
     };
@@ -222,6 +222,11 @@ export class Puppet {
       const rot = new Float32Array(n * 4);
       poses.forEach((p, i) => q.setFromEuler(new THREE.Euler(...(p[b.name] ?? [0, 0, 0]), 'YXZ')).toArray(rot, i * 4));
       track(nodes.get(b.name)!, 'rotation', rot);
+    }
+    // Khoá `*xương` là độ co giãn của xương đó.
+    for (const b of this.bones) {
+      if (!poses.some((p) => p[`*${b.name}`])) continue;
+      track(nodes.get(b.name)!, 'scale', Float32Array.from(poses.flatMap((p) => p[`*${b.name}`] ?? [1, 1, 1])));
     }
     const root = this.bones[0]!;
     const tr = new Float32Array(n * 3);

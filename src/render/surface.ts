@@ -55,12 +55,11 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 float fbm(vec2 p) { return noise(p) * 0.6 + noise(p * 2.13 + 3.7) * 0.3 + noise(p * 4.4 + 9.1) * 0.15; }
 `;
 
-/** Uốn đỉnh cho model không xương: cánh chim vỗ, thân cá uốn. */
+/** Uốn đỉnh cho model không xương: cánh chim vỗ. */
 export const BEND = {
-  head: 'uniform float uFlap; uniform vec3 uWave;',
+  head: 'uniform float uFlap;',
   body: `
-    transformed.y += uFlap * pow(max(0.0, abs(position.x) - 0.06), 1.15);
-    transformed.x += uWave.x * sin(uWave.y + position.z * uWave.z) * smoothstep(1.5, -6.0, position.z);`,
+    transformed.y += uFlap * pow(max(0.0, abs(position.x) - 0.06), 1.15);`,
 };
 /** Sương phập phồng theo nhiều nhịp lệch nhau, dưới thấp thì trôi mạnh hơn. */
 const DRIFT = `

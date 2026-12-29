@@ -7,13 +7,19 @@ export interface LegSize {
   /** Cổ chân cao hơn đế, và mũi giày trước cổ chân. */
   ankle: number;
   toe: number;
+  /** Nhấc gót nhiều nhất (radian) khi với không tới; bỏ trống là chân người. */
+  raise?: number;
+  /** Khớp giữa gập ra sau thay vì ra trước, như chân sau của thú. */
+  hock?: boolean;
 }
 export interface LegPose {
   leg: THREE.Quaternion;
   shin: THREE.Quaternion;
   foot: THREE.Quaternion;
+  /** Độ nhấc gót thật sự sau khi với. */
+  pitch: number;
 }
-export const legPose = (): LegPose => ({ leg: new THREE.Quaternion(), shin: new THREE.Quaternion(), foot: new THREE.Quaternion() });
+export const legPose = (): LegPose => ({ leg: new THREE.Quaternion(), shin: new THREE.Quaternion(), foot: new THREE.Quaternion(), pitch: 0 });
 
 const UP = new THREE.Vector3(0, 1, 0);
 const RIGHT = new THREE.Vector3(1, 0, 0);
@@ -31,13 +37,13 @@ export const ankleOf = (toe: THREE.Vector3, yaw: number, pitch: number, z: LegSi
  * `hip` là khớp háng, `hips` là hướng của hông, `toe` là chỗ mũi giày. Với không tới thì nhấc gót thêm; vẫn không tới thì duỗi thẳng chân.
  * Trả về phần còn thiếu (mét).
  */
-export function solveLeg(hip: THREE.Vector3, hips: THREE.Quaternion, toe: THREE.Vector3, yaw: number, pitch: number, z: LegSize, out: LegPose, soft = false): number {
+export function solveLeg(hip: THREE.Vector3, hips: THREE.Quaternion, toe: THREE.Vector3, yaw: number, pitch: number, z: LegSize, out: LegPose, soft: boolean | number = false): number {
   const far = (z.thigh + z.shin) * 0.995;
   ankleOf(toe, yaw, pitch, z, d).sub(hip);
   // Nhấc gót vừa đủ để với tới; chân ở phía trước thì nhấc gót chỉ làm xa thêm nên để nguyên.
-  if (d.length() > far && pitch >= 0) {
+  if (d.length() > far && pitch >= (z.raise ? -0.12 : 0)) {
     let lo = pitch;
-    let hi = Math.max(pitch, 1.15);
+    let hi = Math.max(pitch, z.raise ?? 1.15);
     if (ankleOf(toe, yaw, hi, z, d).distanceTo(hip) < far) {
       for (let i = 0; i < 8; i++) {
         const mid = (lo + hi) / 2;
@@ -48,11 +54,12 @@ export function solveLeg(hip: THREE.Vector3, hips: THREE.Quaternion, toe: THREE.
     }
     ankleOf(toe, yaw, pitch, z, d).sub(hip);
   }
+  out.pitch = pitch;
   const long = d.length();
   // Gần duỗi hết thì gối khép chậm lại, không bật thẳng đột ngột.
   const full = z.thigh + z.shin;
   const edge = full * (1 - SOFT);
-  const eased = soft && long > edge ? edge + full * SOFT * (1 - Math.exp(-(long - edge) / (full * SOFT))) : long;
+  const eased = soft && long > edge ? THREE.MathUtils.lerp(Math.min(long, far), edge + full * SOFT * (1 - Math.exp(-(long - edge) / (full * SOFT))), Number(soft)) : long;
   const D = THREE.MathUtils.clamp(eased, Math.abs(z.thigh - z.shin) + 0.05, far);
   d.normalize();
   // Gối hướng ra trước, giữa hướng hông và hướng bàn chân.
@@ -60,13 +67,14 @@ export function solveLeg(hip: THREE.Vector3, hips: THREE.Quaternion, toe: THREE.
   pole.addScaledVector(d, -pole.dot(d)).normalize();
   const a = Math.acos(THREE.MathUtils.clamp((z.thigh ** 2 + D * D - z.shin ** 2) / (2 * z.thigh * D), -1, 1));
   const knee = Math.PI - Math.acos(THREE.MathUtils.clamp((z.thigh ** 2 + z.shin ** 2 - D * D) / (2 * z.thigh * z.shin), -1, 1));
-  thigh.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pole, Math.sin(a));
+  const fold = z.hock ? -1 : 1;
+  thigh.copy(d).multiplyScalar(Math.cos(a)).addScaledVector(pole, Math.sin(a) * fold);
   Y.copy(thigh).negate();
   Z.copy(pole).addScaledVector(Y, -pole.dot(Y)).normalize();
   X.crossVectors(Y, Z);
   q.setFromRotationMatrix(M.makeBasis(X, Y, Z));
   out.leg.copy(inv.copy(hips).invert()).multiply(q);
-  out.shin.setFromAxisAngle(RIGHT, knee);
+  out.shin.setFromAxisAngle(RIGHT, knee * fold);
   inv.copy(q).multiply(out.shin).invert();
   footTurn(yaw, pitch, q);
   out.foot.copy(inv).multiply(q);
@@ -97,10 +105,18 @@ export const lift = (u: number, high: number, ahead = 1) => {
 /** Tâm của bước nằm trước khớp háng bao nhiêu theo hướng mũi giày: bước lùi thì đặt chân ra trước hơn để vẫn với tới. */
 export const centre = (ahead: number) => THREE.MathUtils.lerp(0.09, 0.05, (ahead + 1) / 2);
 
+/** Nhịp bước của một cơ thể: một vòng dài bao nhiêu giây lúc chậm và lúc nhanh, giữa hai tốc độ nào, bước dài nhất khi lùi và khi tiến, chân chạm đất tối đa bao nhiêu phần vòng. */
+export interface Steps {
+  cycle: readonly [slow: number, fast: number];
+  speed: readonly [slow: number, fast: number];
+  reach: readonly [back: number, ahead: number];
+  duty: number;
+}
+export const STEPS: Steps = { cycle: [0.78, 0.5], speed: [1, 6], reach: [0.56, 0.8], duty: 0.6 };
 /** Nhịp bước theo tốc độ: một vòng hai bước dài bao nhiêu giây, chân chạm đất bao nhiêu phần vòng, bước dài bao nhiêu. */
-export function gait(speed: number, ahead: number) {
-  const cycle = THREE.MathUtils.lerp(0.78, 0.5, S(speed, 1, 6));
-  const reach = THREE.MathUtils.lerp(0.56, 0.8, (ahead + 1) / 2);
-  const step = Math.min(reach, speed * cycle * 0.6);
+export function gait(speed: number, ahead: number, o: Steps = STEPS) {
+  const cycle = THREE.MathUtils.lerp(o.cycle[0], o.cycle[1], S(speed, o.speed[0], o.speed[1]));
+  const reach = THREE.MathUtils.lerp(o.reach[0], o.reach[1], (ahead + 1) / 2);
+  const step = Math.min(reach, speed * cycle * o.duty);
   return { cycle, duty: step / Math.max(1e-3, speed * cycle), step };
 }

@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import type { Look } from '../core/data/script.ts';
+import { FRAMES, bodyOf } from './beasts.ts';
 import { Body, type Rig } from './body.ts';
 import { BIG_FACE, LOOKS, SHAPES, type Shape } from './face.ts';
 import { HeroBody } from './hero.ts';
@@ -71,10 +72,9 @@ export interface Tint {
   uRim: { value: THREE.Color };
   uGhost: { value: number };
   uFlap: { value: number };
-  uWave: { value: THREE.Vector3 };
   uTime: { value: number };
 }
-const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.Color(0x9fb4c8) }, uGhost: { value: 0 }, uFlap: { value: 0 }, uWave: { value: new THREE.Vector3() }, uTime: { value: 0 } });
+const makeTint = (): Tint => ({ uFlash: { value: 0 }, uRim: { value: new THREE.Color(0x9fb4c8) }, uGhost: { value: 0 }, uFlap: { value: 0 }, uTime: { value: 0 } });
 
 /** Vật liệu nhân vật: Lambert cộng viền sáng, chớp trắng khi trúng đòn, và uốn đỉnh cho cánh, thân cá. */
 function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
@@ -109,6 +109,28 @@ function dress(src: THREE.Material, tint: Tint, bend: boolean): THREE.Material {
   return m;
 }
 
+/** Sương có xương: file nén giữ toạ độ đỉnh theo đơn vị riêng, đưa về mét để độ trôi trong shader đúng cỡ. */
+export function unpack(root: THREE.Object3D) {
+  root.updateMatrixWorld(true);
+  const done = new Set<THREE.Skeleton>();
+  root.traverse((o) => {
+    if (!(o instanceof THREE.SkinnedMesh) || done.has(o.skeleton)) return;
+    const { bones, boneInverses } = o.skeleton;
+    const unit = bones[0]!.matrixWorld.clone().multiply(boneInverses[0]!);
+    const back = unit.clone().invert();
+    done.add(o.skeleton);
+    root.traverse((m) => {
+      if (!(m instanceof THREE.SkinnedMesh) || m.skeleton !== o.skeleton) return;
+      const g = m.geometry as THREE.BufferGeometry;
+      const p = g.getAttribute('position');
+      const v = new THREE.Vector3();
+      const f = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) v.fromBufferAttribute(p, i).applyMatrix4(unit).toArray(f, i * 3);
+      g.setAttribute('position', new THREE.BufferAttribute(f, 3));
+    });
+    for (const m of boneInverses) m.multiply(back);
+  });
+}
 /** Đưa mesh không xương về toạ độ của nhân vật để uốn đỉnh theo mét. */
 function bake(root: THREE.Object3D) {
   root.updateMatrixWorld(true);
@@ -183,10 +205,13 @@ export class ModelLibrary {
   private prepare(entry: ModelEntry, scene: THREE.Object3D, clips: THREE.AnimationClip[]): Loaded {
     let skinned = false;
     let face = false;
+    let misty = false;
     scene.traverse((o) => {
+      misty ||= o instanceof THREE.Mesh && (o.material as THREE.Material).name === 'nc-suong';
       skinned ||= o instanceof THREE.SkinnedMesh;
       face ||= o instanceof THREE.Mesh && !!o.morphTargetDictionary && SHAPES[0] in o.morphTargetDictionary;
     });
+    if (skinned && misty) unpack(scene);
     const root = skinned ? scene : bake(scene);
     const boxOf = new THREE.Box3().setFromObject(root, true);
     return { entry, root, clips: new Map(clips.map((c) => [c.name, c])), height: Math.max(0.2, boxOf.max.y), skinned, face };
@@ -269,7 +294,10 @@ export class ActorView {
     this.showCracks();
     this.pivot.add(this.body);
     this.group.add(this.pivot);
-    if (src.clips.size) this.rig = new (HERO.has(id) && this.body.getObjectByName('footL') ? HeroBody : Body)(this.body, (n) => this.find(n));
+    if (src.clips.size) {
+      const find = (n: string) => this.find(n);
+      this.rig = FRAMES[id] ? bodyOf(id, this.body, find) : new (HERO.has(id) && this.body.getObjectByName('footL') ? HeroBody : Body)(this.body, find);
+    }
   }
 
   setGhost(on: boolean) {
@@ -367,7 +395,7 @@ export class ActorView {
     this.tint.uTime.value = this.time;
     this.tint.uFlash.value = Math.max(0, this.tint.uFlash.value - dt * 7);
     this.rig?.update(dt);
-    if (this.motion) MOTIONS[this.motion](this, dt);
+    if (this.motion) MOTIONS[this.motion](this);
     this.face(dt);
   }
 

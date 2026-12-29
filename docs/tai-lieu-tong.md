@@ -1,15 +1,15 @@
 # Tài liệu tổng: Tiếng Vọng Trống Đồng
 
-Cập nhật 28/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-trong-dong/.
+Cập nhật 29/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-trong-dong/.
 
 **Tình trạng: chơi được từ đầu đến cả hai kết.** Nhân vật, cảnh vật và âm thanh đều dựng bằng code, không tốn phí. Còn hai mục phải đo bằng tay (mục 8).
 
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 354 trên 354 ca đạt |
+| Test luật chơi (Vitest) | 471 ca đạt, 0 trượt; 3 ca không áp dụng cho con không có chân |
 | Test chơi thật (Playwright) | 33 trên 33 ca đạt |
-| Tiêu chí trong spec | 88: 86 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Tiêu chí trong spec | 95: 93 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -358,7 +358,7 @@ Spec, việc và kiểm chứng của từng lát: [docs/features/game](features
 
 ## 7. Nguồn model và credit
 
-20 nhân vật, mỗi người một file GLB, tổng 3,7 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
+20 nhân vật, mỗi người một file GLB, tổng 5,3 MB, dựng bằng `scripts/build-models.ts`. Đây là bản chính thức. Kế hoạch đầu là dùng Meshy, nhưng gói miễn phí không cho tải model về, nên người dùng quyết định ngày 28/12/2026 không tốn phí và bỏ Meshy ([CHG-01](features/game/hinh-am/spec.md#change-log), [ADR 005](architecture/decisions/005-model-dung-bang-code.md)). Đã dùng 0 credit. Nguồn của mọi tài nguyên: [assets.md](assets.md).
 
 Cả 20 đã được dựng lại chi tiết hơn: An và Mộc Tinh ở [CHG-02](features/game/hinh-am/spec.md#change-log), phần còn lại ở [CHG-03](features/game/hinh-am/spec.md#change-log). Luật chơi, vùng va chạm, chiều cao và động tác giữ nguyên; riêng động tác của An được viết lại ở CHG-08.
 
@@ -416,7 +416,7 @@ Phần lớn tam giác là cây cối. Cảnh làng tăng nhiều theo tỉ lệ
 | Phần | Cách làm |
 |---|---|
 | Luật | Đi theo hướng bấm trong lúc đánh, mặt vẫn hướng vào mục tiêu. Đòn đã chạm mà chỉ di chuyển thì bỏ phần thu đòn, chạy ngay. Nhịp ra đòn, sát thương, tầm đánh giữ nguyên |
-| Hình | Thân trên của An đánh, hông và chân đi theo hướng bấm. Cách làm hiện tại ở mục CHG-08 ngay dưới. Nhân vật khác vẫn phát cả người |
+| Hình | Thân trên của An đánh, hông và chân đi theo hướng bấm. Cách làm hiện tại ở mục CHG-08 ngay dưới. Quái và boss xem mục CHG-09 |
 | Người chơi máy | Có thêm chế độ vòng quanh mục tiêu mà đánh, đi được tới cả hai kết |
 
 Ảnh: [bốn hướng đi trong lúc đánh](images/nang-cap/vua-di-vua-danh.jpg).
@@ -437,7 +437,7 @@ An có 33 xương thay vì 14: thêm cổ, hai vai, hai bàn chân, và xương 
 
 | Phần | Cách làm |
 |---|---|
-| Chân (`src/render/hero.ts`, `leg.ts`) | Đặt bàn chân cố định trên mặt đất rồi tính ngược góc đùi và cẳng. Có bước bắt đầu, bước dừng, chạy tám hướng, nghiêng người khi rẽ |
+| Chân (`src/render/walker.ts`, `leg.ts`) | Đặt bàn chân cố định trên mặt đất rồi tính ngược góc đùi và cẳng. Có bước bắt đầu, bước dừng, chạy tám hướng, nghiêng người khi rẽ |
 | Đòn đánh | Mỗi bộ phận có mốc riêng: hông, ngực, vai, tay, rồi tới dùi. Cuối đòn này là đầu đòn sau |
 | Đổi động tác | Giữ đà của tư thế đang có rồi tắt dần, thay cho trộn cố định |
 | Tóc, khăn, tạp dề (`src/render/sway.ts`) | Lò xo tắt dần, có góc tối đa, chia nhỏ bước khi khung hình tụt |
@@ -456,13 +456,48 @@ Vài khớp nay xoay nhanh hơn bản cũ giữa hai khung hình, là cố ý, v
 
 Ảnh: [trước và sau](images/nang-cap/an-hoat-anh.jpg), [tạp dề lúc chạy](images/nang-cap/an-tap-de.jpg) (hàng 1 và 3 là bản đầu của CHG-08, hàng 2 và 4 là bản đã sửa).
 
-Quái và boss vẫn dùng hoạt ảnh cũ, trừ Mộc Tinh: ở sáu động tác khuỵu người, cả thân được nhấc lên tối đa 25 cm vì rễ chân từng cắm sâu tới 51 cm. Còn tồn đọng, để dành cho bước hoạt ảnh quái và boss: lúc ra đòn hoặc choáng, chân và búa Cụ Trầm cắm 31–33 cm (búa 1 m lúc chuyển giai đoạn), chân Bóng Cáo và Tượng Đất cắm 19–21 cm.
+### Hoạt ảnh quái và boss (CHG-09)
+
+Sáu boss và năm quái có bộ động tác riêng, mỗi con theo cơ thể của nó. Phần chung tách từ bộ phát của An (`src/render/walker.ts`), dáng đi và phần mềm của từng con ở `src/render/beasts.ts`, mốc trúng đòn ở `src/render/beat.ts`, động tác soạn trong `scripts/models/*-dong-tac.ts`. Hoạt ảnh An không đổi.
+
+| Con | Cách chuyển động |
+|---|---|
+| Mộc Tinh | Bước gần hai giây một vòng, đặt cả tảng rễ xuống đất; tán lá, râu, dây leo đung đưa |
+| Hồ Tinh | Lướt sát đất, chín đuôi và tóc theo sau; lao rồi cào |
+| Ngư Tinh | Sóng uốn chạy từ cổ ra đuôi, ngoi lên lấy đà rồi mới đớp, phun, quật |
+| Giáp Đồng | Nặng, xoay hông trước rồi mới tới búa; giáp treo lắc |
+| Vô Thanh | Chậm, liền mạch, khăn và tóc kéo theo |
+| Màn Câm | Cột sương trôi, ngực kéo đi trước, gấu sương lê sau |
+| Ma Rễ, Lính Vỏ Ốc, Tượng Đất | Bước đúng độ dài chân, lấy đà rõ, thu về hết nhịp thở |
+| Bóng Cáo | Phi bốn chân, chân sau có khớp gập ngược; thu mình rồi phóng, ngoạm đúng lúc |
+| Nấm Câm | Nảy: chạm đất thì nén, bật thì giãn; phồng ba nấc rồi nổ |
+
+Số đo trong trận do luật chơi thật chạy ra, bản trước rồi đến bản này. "Trượt" là quãng bàn chân trôi khi đang chạm đất so với quãng thân đi được; "trôi" là tốc độ bàn chân trôi lúc đứng đánh; "lún" là chỗ thấp nhất của lưới dưới mặt đất; "đổi tốc" là mức một khớp đổi tốc độ nhiều nhất giữa hai khung hình ngoài lúc vung; "lệch nhịp" là khoảng cách giữa lúc tay hoặc vũ khí vung tới và lúc luật chơi tính trúng.
+
+| Con | Trượt khi đi | Trôi khi đánh (cm/s) | Lún sâu nhất (cm) | Đổi tốc (radian/khung) | Lệch nhịp (giây) |
+|---|---|---|---|---|---|
+| Mộc Tinh | 449% → 7% | 61,4 → 1,1 | 148 → 29 (lúc gục, còn lại dưới 15) | 0,28 → 0,18 | 0,49 → 0,06 |
+| Hồ Tinh | 60% → 6% | 25,6 → 1,2 | 31 → 3 | 0,20 → 0,25 | 0,17 → 0,01 |
+| Giáp Đồng | 265% → 4% | 52,3 → 1,2 | 166 → 27 (lúc gục) | 0,22 → 0,23 | 0,26 → 0,02 |
+| Vô Thanh | 101% → 6% | 21,4 → 1,8 | 48 → 7 | 0,24 → 0,24 | 0,34 → 0,01 |
+| Ma Rễ | 133% → 5% | 28,6 → 1,5 | 7 → 10 | 0,11 → 0,19 | 0,02 → 0,01 |
+| Lính Vỏ Ốc | 159% → 5% | 26,4 → 1,5 | 9 → 2 | 0,15 → 0,25 | 0,01 → 0,02 |
+| Tượng Đất | 221% → 4% | 60,4 → 1,8 | 19 → 2 | 0,42 → 0,21 | 0,46 → 0,01 |
+| Bóng Cáo | 183% → 6% | 39,4 → 2,0 | 21 → 0 | 0,60 → 0,45 | 0,09 → 0,02 |
+
+Ngư Tinh, Màn Câm và Nấm Câm trước đây là một khối cứng, không có xương nên không có số để so; nay có xương dọc thân, sóng uốn và nén giãn. Chưa phải số nào cũng giảm: Ma Rễ lún thêm 3 cm khi quật tay, và ống chân của Hồ Tinh, Giáp Đồng, Ma Rễ, Lính Vỏ Ốc đổi tốc nhanh hơn trước vì nay chân bám đất thật. Tất cả vẫn trong mốc của spec.
+
+Lúc xem hình còn thấy chân Hồ Tinh và Vô Thanh thò ra trước gấu áo ở khoảng 38% và 49% số khung hình. Tấm váy nay phủ theo chân; còn dưới 1%, chỉ lúc vọt đi.
+
+Tốc độ, đo trên máy cloud bằng card đồ họa giả lập: phần tính hoạt ảnh tăng nhiều nhất 0,6 mili giây mỗi khung hình (cảnh sáu quái ở ải 5: 0,43 → 1,04), số lệnh vẽ gần như không đổi. Tốc độ khung hình trên máy thật vẫn phải kiểm tay.
+
+Ảnh trước và sau: [sáu boss](images/nang-cap/quai-boss.jpg), [năm quái](images/nang-cap/quai-boss-2.jpg).
 
 ## 8. Kết quả kiểm thử
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 354/354 đạt | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 471 đạt, 0 trượt, 3 không áp dụng | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 21/21 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |

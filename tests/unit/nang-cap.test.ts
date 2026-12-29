@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it } from 'vitest';
 import { measure, type Measure } from './do-hinh.ts';
+import { BOSSES, ENEMIES } from '../../src/core/data/balance.ts';
 import { ActorView, crackedAt, type ModelLibrary } from '../../src/render/models.ts';
 
 const DIR = 'public/models/';
@@ -46,8 +47,12 @@ const MATERIALS: Record<Id, string[]> = {
   'hinh-nom': ['go', 'rom', 'da-thuoc', 'vai'],
 };
 const ALL = Object.keys(LIMIT);
+/** CHG-09 viết lại động tác của mọi boss và quái: giữ tên, thời lượng, chiều cao; chuyển động đo ở `hoat-anh-quai.test.ts`. */
+const REMADE: ReadonlySet<string> = new Set([...Object.keys(BOSSES), ...Object.keys(ENEMIES).filter((k) => k !== 'hinh-nom')]);
+/** Ba con trước đây là một khối cứng, chưa có động tác nào. */
+const ADDED = new Set(['ngu-tinh', 'man-cam', 'nam-cam']);
 /** CHG-08 viết lại động tác của An, trừ các động tác cốt truyện. */
-const kept = (id: Id, clip: string) => id !== 'an' || ['die', 'sit', 'kneel', 'work'].includes(clip);
+const kept = (id: Id, clip: string) => !REMADE.has(id) && (id !== 'an' || ['die', 'sit', 'kneel', 'work'].includes(clip));
 /** Trước CHG-03, người dân thứ ba dùng chung file với `lang-nu`, nên lấy mốc của file đó. */
 const before = (id: Id) => goc.before[id === 'lang-ba' ? 'lang-nu' : id]!;
 
@@ -60,9 +65,6 @@ async function scene(id: string) {
   const buf = readFileSync(`${DIR}${id}.glb`);
   return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as never).parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) as ArrayBuffer, '');
 }
-
-/** Động tác khuỵu người mà rễ chân Mộc Tinh từng cắm quá sâu xuống đất. */
-const RAISED = ['atk1', 'atk2', 'e', 'phase', 'open', 'stun'];
 
 describe('Nâng cấp hình nhân vật', () => {
   for (const id of ALL) {
@@ -95,22 +97,20 @@ describe('Nâng cấp hình nhân vật', () => {
       const old = before(id);
       g.scene.updateMatrixWorld(true);
       expect(Math.abs(new THREE.Box3().setFromObject(g.scene, true).max.y / old.height - 1)).toBeLessThan(0.02);
-      expect(g.animations.map((c) => c.name).sort()).toEqual(Object.keys(old.clips).sort());
+      if (ADDED.has(id)) expect(Object.keys(old.clips)).toEqual([]);
+      else expect(g.animations.map((c) => c.name).sort()).toEqual(Object.keys(old.clips).sort());
       for (const c of g.animations) {
-        const was = old.clips[c.name]!;
+        const was = old.clips[c.name];
+        if (!was) continue;
         expect(c.duration, c.name).toBeCloseTo(was.dur, 2);
         if (!kept(id, c.name)) continue;
         const m = new THREE.AnimationMixer(g.scene);
         m.clipAction(c).play();
         m.setTime(c.duration * 0.45);
         g.scene.updateMatrixWorld(true);
-        // Mộc Tinh khuỵu quá sâu thì cả người được nhấc lên một đoạn (CHG-08): trừ đúng đoạn đó, mọi khớp vẫn phải nằm chỗ cũ.
         const at = (b: string) => g.scene.getObjectByName(b)!.getWorldPosition(new THREE.Vector3());
-        const up = id === 'moc-tinh' && RAISED.includes(c.name) ? at('hips').y - was.bones['hips']![1]! : 0;
-        expect(up, `${c.name} nhấc lên`).toBeGreaterThan(-0.01);
-        expect(up, `${c.name} nhấc lên`).toBeLessThan(0.25);
         for (const [b, old] of Object.entries(was.bones)) {
-          const d = at(b).sub(new THREE.Vector3(0, up, 0)).distanceTo(new THREE.Vector3(...(old as [number, number, number])));
+          const d = at(b).distanceTo(new THREE.Vector3(...(old as [number, number, number])));
           expect(d, `${c.name} ${b}`).toBeLessThan(0.01);
         }
         m.stopAllAction();

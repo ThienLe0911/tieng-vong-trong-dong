@@ -14,6 +14,8 @@ import { lookOf } from '../../src/render/theme.ts';
 const DIR = 'public/models/';
 const manifest = JSON.parse(readFileSync(`${DIR}manifest.json`, 'utf8')) as Manifest;
 /** Nhân vật chỉ có trong cảnh truyện hoặc đi cùng An. */
+/** Có xương nhưng không có chân: cá nổi nửa mình dưới nước, sương trôi. Thân không có mặt đất để chạm. */
+const FOOTLESS = new Set(['ngu-tinh', 'man-cam']);
 const CAST = ['an', 'dom', 'tram', 'hang-xom', 'ngan'];
 
 describe('Model', () => {
@@ -37,7 +39,7 @@ describe('Model', () => {
     await MeshoptDecoder.ready;
     const bad: string[] = [];
     for (const [id, m] of Object.entries(manifest)) {
-      if (m.motion) continue;
+      if (m.motion || FOOTLESS.has(id)) continue;
       const buf = readFileSync(DIR + m.file);
       const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as never).parseAsync(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length) as ArrayBuffer, '');
       for (const name of ['idle', 'walk', 'run']) {
