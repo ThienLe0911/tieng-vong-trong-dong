@@ -27,12 +27,16 @@ Nhịp này lặp lại ở mọi ải nên phải rõ ràng: lúc nào đánh, 
 - Quái bị hạ tan thành đốm sáng kèm một âm thanh được trả lại. Đốm sáng bay về An và hồi chút máu.
 - Điểm lưu trước boss: hồi đầy máu và lưu.
 - Đốm bay trước chỉ đường khi không có quái; Đốm sáng nhấp nháy khi gần Tiếng Vọng chưa tìm.
+- Vừa sạch bãi nối với ngách mà Tiếng Vọng chưa nhặt thì Đốm bay về phía miệng ngách một lúc ngắn rồi trở lại đường chính. An vào ngách thì Đốm đi cùng (CHG-10).
+- Phía trên Tiếng Vọng chưa nhặt có cột sáng nhạt, hợp màu từng ải (CHG-10).
 
 ## Business Rules
 - Đợt quái đã sạch thì không xuất hiện lại trong lượt chơi ải đó, kể cả khi An gục.
 - Gục trước điểm lưu thì hồi sinh ở đầu ải; gục sau điểm lưu thì ở điểm lưu.
 - Gục không làm mất chiêu hay Tiếng Vọng.
 - Tiếng Vọng không bắt buộc để tới boss.
+- Không có chữ nào nói Tiếng Vọng giấu ở đâu: người chơi tự khám phá theo Đốm và cột sáng (CHG-10).
+- Bãi nối với ngách lấy từ lối đi của bản đồ, không ghi riêng cho từng ải.
 - Đốm sáng hồi máu là phần bổ sung cho lối chơi (kịch bản không nói tới cách hồi máu).
 
 ## Permissions
@@ -56,7 +60,18 @@ Không có.
 - TH-09. Chạm điểm lưu thì hồi đầy máu và ghi lại vị trí.
 - TH-10. Gục thì hồi sinh đúng chỗ, còn nguyên chiêu, Tiếng Vọng và các đợt đã sạch.
 - TH-11. Mỗi Tiếng Vọng chỉ tính một lần và hiện đúng chữ N, G, Â, N theo ải.
-- TH-12. Đốm chỉ về mục tiêu kế tiếp.
+- TH-12. Đốm chỉ về mục tiêu kế tiếp trên đường chính, trừ lúc chỉ ngách theo TH-13; im khi đang đánh.
+- TH-13. Ải 1–4, vừa sạch bãi nối với ngách mà Tiếng Vọng chưa nhặt: Đốm bay về phía miệng ngách trong vài giây rồi trở lại mục tiêu chính. An vào ngách thì Đốm đi cùng tới nơi. Bỏ qua ngách, đã nhặt rồi, hoặc vừa hồi sinh thì Đốm chỉ đường chính. Chơi lại ải mà vẫn chưa nhặt thì Đốm chỉ lại.
+- TH-14. Tiếng Vọng chưa nhặt có cột sáng nhìn thấy được từ giữa bãi nối với ngách ở cả bốn ải. Cột sáng mờ đi khi đang đánh, tắt khi đánh boss, trong ký ức, cảnh truyện và sau khi nhặt.
 
 ## Out Of Scope
 Bản đồ nhỏ, túi đồ, cấp độ nhân vật.
+
+## Change Log
+
+### CHG-10 (29/12/2026): Đốm chỉ ngách và cột sáng trên Tiếng Vọng
+- **Trước:** sạch bãi xong, Đốm bay ngay về mục tiêu chính, lệch 98 đến 129 độ so với ngách. Dấu hiệu duy nhất là Đốm nhấp nháy khi ở gần, không cho biết hướng nào. Vầng sáng của Tiếng Vọng bị thác, nhà sàn, xác thuyền và trống lớn che.
+- **Sau:** Đốm bay về phía miệng ngách trong vài giây rồi mới dẫn tiếp; An vào ngách thì Đốm đi cùng. Trên Tiếng Vọng chưa nhặt có cột sáng nhạt cao hơn vật che.
+- **Lý do:** người dùng chơi ải Hồ Tinh, thấy báo còn một Tiếng Vọng nhưng không tìm ra. Người dùng chọn: "Bỏ gợi ý chữ. Làm Đốm chỉ hướng và cột sáng, không ghi thẳng chỗ giấu để còn khám phá".
+- **Tiêu chí:** sửa TH-12, thêm TH-13 và TH-14.
+- **Không đổi:** vị trí Tiếng Vọng, bản đồ, chữ trên màn hình, lời thoại, sát thương, máu, định dạng lưu. Không thêm thư viện.

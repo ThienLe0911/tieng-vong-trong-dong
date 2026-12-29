@@ -17,6 +17,44 @@ const noiseGLSL = `
     return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
   float fbm(vec2 p){ return vn(p)*0.55 + vn(p*2.1+7.0)*0.3 + vn(p*4.3+3.0)*0.15; }`;
 
+/**
+ * Cột sáng nhạt đứng trên Tiếng Vọng: cao hơn vật che, mờ dần lên trời và ở hai mép, không bị sương nuốt.
+ * Vẽ hai lượt: chỗ trống thì rõ; chỗ bị che thì mờ hơn và chỉ phần cao hơn tầm mắt, để không đè lên An và quái.
+ */
+const BEAM = { r: 1, h: 30 };
+function lightBeam(color: string) {
+  const uniforms = { uK: { value: 0 }, uTime: { value: 0 }, uColor: { value: new THREE.Color(color) } };
+  const shape = new THREE.CylinderGeometry(BEAM.r, BEAM.r, BEAM.h, 28, 1, true).translate(0, BEAM.h / 2, 0);
+  const group = new THREE.Group();
+  for (const hidden of [false, true]) {
+    const m = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      depthFunc: hidden ? THREE.GreaterDepth : THREE.LessEqualDepth,
+      blending: THREE.AdditiveBlending,
+      uniforms,
+      vertexShader: `varying float vY; varying vec3 vN; varying vec3 vE;
+        void main(){ vY = position.y / ${BEAM.h.toFixed(1)}; vec4 w = modelMatrix * vec4(position, 1.0); vN = normal; vE = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform float uK; uniform float uTime; uniform vec3 uColor; varying float vY; varying vec3 vN; varying vec3 vE;
+        void main(){
+          float edge = abs(dot(normalize(vN.xz), normalize(vE.xz)));
+          float up = smoothstep(0.0, 0.03, vY) * pow(1.0 - vY, 1.4);
+          float breath = 0.86 + 0.14 * sin(uTime * 1.3 + vY * 9.0);
+          // Tới gần thì nhạt bớt để không lóa mắt.
+          float far = length(vE.xz);
+          float near = mix(0.35, 1.0, smoothstep(4.0, 14.0, far));
+          float show = ${hidden ? '0.75 * smoothstep(0.02, 0.1, -vE.y / far)' : '1.0'};
+          gl_FragColor = vec4(uColor * edge * edge * up * breath * near * show * uK * 0.62, 1.0);
+        }`,
+    });
+    const o = new THREE.Mesh(shape, m);
+    o.renderOrder = 2;
+    group.add(o);
+  }
+  group.visible = false;
+  return { group, uniforms };
+}
+
 /** Toàn bộ cảnh tĩnh của một ải: đất, trời, nước, cảnh vật, hạt không khí. */
 export class LevelView {
   readonly group = new THREE.Group();
@@ -34,6 +72,7 @@ export class LevelView {
   private litHouse: THREE.Object3D | null = null;
   private houseT = -1;
   private echo: THREE.Group | null = null;
+  private beam: ReturnType<typeof lightBeam> | null = null;
   private cp: { group: THREE.Group; flame: THREE.Mesh; light: number } | null = null;
   private mark: THREE.Mesh;
   private wall: THREE.Mesh;
@@ -501,7 +540,9 @@ export class LevelView {
       g.add(disc, ringM, l);
       g.position.set(n.x, n.y, n.z);
       this.echo = g;
-      this.group.add(g);
+      this.beam = lightBeam(this.look.rim);
+      this.beam.group.position.copy(g.position);
+      this.group.add(g, this.beam.group);
     }
     if (this.def.checkpoint) {
       const n = this.geo.node(this.def.checkpoint);
@@ -592,7 +633,7 @@ export class LevelView {
     }
   }
 
-  update(dt: number, focus: THREE.Vector3, st: { echo: boolean; saved: boolean; mark: Vec | null; quiet: boolean }) {
+  update(dt: number, focus: THREE.Vector3, st: { echo: boolean; beam: number; saved: boolean; mark: Vec | null; quiet: boolean }) {
     this.uTime.value += dt;
     const t = this.uTime.value;
     if (this.namesLit && this.nameTo) {
@@ -614,6 +655,13 @@ export class LevelView {
       this.echo.visible = st.echo;
       this.echo.children[0]!.rotation.y = t * 0.8;
       this.echo.children[0]!.position.y = 1.35 + Math.sin(t * 1.6) * 0.12;
+    }
+    if (this.beam) {
+      const u = this.beam.uniforms;
+      // Vào cảnh truyện hay nhặt xong thì tắt ngay, còn lại đổi độ rõ từ từ.
+      u.uK.value = st.beam ? THREE.MathUtils.damp(u.uK.value, st.beam, 2.5, dt) : 0;
+      u.uTime.value = t;
+      this.beam.group.visible = u.uK.value > 0.01;
     }
     if (this.cp) {
       this.cp.light = THREE.MathUtils.damp(this.cp.light, st.saved ? 1 : 0, 3, dt);

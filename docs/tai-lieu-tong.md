@@ -7,9 +7,9 @@ Cập nhật 29/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 471 ca đạt, 0 trượt; 3 ca không áp dụng cho con không có chân |
-| Test chơi thật (Playwright) | 33 trên 33 ca đạt |
-| Tiêu chí trong spec | 95: 93 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Test luật chơi (Vitest) | 484 ca đạt, 0 trượt; 3 ca không áp dụng cho con không có chân |
+| Test chơi thật (Playwright) | 37 trên 37 ca đạt |
+| Tiêu chí trong spec | 97: 95 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -298,7 +298,7 @@ Chơi trên máy tính, bằng Chrome, Edge hoặc Firefox bản mới, có chu�
 | Esc | Tạm dừng |
 
 - Vùng đỏ dưới đất là chỗ đòn sắp chạm. Mỗi đòn lớn của boss còn báo bằng một hồi trống.
-- Đốm bay trước để chỉ đường. Khi nó sáng nhấp nháy là gần một Tiếng Vọng.
+- Đốm bay trước để chỉ đường. Khi nó sáng nhấp nháy là gần một Tiếng Vọng. Sạch bãi cạnh ngách mà chưa nhặt thì Đốm bay về phía ngách vài giây, và có cột sáng nhạt phía trên chỗ giấu ([ảnh trước và sau](images/nang-cap/ngach-truoc-sau.jpg)).
 - Mỗi ải 1–4 giấu một Tiếng Vọng: trong hốc cây sau thác, dưới gầm nhà sàn thứ ba, trong khoang thuyền đắm, sau chiếc trống hỏng lớn nhất. Đủ bốn thì mở Kết 2.
 - Thua thì về điểm lưu gần nhất, không mất chiêu hay Tiếng Vọng. Chơi lại ải bất cứ lúc nào từ mục Chọn ải.
 - Tiến trình lưu trong trình duyệt. Xóa dữ liệu trang là mất.
@@ -497,9 +497,9 @@ Tốc độ, đo trên máy cloud bằng card đồ họa giả lập: phần t�
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 471 đạt, 0 trượt, 3 không áp dụng | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 484 đạt, 0 trượt, 3 không áp dụng | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
-| Playwright, bản kiểm thử | 21/21 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
+| Playwright, bản kiểm thử | 25/25 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |
 | Xem ảnh | Đã xem cả 6 bối cảnh, 6 boss, 5 loại quái, mọi cảnh truyện, mọi màn hình menu | |
 

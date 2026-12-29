@@ -83,3 +83,5 @@ export const ALLY = { dmg: 9, every: 1.6, speed: 5 };
 export const CALL_NAME_HOLD = 1.6;
 export const SKIP_HOLD = 0.7;
 export const RESPAWN_DELAY = 2.4;
+/** Đốm chỉ về ngách giấu Tiếng Vọng bao nhiêu giây sau khi sạch bãi cạnh đó. */
+export const ECHO_HINT = 6;
