@@ -106,6 +106,30 @@ export const FRAMES: Record<string, Frame> = {
     ],
     beat: (name, dur, clip) => beatOf('vo-thanh', name, dur, clip.duration),
   },
+  // Giáp đồng khổng lồ: bước nặng, thân đi trước rồi búa mới tới; lá giáp quanh hông va theo từng bước.
+  'cu-tram': {
+    ...BIPED,
+    k: 2.05,
+    legs: legs({ sole: { ankle: 0.164, toe: 0.45, raise: 0.6 }, wide: 0.33, fore: 0.02 }),
+    speed: { walk: 2.3, run: 2.3 },
+    brisk: 2,
+    steps: { cycle: [1.3, 1.0], speed: [0.6, 2.3], reach: [0.9, 1.3], duty: 0.62 },
+    hipTurn: 0.4,
+    lean: 0.5,
+    roll: 0.4,
+    high: [0.13, 0.12],
+    step: 0.36,
+    leap: 3,
+    blend: 2.4,
+    strands: [
+      ...range(8).map((i): Strand => { const a = (i / 8) * Math.PI * 2 + Math.PI / 8; return { bone: `la${i}`, tip: [Math.sin(a) * 0.15, -0.6, Math.cos(a) * 0.14], k: 75 - (i % 3) * 8, c: 7, wind: 0.3, hang: 0.35, max: 0.8, off: thighs(0.25, 0.78) }; }),
+      { bone: 'mao', tip: [0, 0.3, -0.1], k: 260, c: 13, wind: 0.8, hang: 0, max: 0.2 },
+      { bone: 'cu', tip: [0, 0.45, 0], k: 60, c: 7, wind: 0, hang: 0, max: 0.09 },
+      { bone: 'trongL', tip: [0.4, 0.3, 0], k: 260, c: 16, wind: 0.2, hang: 0, max: 0.14, led: true },
+      { bone: 'trongR', tip: [-0.4, 0.3, 0], k: 260, c: 16, wind: 0.2, hang: 0, max: 0.14, led: true },
+    ],
+    beat: (name, dur, clip) => beatOf('cu-tram', name, dur, clip.duration),
+  },
 };
 
 /** Bộ phát động tác của một boss hay quái. */

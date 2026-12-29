@@ -50,6 +50,11 @@ export const PLAYS: Record<string, Record<string, Play>> = {
     e: { mark: one(0.44, 0.62, 0.22), at: [0.9] },
     f: { mark: one(0.46, 0.66, 0.26), at: [1.35] },
   },
+  'cu-tram': {
+    atk1: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },
+    atk2: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },
+    atk3: { mark: one(0.46, 0.64, 0.28), at: (dur) => [dur - 0.6] },
+  },
 };
 
 /** Mốc giờ cho một lần phát, hoặc null nếu động tác này không có mốc. */

@@ -1,6 +1,6 @@
 /** Giáp Đồng: bộ giáp khổng lồ gỉ xanh, ngực là một chuông đồng khoét cửa, bên trong thấy cụ Trầm ôm mảnh trống. */
 import { drumFace } from './an.ts';
-import { humanClips } from './human.ts';
+import { cuClips } from './cu-dong-tac.ts';
 import { Figure, PI, SIDES, TAU, arr, curve, vec, wide, type Paint } from './people.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
@@ -43,8 +43,14 @@ export function buildGiap(id: string): Sculpt {
   const p = new Sculpt(id);
   const k = 2.05;
   const b = { hip: 0.8, torso: 0.6, neck: 0.04, shoulder: 0.36, arm: 0.32, fore: 0.34, hipW: 0.15 };
-  const f = new Figure(p, b);
+  const f = new Figure(p, b, { fine: true });
   const HEAD: Weights = [['head', 1]];
+
+  /** Xương phụ cho phần đung đưa: nó đi theo `from`, gốc đặt tại `at`. */
+  const loose = (name: string, from: string, at: V3) => {
+    p.bone(name, from, arr(vec(...at).sub(f.J[from]!)));
+    p.loose.add(name);
+  };
 
   // ---------- Thân chuông ----------
   const cut = curve([[0.76, 0.23, 0.195, 0], [0.86, 0.225, 0.19, 0], [0.95, 0.225, 0.195, 0.005], [1.06, 0.285, 0.255, 0.012], [1.18, 0.325, 0.3, 0.015], [1.31, 0.33, 0.295, 0.005], [1.42, 0.3, 0.245, -0.008], [1.49, 0.21, 0.18, -0.012], [1.52, 0.15, 0.14, -0.012]]);
@@ -69,9 +75,10 @@ export function buildGiap(id: string): Sculpt {
   p.tube('dong', Array.from({ length: 21 }, (_, i) => { const t = (i / 20) * TAU; const y = WY + 0.166 * Math.sin(t); return { p: arr(at(0.745 * Math.cos(t), y, 0.006)), r: [0.02, 0.024] as [number, number], w: f.trunk(y) }; }), { seg: 5, div: 26, color: (a, v) => rust(v * 9, a * 0.4, 0.75), front: [0, 0, 1], group: 'khung' });
   // Lòng giáp tối om.
   p.grid('dong', 14, 6, (u, v) => { const a = wide(u, -PI * 0.98, PI * 0.98); const y = wide(v, 1.06, 1.46); return { p: at(a, y, -0.03), c: mix(VOID, '#1c302b', 0.5 * bump(v - 0.5, 0.3)), w: f.trunk(y), uv: [a * 0.3, y] }; }, { ao: 0, group: 'long' });
-  p.graft(prisoner(), 0.57, [0, 1.1, 0.115], [['chest', 1]]);
-  drumFace(p, 'dong', vec(0, 1.15, 0.272), vec(0, 0.2, 1), 0.066, [['chest', 1]], 12, true);
-  p.blob('dong', [0, 1.151, 0.276], [0.018, 0.018, 0.01], { color: '#ffc46a', glow: 1, w: [['chest', 1]], detail: 1, ao: 0 });
+  loose('cu', 'chest', [0, 1.04, 0.06]);
+  p.graft(prisoner(), 0.57, [0, 1.1, 0.115], [['cu', 1]]);
+  drumFace(p, 'dong', vec(0, 1.15, 0.272), vec(0, 0.2, 1), 0.066, [['cu', 1]], 12, true);
+  p.blob('dong', [0, 1.151, 0.276], [0.018, 0.018, 0.01], { color: '#ffc46a', glow: 1, w: [['cu', 1]], detail: 1, ao: 0 });
 
   // Hoa văn Đông Sơn: răng cưa, vòng tròn có tâm, chim Lạc.
   const tri = (y0: number, h: number, n: number, up: boolean) => teeth(p, 'dong', n, (q, v) => { const a = q * TAU; const y = y0 + v * h; return { p: at(a, y, 0.003), c: GOLD, w: f.trunk(y) }; }, !up);
@@ -100,12 +107,13 @@ export function buildGiap(id: string): Sculpt {
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU + PI / 8;
     const L = i === 0 || i === 7 || i === 3 || i === 4 ? 0.33 : 0.27;
+    loose(`la${i}`, 'hips', [Math.sin(a) * 0.235, 0.895, Math.cos(a) * 0.212]);
     const pl = (u: number, v: number, off = 0) => {
       const t = u * 2 - 1;
       const da = t * (0.36 + 0.03 * v);
       const r = 0.225 + 0.075 * v + 0.016 * ((v * 3 + 0.01) % 1) + 0.02 * (1 - t * t) + off;
       const q = vec(Math.sin(a + da) * r, 0.895 - v * L - (v > 0.98 ? 0.03 * (1 - Math.abs(t)) : 0), Math.cos(a + da) * r * 0.9);
-      return { p: q, w: f.legs(q.x, q.y, 0.6) };
+      return { p: q, w: [[`la${i}`, 1]] as Weights };
     };
     p.grid('dong', 4, 6, (u, v) => ({ ...pl(u, v), c: rust(a + u, v * 1.5, Math.max(Math.abs(u * 2 - 1) > 0.9 ? 0.9 : 0.1, 0.8 * smooth(0.55, 0.95, (v * 3 + 0.01) % 1))), uv: [u * 0.2, v * L] }), { crease: 45, group: `la${i}` });
     p.grid('dong', 1, 2, (u, v) => ({ ...pl(u, v, -0.01), c: PAT_DARK, uv: [u, v] }), { flip: true, ao: 0, group: `la${i}` });
@@ -135,6 +143,7 @@ export function buildGiap(id: string): Sculpt {
   p.tube('dong', [{ p: arr(helm(0, 0.085, 0)), r: [0.016, 0.014] }, { p: arr(helm(0, 0.02, 0.016)), r: [0.018, 0.018] }, { p: arr(helm(0, -0.05, 0.034)), r: [0.015, 0.016] }, { p: arr(helm(0, -0.1, 0.02)), r: 0.004 }], { seg: 6, div: 6, w: HEAD, color: (_, v) => rust(v, 2, 0.9), front: [0, 0, 1], group: 'mu' });
   teeth(p, 'dong', 22, (q, v) => ({ p: helm(q * TAU, 0.092 + v * 0.028, 0.003), c: GOLD, w: HEAD }), false);
   // Mào lông chim Lạc xòe dọc.
+  loose('mao', 'head', [0, H.y + 0.19, -0.02]);
   for (let i = 0; i < 7; i++) {
     const t = i / 6;
     const o = wide(t, 0.95, -1.75);
@@ -145,26 +154,27 @@ export function buildGiap(id: string): Sculpt {
     for (const m of [1, -1]) p.grid('dong', 2, 5, (u, v) => {
       const w = 0.032 * Math.sin(Math.min(1, v * 0.8 + 0.2) * PI) ** 0.7 + 0.006;
       const e = 1 - Math.abs(u * 2 - 1);
-      return { p: B.clone().addScaledVector(d, v * L).addScaledVector(s, (u - 0.5) * 2 * w - 0.02 * v * v).add(vec(m * 0.007 * e, 0, 0)), c: mix(rust(i, v * 2, 0.3), v > 0.8 ? '#a33d2c' : GOLD, v > 0.8 ? 0.8 : 0.7 * e), w: HEAD, uv: [u * 0.05, v * L] };
+      return { p: B.clone().addScaledVector(d, v * L).addScaledVector(s, (u - 0.5) * 2 * w - 0.02 * v * v).add(vec(m * 0.007 * e, 0, 0)), c: mix(rust(i, v * 2, 0.3), v > 0.8 ? '#a33d2c' : GOLD, v > 0.8 ? 0.8 : 0.7 * e), w: [['mao', 1]], uv: [u * 0.05, v * L] };
     }, { flip: m > 0, crease: 50, group: 'mao' });
   }
   // Cổ giáp.
-  p.tube('dong', [{ p: [0, 1.47, -0.01], r: 0.15 }, { p: [0, 1.5, -0.005], r: 0.165 }, { p: [0, 1.525, 0], r: 0.14 }], { seg: 16, div: 3, w: [['chest', 0.7], ['head', 0.3]], color: (a, v) => rust(a, v, 0.6), group: 'co' });
+  p.tube('dong', [{ p: [0, 1.47, -0.01], r: 0.15 }, { p: [0, 1.5, -0.005], r: 0.165 }, { p: [0, 1.525, 0], r: 0.14 }], { seg: 16, div: 3, w: [['chest', 0.5], ['neck', 0.5]], color: (a, v) => rust(a, v, 0.6), group: 'co' });
 
   // ---------- Tay: vai là mặt trống, cẳng tay là thạp đồng ----------
   for (const [n, s] of SIDES) {
     const A = f.J[`arm${n}`]!;
-    const UP: Weights = [[`arm${n}`, 1]];
     const N = vec(s * 0.8, 0.62, 0.08).normalize();
     const c0 = vec(A.x + s * 0.02, A.y + 0.015, A.z);
-    // Tang trống úp lên vai.
+    // Tang trống úp lên vai: chỉ xoay theo một phần cánh tay.
+    p.bone(`trong${n}`, `shoulder${n}`, arr(A.clone().sub(f.J[`shoulder${n}`]!)));
+    const PAD: Weights = [[`trong${n}`, 1]];
     const E1 = vec(0, 0, 1);
     const E2 = N.clone().cross(E1).normalize();
     const E3 = E2.clone().cross(N).normalize();
     const prof: [number, number, number][] = [[0.205, -0.11, 0.2], [0.2, -0.085, 0.9], [0.175, -0.07, 0.1], [0.15, -0.01, 0.2], [0.158, 0.035, 0.1], [0.185, 0.06, 0.3], [0.196, 0.078, 0.95], [0.175, 0.095, 0.9]];
-    p.grid('dong', 18, prof.length - 1, (u, v) => { const [r, h, e] = prof[Math.round(v * (prof.length - 1))]!; const a = u * TAU; return { p: c0.clone().addScaledVector(N, h).addScaledVector(E2, Math.cos(a) * r).addScaledVector(E3, Math.sin(a) * r), c: rust(a * 0.8 + s, h * 6, e), w: UP, uv: [a * 0.18, h] }; }, { crease: 35, group: `vai${n}` });
-    drumFace(p, 'dong', c0.clone().addScaledVector(N, 0.096), N, 0.176, UP, 14, true);
-    teeth(p, 'dong', 18, (q, v) => { const a = q * TAU; const r = 0.154 + 0.008 * v; return { p: c0.clone().addScaledVector(N, -0.05 + v * 0.05).addScaledVector(E2, Math.cos(a) * r * (1.06 - 0.06 * v)).addScaledVector(E3, Math.sin(a) * r * (1.06 - 0.06 * v)), c: GOLD, w: UP }; });
+    p.grid('dong', 18, prof.length - 1, (u, v) => { const [r, h, e] = prof[Math.round(v * (prof.length - 1))]!; const a = u * TAU; return { p: c0.clone().addScaledVector(N, h).addScaledVector(E2, Math.cos(a) * r).addScaledVector(E3, Math.sin(a) * r), c: rust(a * 0.8 + s, h * 6, e), w: PAD, uv: [a * 0.18, h] }; }, { crease: 35, group: `vai${n}` });
+    drumFace(p, 'dong', c0.clone().addScaledVector(N, 0.096), N, 0.176, PAD, 14, true);
+    teeth(p, 'dong', 18, (q, v) => { const a = q * TAU; const r = 0.154 + 0.008 * v; return { p: c0.clone().addScaledVector(N, -0.05 + v * 0.05).addScaledVector(E2, Math.cos(a) * r * (1.06 - 0.06 * v)).addScaledVector(E3, Math.sin(a) * r * (1.06 - 0.06 * v)), c: GOLD, w: PAD }; });
     // Bắp tay bọc đai xếp lớp.
     p.tube('dong', [0.02, 0.1, 0.2, 0.3, 0.37].map((d) => ({ p: [A.x, A.y - d, 0] as V3, r: d < 0.05 ? 0.09 : 0.084, w: f.armW(n, A.y - d) })), { seg: 10, div: 10, color: (a, v) => rust(a, v * 2, 0.75 * (((v * 5) % 1) > 0.6 ? 1 : 0)), shape: (_, v) => 1 + 0.12 * ((v * 5 + 0.01) % 1), group: `tay${n}`, crease: 40 });
     const F = f.J[`fore${n}`]!;
@@ -189,9 +199,11 @@ export function buildGiap(id: string): Sculpt {
     const K = f.J[`shin${n}`]!;
     p.tube('dong', [0.0, 0.1, 0.2, 0.3, 0.4].map((d) => { const t = smooth(0.34, 0.42, d); return { p: [L.x, L.y - d, 0] as V3, r: wide(d / 0.4, 0.13, 0.1), w: [[`leg${n}`, 1 - t], [`shin${n}`, t]] as Weights }; }), { seg: 10, div: 10, start: 'round', color: (a, v) => rust(a, v * 2 + s, 0.7 * (((v * 5) % 1) > 0.6 ? 1 : 0)), shape: (_, v) => 1 + 0.1 * ((v * 5 + 0.01) % 1), group: `chan${n}`, crease: 40 });
     const SH: Weights = [[`shin${n}`, 1]];
+    // Vành ống chân ngả theo bàn chân, để lúc khuỵu gối không cắm xuống đất.
+    const rim = (y: number): Weights => { const t = 0.75 * smooth(-0.18, -0.3, y); return [[`shin${n}`, 1 - t], [`foot${n}`, t]]; };
     const gy: [number, number, number][] = [[0.055, 0.075, 0.2], [0.05, 0.118, 0.9], [0.02, 0.125, 0.9], [0.01, 0.11, 0.1], [-0.12, 0.108, 0.1], [-0.13, 0.12, 0.9], [-0.15, 0.12, 0.9], [-0.16, 0.112, 0.1], [-0.27, 0.13, 0.1], [-0.285, 0.146, 0.9], [-0.325, 0.152, 0.8], [-0.33, 0.1, 0]];
-    p.grid('dong', 16, gy.length - 1, (u, v) => { const [y, r, e] = gy[Math.round(v * (gy.length - 1))]!; const a = u * TAU; return { p: vec(K.x + Math.sin(a) * r, K.y + y, Math.cos(a) * r * (1 + 0.1 * Math.max(0, Math.cos(a)))), c: rust(a + 2, y * 5 + s, e), w: SH, uv: [a * 0.12, y] }; }, { crease: 35, group: `ongchan${n}` });
-    teeth(p, 'dong', 16, (q, v) => { const a = q * TAU; const y = -0.235 - 0.032 * v; const r = 0.13 + 0.003 * v; return { p: vec(K.x + Math.sin(a) * r, K.y + y, Math.cos(a) * r * (1 + 0.1 * Math.max(0, Math.cos(a)))), c: GOLD, w: SH }; }, false);
+    p.grid('dong', 16, gy.length - 1, (u, v) => { const [y, r, e] = gy[Math.round(v * (gy.length - 1))]!; const a = u * TAU; return { p: vec(K.x + Math.sin(a) * r, K.y + y, Math.cos(a) * r * (1 + 0.1 * Math.max(0, Math.cos(a)))), c: rust(a + 2, y * 5 + s, e), w: rim(y), uv: [a * 0.12, y] }; }, { crease: 35, group: `ongchan${n}` });
+    teeth(p, 'dong', 16, (q, v) => { const a = q * TAU; const y = -0.235 - 0.032 * v; const r = 0.13 + 0.003 * v; return { p: vec(K.x + Math.sin(a) * r, K.y + y, Math.cos(a) * r * (1 + 0.1 * Math.max(0, Math.cos(a)))), c: GOLD, w: rim(y) }; }, false);
     drumFace(p, 'dong', vec(K.x, K.y + 0.02, 0.135), vec(0, 0.15, 1), 0.062, SH, 9, true);
     // Giày giáp ba lá chồng.
     p.grid('dong', 10, 9, (u, v) => {
@@ -201,7 +213,7 @@ export function buildGiap(id: string): Sculpt {
       const w = (0.1 + st) * Math.sin(Math.min(1, v * 1.4 + 0.3) * PI * 0.5) * (1 - 0.4 * smooth(0.7, 1, v)) * (v === 0 || v === 1 ? 0.5 : 1);
       const top = (0.12 * (1 - smooth(0.25, 0.8, v)) + 0.045 + st) * (v === 1 ? 0.4 : 1);
       const y = Math.cos(a) > 0 ? 0.03 + Math.cos(a) * top : 0.03 + Math.cos(a) * 0.03;
-      return { p: vec(K.x + s * 0.015 * v + Math.sin(a) * w, Math.max(0, y), z), c: rust(a, v * 2, st * 70), w: SH, uv: [a * 0.1, z] };
+      return { p: vec(K.x + s * 0.015 * v + Math.sin(a) * w, Math.max(0, y), z), c: rust(a, v * 2, st * 70), w: [[`foot${n}`, 1]], uv: [a * 0.1, z] };
     }, { crease: 35, group: `giay${n}` });
   }
 
@@ -269,18 +281,6 @@ export function buildGiap(id: string): Sculpt {
   }
 
   p.resize(k);
-  humanClips(p, { base: { spine: [0.12, 0, 0], armL: [-0.2, 0, 0.22], armR: [-0.35, 0, -0.22], foreL: [-0.5, 0, 0], foreR: [-0.35, 0, 0], handR: [1.25, 0, 0], legL: [-0.12, 0, 0.06], shinL: [0.2, 0, 0], legR: [-0.12, 0, -0.06], shinR: [0.2, 0, 0], $root: [0, -0.015, 0] }, stride: 0.45, breath: 0.04 },
-    ['idle', 'run', 'atk1', 'atk2', 'atk3', 'knock', 'hit', 'phase', 'kneel', 'stun', 'die'], b.hip * k);
-  // Khi đi thì nhấc búa lên, không kéo lê dưới đất.
-  const run = p.clips.find((c) => c.name === 'run')!;
-  const stride = run.pose;
-  run.pose = (t) => {
-    const q = stride(t);
-    const [x, y, z] = q['foreR']!;
-    return { ...q, foreR: [x - 0.5, y, z] };
-  };
-  // Búa nện và quật đều là đòn bổ xuống.
-  const slam = p.clips.find((c) => c.name === 'atk3')!;
-  for (const n of ['atk1', 'atk2']) p.clips.find((c) => c.name === n)!.pose = slam.pose;
+  cuClips(p, b.hip * k);
   return p;
 }

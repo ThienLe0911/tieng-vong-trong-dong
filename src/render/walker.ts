@@ -104,6 +104,8 @@ interface Foot {
   from: THREE.Vector3;
   u0: number;
   pitch0: number;
+  /** Độ chúc vừa đổi bao nhiêu mỗi giây, để đứng lại thì gót hạ tiếp chứ không đổi tốc độ đột ngột. */
+  fall: number;
   yaw0: number;
   t: number;
   /** Độ nhấc gót đang hiện, và gối đang được làm mềm bao nhiêu (0..1). */
@@ -194,7 +196,7 @@ export class Walker implements Rig {
       const [leg, shin, foot] = spec.bones.map((n) => this.bones[n]!) as [THREE.Object3D, THREE.Object3D, THREE.Object3D];
       const chain: string[] = [];
       for (let o = leg.parent; o && this.names.has(o.name); o = o.parent) chain.unshift(o.name);
-      return { spec, chain, size: { thigh: -shin.position.y, shin: -foot.position.y, ...spec.sole }, at: V(), yaw: 0, pitch: 0, mode: 'down', from: V(), u0: 0, pitch0: 0, yaw0: 0, t: 0, shown: 0, soft: 0, aim: V() };
+      return { spec, chain, size: { thigh: -shin.position.y, shin: -foot.position.y, ...spec.sole }, at: V(), yaw: 0, pitch: 0, mode: 'down', from: V(), u0: 0, pitch0: 0, fall: 0, yaw0: 0, t: 0, shown: 0, soft: 0, aim: V() };
     });
     this.sway = new Sway(root, frame.strands);
     this.restY = rest.y;
@@ -519,6 +521,7 @@ export class Walker implements Rig {
       const Z = f.size;
       const reach = (Z.thigh + Z.shin) * (F.glide ? 0.945 : 0.995);
       const raise = Z.raise ?? 1.15;
+      const heel = f.pitch;
       const settled = this.feet.every((o) => o === f || o.mode === 'down');
       if (walk) {
         // Vừa hiện ra đã đi: hai chân bắt đầu từ ngay dưới người.
@@ -596,7 +599,10 @@ export class Walker implements Rig {
             const far = ankleOf(f.at, f.yaw, Math.min(raise, f.pitch + 0.6), Z, a3).distanceTo(this.hip(f, this.out, a4_)) > reach;
             if (high > 0.012 * K) this.liftOff(f, 'clip', 0);
             else if ((off > 0.07 * K || Math.abs(wrap(yaw - f.yaw)) > 0.45) && (settled || far || off > 0.5 * K)) this.liftOff(f, 'step', 0);
-            else f.pitch = damp(f.pitch, pitch, 22, dt);
+            else if (F.glide) {
+              const want = (damp(f.pitch, pitch, 30 / F.blend, dt) - f.pitch) / Math.max(dt, 1e-4);
+              f.pitch += damp(f.fall, want, 14, dt) * dt;
+            } else f.pitch = damp(f.pitch, pitch, 22, dt);
           }
           if (f.mode === 'clip') {
             // Bay theo động tác, phần lệch ban đầu tắt dần.
@@ -622,6 +628,7 @@ export class Walker implements Rig {
           }
         }
       }
+      if (dt > 0) f.fall = snap ? 0 : (f.pitch - heel) / dt;
     }
     if (free) {
       this.sink = 0;
