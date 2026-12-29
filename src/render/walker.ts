@@ -74,6 +74,12 @@ export interface Frame {
   loop?: ReadonlySet<string>;
   /** Động tác dài bị một động tác ngắn chen ngang: hết động tác ngắn thì quay lại đúng chỗ đáng lẽ đang ở. */
   resume?: ReadonlySet<string>;
+  /** Luật chơi dùng chung một tên động tác cho nhiều đòn: chọn bản hợp với đòn theo thời lượng. */
+  pick?: (name: string, dur: number) => string;
+  /** Động tác bắt đầu lúc người chơi không thấy (ngập nước): vào thẳng tư thế đầu, không nối từ dáng cũ. */
+  hidden?: ReadonlySet<string>;
+  /** Hết động tác này mà chưa có lệnh mới thì chuyển sang động tác lặp nào, thay vì đứng yên. */
+  after?: Record<string, string>;
   wave?: readonly Wave[];
   /** Đổi động tác chậm hơn An mấy lần: người càng nặng thì hãm đà càng lâu. */
   blend: number;
@@ -220,7 +226,7 @@ export class Walker implements Rig {
   }
 
   play(name: string, dur: number, fade: number) {
-    const s = this.sampler(name);
+    const s = this.sampler(this.frame.pick?.(name, dur) ?? name);
     if (!s) return;
     if (dur > 0 && this.once && this.frame.resume?.has(this.name) && this.name !== name) this.held = { name: this.name, dur: this.end, t: this.t };
     else this.held = null;
@@ -274,21 +280,23 @@ export class Walker implements Rig {
       if (HOLD.has(this.name)) this.t = this.end;
       // Chờ vài khung hình xem luật chơi có nối sang động tác khác không, để chân không dừng rồi lại chạy.
       else if (this.t >= this.end + 0.1 * this.rate) {
-        this.play('idle', 0, 0.2);
+        this.play(this.frame.after?.[this.name] ?? 'idle', 0, 0.2);
         cut = 0.2 * this.frame.blend;
       }
     }
     this.main.read(this.now, this.clip);
 
     const jumped = this.follow(dt);
-    const snap = jumped || !this.started;
+    const hidden = cut > 0 && !!this.frame.hidden?.has(this.name);
+    const snap = jumped || hidden || !this.started;
     const walk = this.walking;
     const free = !walk && this.frame.free.has(this.name);
     this.pace(dt, walk);
     this.compose(walk, dt);
     if (free) for (const n of this.lower) this.out.q[n]!.copy(this.clip.q[n]!);
     if (walk !== this.wasWalk && !cut) cut = 0.13 * this.frame.blend;
-    if (this.started && (!jumped || (this.frame.glide && dt < 0.5))) this.ease(dt, cut, free);
+    if (hidden) this.calm();
+    else if (this.started && (!jumped || (this.frame.glide && dt < 0.5))) this.ease(dt, cut, free);
     this.jolt = 0;
 
     this.bones[this.frame.root]!.position.copy(this.out.at);
@@ -441,6 +449,13 @@ export class Walker implements Rig {
       if (change) e.start(a0.copy(this.last.s[n]!).sub(this.out.s[n]!), this.sizeRate[n]!, rate);
       if (e.live) this.out.s[n]!.add(e.next(dt, a2));
     }
+  }
+
+  /** Bỏ hết phần đang nối dở. */
+  private calm() {
+    a0.set(0, 0, 0);
+    this.easingAt.start(a0, a0, 30);
+    for (const e of [...Object.values(this.easing), ...Object.values(this.easingSize)]) e.start(a0, a0, 30);
   }
 
   private remember(dt: number) {

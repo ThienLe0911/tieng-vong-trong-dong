@@ -50,6 +50,11 @@ export const PLAYS: Record<string, Record<string, Play>> = {
     e: { mark: one(0.44, 0.62, 0.22), at: [0.9] },
     f: { mark: one(0.46, 0.66, 0.26), at: [1.35] },
   },
+  'ngu-tinh': {
+    // Ngoi lên lấy đà rồi đớp, phun hoặc quật; cú đánh tới nơi đúng lúc hết động tác này.
+    charge: { mark: one(0.62, 1, 0.17), at: (dur) => [dur] },
+    atk2: { mark: one(0, 0.02, 0.02), at: [0.02], beat: (dur) => [[0, 0], [dur, 1]] },
+  },
   'cu-tram': {
     atk1: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },
     atk2: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },

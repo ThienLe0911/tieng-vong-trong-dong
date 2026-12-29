@@ -10,7 +10,7 @@
   "vo-thanh": { "file": "vo-thanh.glb", "source": "code" },
   "moc-tinh": { "file": "moc-tinh.glb", "source": "code" },
   "ho-tinh": { "file": "ho-tinh.glb", "source": "code" },
-  "ngu-tinh": { "file": "ngu-tinh.glb", "source": "code", "motion": "fish" },
+  "ngu-tinh": { "file": "ngu-tinh.glb", "source": "code" },
   "cu-tram": { "file": "cu-tram.glb", "source": "code" },
   "man-cam": { "file": "man-cam.glb", "source": "code", "motion": "mist" },
   "ma-re": { "file": "ma-re.glb", "source": "code" },

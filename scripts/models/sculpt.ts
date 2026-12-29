@@ -224,6 +224,17 @@ export class Sculpt extends Puppet {
     }
     return this;
   }
+  /** Đặt lại trọng số cho cả nhân vật theo nhóm khối; trả về null thì giữ nguyên. */
+  reweigh(at: (v: Vert, group: string) => Weights | null) {
+    const seen = new Set<Vert>();
+    for (const s of this.shells) for (const t of s.tris) for (const v of t.v) {
+      if (seen.has(v)) continue;
+      seen.add(v);
+      const w = at(v, s.group);
+      if (w) v.w = w.filter(([, k]) => k > 0.004);
+    }
+    return this;
+  }
   /** Cho khối vừa thêm đi theo sắc mặt: từ chỗ lúc thường ra chỗ ở từng sắc mặt. */
   express(at: (p: THREE.Vector3) => THREE.Vector3[]) {
     for (const t of this.shells[this.shells.length - 1]!.tris) for (const v of t.v) v.mien ??= at(v.p);

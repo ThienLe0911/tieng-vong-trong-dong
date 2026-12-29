@@ -130,6 +130,44 @@ export const FRAMES: Record<string, Frame> = {
     ],
     beat: (name, dur, clip) => beatOf('cu-tram', name, dur, clip.duration),
   },
+  // Cá thần: không có chân, thân uốn thành một làn sóng chạy từ cổ tới đuôi; nửa mình chìm dưới nước.
+  'ngu-tinh': {
+    ...HUMAN_FRAME,
+    root: 'than',
+    k: 3,
+    legs: [],
+    lean: 0,
+    free: new Set(),
+    leap: 3,
+    blend: 1.6,
+    loop: new Set(['stun']),
+    smooth: true,
+    pick: (name, dur) => (name !== 'charge' || dur === 0 ? name : dur > 1.2 ? 'charge-duoi' : dur < 0.98 ? 'charge-phun' : name),
+    hidden: new Set(['rise']),
+    // Đớp trượt thì đầu mắc trên mỏm đá, quẫy tới khi tuột ra.
+    after: { atk1: 'mac' },
+    wave: [
+      { bones: ['co', 'than', 'd0', 'd1', 'd2', 'd3', 'duoi'], amp: [[0, 0.04, 0], [0, 0.035, 0.02], [0, 0.07, 0.02], [0, 0.1, 0.02], [0, 0.13, 0.02], [0, 0.16, 0], [0, 0.22, 0]], hz: 0.42, lag: 0.11, gain: { dive: [1.3, 2.6], rise: [1.3, 2.6], charge: [0.6, 1.8], 'charge-duoi': [0.2, 1], atk1: [0.5, 2], mac: [1.7, 3], atk2: [0.6, 1.5], atk3: [0.25, 1], stun: [0.35, 1.4], phase: [0.8, 3], die: [0.12, 0.6] } },
+      { bones: ['vayL'], amp: [[0.05, 0.08, 0.2]], hz: 0.5, lag: 0, gain: { dive: [0.4, 1], mac: [1.7, 3], stun: [0.8, 2.6], phase: [1, 3], die: [0.2, 1] } },
+      { bones: ['vayR'], amp: [[0.05, -0.08, -0.2]], hz: 0.5, lag: 0, gain: { dive: [0.4, 1], mac: [1.7, 3], stun: [0.8, 2.6], phase: [1, 3], die: [0.2, 1] } },
+    ],
+    strands: [
+      { bone: 'vi', tip: [0, 0, -1.2], k: 50, c: 10, wind: 0.3, hang: 0, max: 0.9 },
+      ...(['L', 'R'] as const).flatMap((n): Strand[] => {
+        const s = n === 'L' ? 1 : -1;
+        return [
+          { bone: `mep${n}`, tip: [s * 0.45, -0.75, -0.7], k: 60, c: 8, wind: 0.8, hang: 0, max: 0.6 },
+          { bone: `bung${n}`, tip: [s * 0.3, -0.5, -0.9], k: 55, c: 8, wind: 0.8, hang: 0, max: 0.5 },
+          ...[0, 1].flatMap((i): Strand[] => [
+            { bone: `rau${n}${i}`, tip: [s * 0.7, -0.45, 0.1], k: 32, c: 7, wind: 0.4, hang: 0.1, max: 0.9 },
+            { bone: `ria${n}${i}`, tip: [s * 0.3, -0.8, -0.4], k: 110, c: 14, wind: 0.5, hang: 0.1, fast: 9, max: 0.9 },
+          ]),
+        ];
+      }),
+      ...range(12).map((i): Strand => ({ bone: `rong${i}`, tip: [0.03, -0.8, -0.15], k: 34 - (i % 4) * 3, c: 5, wind: 1.4, hang: 0.4, max: 0.9 })),
+    ],
+    beat: (name, dur, clip) => beatOf('ngu-tinh', name, dur, clip.duration),
+  },
 };
 
 /** Bộ phát động tác của một boss hay quái. */

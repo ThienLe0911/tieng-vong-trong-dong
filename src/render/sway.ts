@@ -13,6 +13,8 @@ export interface Strand {
   hang: number;
   /** Lệch tối đa so với chỗ nghỉ (radian). */
   max: number;
+  /** Tốc độ quay lớn nhất so với gốc (radian/giây). Bỏ trống thì lấy mốc chung. */
+  fast?: number;
   /** Đốt có góc riêng trong động tác: lò xo kéo về góc đó thay vì về tư thế nghỉ. */
   led?: boolean;
   /** Đầu đốt không được vào trong các khối này. */
@@ -105,7 +107,7 @@ export class Sway {
         const m = 1 / (1 + (l.c + l.wind) * h);
         l.vel.set((l.vel.x + (l.k * fx + l.c * pull.x) * h) * m, (l.vel.y + (l.k * fy + l.c * pull.y) * h) * m, (l.vel.z + (l.k * fz + l.c * pull.z) * h) * m);
         // Không đốt nào văng nhanh hơn mức mắt theo kịp.
-        l.vel.sub(pull).clampLength(0, l.len * FAST).add(pull);
+        l.vel.sub(pull).clampLength(0, l.len * (l.fast ?? FAST)).add(pull);
         l.at.addScaledVector(l.vel, h).sub(root).normalize();
         const a = l.at.angleTo(want);
         if (a > l.max) l.at.lerp(want, 1 - Math.sin(l.max) / Math.max(1e-6, Math.sin(Math.min(a, Math.PI / 2)))).normalize();

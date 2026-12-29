@@ -332,7 +332,7 @@ export class Stage {
         this.place(slot, b, diving ? 0 : this.level.geo.height(b), b.yaw, dt, b.slide ? 60 : 22);
         slot.view.play(b.anim);
         slot.view.setCracked(cracked(s, b.id));
-        if (water !== null) slot.view.mirror(this.scene, true, water);
+        if (water !== null && !diving) slot.view.mirror(this.scene, true, water);
         const g = slot.view.group.position;
         if (b.weak > 0) {
           this.weakGlow.visible = true;

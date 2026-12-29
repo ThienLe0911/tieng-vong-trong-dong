@@ -19,6 +19,8 @@ interface Beast {
   /** Thân, và các phần không được cắm vào thân. */
   torso: string[];
   limbs: RegExp;
+  /** Sống dưới nước: ngập nửa mình, lặn hẳn được, nên không có mặt đất để chìm. */
+  swims?: boolean;
 }
 const both = (bone: string, x: number, y: number, z: number): Beast['tips'] => [[`${bone}L`, [x, y, z]], [`${bone}R`, [-x, y, z]]];
 const TRUNK = ['hips', 'spine', 'chest'];
@@ -27,6 +29,8 @@ const B: Record<string, Beast> = {
   'ho-tinh': { tips: both('hand', 0, -0.2, 0), blows: /^(luot|cao|lua-xanh|chin-duoi)$/, torso: TRUNK, limbs: /^(fore|hand)/ },
   // Đầu búa.
   'cu-tram': { tips: [['handR', [0, 0, 1.6]]], blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
+  // Hàm dưới và vây đuôi.
+  'ngu-tinh': { tips: [['ham', [0, -0.6, 2.2]], ['duoi', [0, 0, -1.7]]], blows: /./, torso: ['co', 'than', 'd0'], limbs: /^(d3|duoi|vi|vay|mep)/, swims: true },
   'vo-thanh': { tips: both('hand', 0, -0.2, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
 };
 
@@ -138,6 +142,15 @@ describe.each(Object.keys(B))('%s', (id) => {
   it('[HA-32] không chìm xuống đất', () => {
     // Cùng mốc với HA-03.
     const h = p.height;
+    if (beast.swims) {
+      // Lúc lấy đà thì phải thấy được: đầu hoặc đuôi nhô cao khỏi mặt nước trước khi trúng đòn ít nhất nửa giây.
+      for (const take of list) for (const hit of take.hits) {
+        let top = -9;
+        p.roll(take, (f) => { if (f.t > hit.t - 0.6 && f.t < hit.t - 0.5) top = Math.max(top, ...beast.tips.map(([b, o]) => p.bone(b).localToWorld(new THREE.Vector3(...o)).y)); });
+        expect(top, `${take.name} ${hit.kind}`).toBeGreaterThan(1);
+      }
+      return;
+    }
     for (const take of list) p.roll(take, (f, i) => {
       if (i % 6 || f.scale < 1) return;
       expect(lowest(p, /lua|bong/), `${take.name} ${f.anim.name} ${f.t.toFixed(2)}`).toBeGreaterThan(-0.04 - 0.05 * h);

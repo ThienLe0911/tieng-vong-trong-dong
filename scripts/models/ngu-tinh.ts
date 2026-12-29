@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Shape } from '../../src/render/face.ts';
 import { bend } from './mien.ts';
+import { nguClips } from './ngu-dong-tac.ts';
 import { PI, TAU, arr, curve, vec, wide } from './people.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
@@ -16,15 +17,40 @@ const FLESH_DARK = '#2a0d12';
 const TOOTH = '#efe8d2';
 const GOLD = '#d9a549';
 const HOT = '#ffb24d';
-const W: Weights = [['root', 1]];
+const W: Weights = [['than', 1]];
 
 export function buildNguTinh(id: string): Sculpt {
   const p = new Sculpt(id);
   p.voxel = 0.07;
   p.reach = 0.65;
-  p.bone('root', null, [0, 0, 0]);
   // [z, nửa ngang, lên, xuống, tâm]
   const cut = curve([[-6.3, 0.1, 0.32, 0.28, -0.1], [-5.4, 0.42, 0.68, 0.55, -0.06], [-4.1, 1.0, 1.2, 0.95, 0.1], [-2.7, 1.55, 1.72, 1.3, 0.38], [-1.1, 1.95, 2.05, 1.55, 0.66], [0.4, 2.08, 2.06, 1.6, 0.86], [1.5, 1.98, 1.78, 1.5, 0.98], [2.3, 1.72, 1.4, 0.3, 1.02], [3.0, 1.34, 0.98, 0.22, 1.03], [3.5, 0.86, 0.56, 0.15, 1.06], [3.74, 0.3, 0.16, 0.05, 1.1]]);
+  // Xương sống: giữa thân là gốc, một nhánh ra đầu, một nhánh ra đuôi. Mỗi mốc là chỗ nối với đốt phía trước nó.
+  const loose = (name: string, from: string, q: V3) => {
+    p.bone(name, from, arr(vec(...q).sub(p.joint(from))));
+    p.loose.add(name);
+  };
+  const joint = (name: string, from: string | null, z: number) => { const q = vec(0, cut(z)[3]!, z); p.bone(name, from, arr(from ? q.sub(p.joint(from)) : q)); };
+  joint('than', null, -0.4);
+  joint('co', 'than', 0.7);
+  joint('dau', 'co', 1.5);
+  p.bone('ham', 'dau', arr(vec(0, 0.92, 1.3).sub(p.joint('dau'))));
+  joint('d0', 'than', -1.5);
+  joint('d1', 'd0', -2.7);
+  joint('d2', 'd1', -3.8);
+  joint('d3', 'd2', -4.8);
+  joint('duoi', 'd3', -5.7);
+  loose('vi', 'duoi', [0, -0.1, -6.5]);
+  const SPINE: [string, number][] = [['dau', 1.5], ['co', 0.7], ['than', -1.5], ['d0', -2.7], ['d1', -3.8], ['d2', -4.8], ['d3', -5.7], ['duoi', -99]];
+  const spine = (z: number): Weights => {
+    let left = 1;
+    return SPINE.map(([n, at], i) => {
+      const next = i === SPINE.length - 1 ? 0 : smooth(at + 0.42, at - 0.42, z);
+      const k = left - Math.min(left, next);
+      left = Math.min(left, next);
+      return [n, k];
+    });
+  };
   const LIP = PI / 2 + 0.12;
   const at = (t: number, z: number, off = 0) => {
     const [rx, up, dn, cy] = cut(z) as [number, number, number, number];
@@ -194,7 +220,7 @@ export function buildNguTinh(id: string): Sculpt {
     // Lỗ mũi.
     p.blob('da', arr(at(s * 0.4, 3.42, 0.0)), [0.08, 0.05, 0.1], { color: '#0c0c10', w: W, detail: 1, ao: 0 });
     // Râu dài.
-    for (const [z, l, o] of [[3.1, 1, 0], [2.5, 0.75, 0.35]] as const) { const q = jw((s * PI) / 2.2, z, 0.05); p.tube('da', [{ p: arr(q), r: 0.1 }, { p: [q.x + s * 0.45 * l, q.y - 0.15, q.z + 0.2], r: 0.075 }, { p: [q.x + s * (0.95 + o) * l, q.y - 0.75 * l, q.z + 0.05], r: 0.05 }, { p: [q.x + s * (1.15 + o) * l, q.y - 1.35 * l, q.z - 0.35], r: 0.012 }], { seg: 6, div: 9, w: W, color: (_, v) => mix('#8d9a8c', '#c9a469', v), group: 'rau' }); bend(p, (e, r) => drop(e, r.clone().setZ(z)).sub(r.clone().setZ(z)).add(r)); }
+    for (const [z, l, o] of [[3.1, 1, 0], [2.5, 0.75, 0.35]] as const) { const q = jw((s * PI) / 2.2, z, 0.05); const [r0, r1] = [`rau${s > 0 ? 'L' : 'R'}${o ? 1 : 0}`, `ria${s > 0 ? 'L' : 'R'}${o ? 1 : 0}`]; const mid: V3 = [q.x + s * (0.75 + o * 0.6) * l, q.y - 0.5 * l, q.z + 0.12]; loose(r0, 'ham', arr(q)); loose(r1, r0, mid); p.tube('da', [{ p: arr(q), r: 0.1, w: [['ham', 1]] }, { p: [q.x + s * 0.45 * l, q.y - 0.15, q.z + 0.2], r: 0.075, w: [[r0, 1]] }, { p: [q.x + s * (0.95 + o) * l, q.y - 0.75 * l, q.z + 0.05], r: 0.05, w: [[r0, 0.4], [r1, 0.6]] }, { p: [q.x + s * (1.15 + o) * l, q.y - 1.35 * l, q.z - 0.35], r: 0.012, w: [[r1, 1]] }], { seg: 6, div: 9, w: W, color: (_, v) => mix('#8d9a8c', '#c9a469', v), group: 'rau' }); bend(p, (e, r) => drop(e, r.clone().setZ(z)).sub(r.clone().setZ(z)).add(r)); }
   }
 
   // ---------- Mảnh trống trên trán ----------
@@ -229,12 +255,32 @@ export function buildNguTinh(id: string): Sculpt {
   for (const s of [1, -1]) {
     // Vây ngực xòe như cánh quạt.
     const B = at(s * 1.72, 0.35, -0.05);
+    const n = s > 0 ? 'L' : 'R';
+    p.bone(`vay${n}`, 'than', arr(B.clone().sub(p.joint('than'))));
+    loose(`mep${n}`, `vay${n}`, [B.x + s * 0.55, B.y - 0.5, B.z - 0.25]);
+    loose(`bung${n}`, 'd0', [s * 0.8, -0.66, -2.45]);
     fan(6, 5, (u, v) => { const a = wide(u, -0.35, 1.45); const L = 1.75 * (0.72 + 0.35 * Math.sin(u * PI * 0.8 + 0.4)); return vec(B.x + s * (0.12 + Math.cos(a) * 0.62 * L * v), B.y - Math.sin(a) * L * v * 0.72 + 0.2 * v * v, B.z + 0.35 - u * 0.75 - v * L * (0.45 + 0.3 * u)); }, [s * 0.4, 0.9, 0.2], 0.1, `nguc${s}`);
     fan(3, 3, (u, v) => vec(s * (0.75 + 0.35 * v + 0.2 * u), -0.62 - v * 0.55 + 0.1 * u, -2.2 - u * 0.7 - v * 0.8), [s, 0.3, 0], 0.07, `bung${s}`);
   }
   // Đuôi lưỡi liềm dựng đứng.
   fan(9, 5, (u, v) => { const a = wide(u, -1.15, 1.2); const L = 1.35 + 0.65 * Math.abs(a) ** 1.4; return vec(0.05 * Math.sin(v * 3), -0.1 + Math.sin(a) * L * v * 0.95 + a * 0.18, -5.95 - Math.cos(a) * L * v * 0.75); }, [1, 0, 0], 0.09, 'duoi');
   // Rong rêu rủ hai bên sườn.
-  for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1; const z = -4.2 + i * 0.46; const q = at(s * (1.05 + 0.4 * rand(i, 3)), z, 0.14); const L = 0.6 + 0.5 * rand(i, 4); p.tube('reu', [{ p: arr(q), r: [0.1, 0.04] }, { p: [q.x + s * 0.12, q.y - L * 0.5, z - 0.1], r: [0.09, 0.03] }, { p: [q.x + s * 0.04, q.y - L, z - 0.2], r: [0.02, 0.01] }], { seg: 4, div: 4, w: W, color: (_, v) => mix('#33502e', '#8ea650', v), front: [s, 0, 0], group: 'rong' }); }
+  for (let i = 0; i < 12; i++) { const s = i % 2 ? 1 : -1; const z = -4.2 + i * 0.46; const q = at(s * (1.05 + 0.4 * rand(i, 3)), z, 0.14); const L = 0.6 + 0.5 * rand(i, 4); const at0 = spine(z); loose(`rong${i}`, at0.reduce((m, x) => (x[1] > m[1] ? x : m))[0], arr(q)); const R: Weights = [[`rong${i}`, 1]]; p.tube('reu', [{ p: arr(q), r: [0.1, 0.04], w: at0.filter(([, k]) => k > 0) }, { p: [q.x + s * 0.12, q.y - L * 0.5, z - 0.1], r: [0.09, 0.03], w: R }, { p: [q.x + s * 0.04, q.y - L, z - 0.2], r: [0.02, 0.01], w: R }], { seg: 4, div: 4, w: W, color: (_, v) => mix('#33502e', '#8ea650', v), front: [s, 0, 0], group: 'rong' }); }
+  p.reweigh((v, group) => {
+    if (group === 'rau' || group === 'rong') return null;
+    const { x, y, z } = v.p;
+    const n = x > 0 ? 'L' : 'R';
+    // Hàm dưới là những khối có hình mặt trong các nhóm miệng.
+    if (['ham', 'mieng', 'rang'].includes(group) && v.mien) { const t = smooth(1.3, 2.1, z); return [['ham', t], ['dau', 1 - t]]; }
+    if (group.startsWith('nguc')) {
+      const d = v.p.distanceTo(p.joint(`vay${n}`));
+      const [a, b] = [smooth(0.05, 0.4, d), smooth(0.55, 1.4, d)];
+      return [['than', 1 - a], [`vay${n}`, a * (1 - b)], [`mep${n}`, a * b]];
+    }
+    if (group.startsWith('bung')) { const t = smooth(0.1, 0.6, v.p.distanceTo(p.joint(`bung${n}`))); return [...spine(z).map(([m, k]) => [m, k * (1 - t)] as [string, number]), [`bung${n}`, t]]; }
+    if (group === 'duoi') { const t = smooth(-6.25, -7.2, z - 0.25 * Math.abs(y)); return [['duoi', 1 - t], ['vi', t]]; }
+    return ['dau', 'ham', 'mieng', 'rang', 'trong'].includes(group) && z > 1.6 ? [['dau', 1]] : spine(z);
+  });
+  nguClips(p);
   return p;
 }
