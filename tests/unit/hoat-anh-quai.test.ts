@@ -333,3 +333,19 @@ describe.each([['ho-tinh', /nc-vai/], ['vo-thanh', /nc-voan/]] as const)('%s', (
     expect(out.length / seen, out.slice(0, 9).join('; ')).toBeLessThan(0.01);
   });
 });
+
+it('[HA-31] khăn Vô Thanh cong đều và rủ xuống sau đòn: không gãy khúc, không dựng trên đầu quá lâu', async () => {
+  const p = await puppet(`${DIR}vo-thanh.glb`, (r, f) => bodyOf('vo-thanh', r, f), true);
+  const at = (bone: string) => p.bone(bone).getWorldPosition(new THREE.Vector3());
+  for (const take of bossTakes('vo-thanh')) {
+    const up = [0, 0, 0, 0];
+    p.roll(take, (f) => up.forEach((_, i) => {
+      const [a, b, c] = [at(`sash${i}`), at(`tail${i}`), at(`mut${i}`)] as const;
+      const d = p.bone(`mut${i}`).localToWorld(new THREE.Vector3(0, -0.47, -0.04));
+      const [u, v, w] = [b.clone().sub(a), c.clone().sub(b), d.clone().sub(c)] as const;
+      expect(Math.max(u.angleTo(v), v.angleTo(w)), `${take.name} khăn ${i} ${f.t.toFixed(2)}`).toBeLessThan(1);
+      if (d.y > at('head').y + 0.25) up[i]! += 1 / 60;
+    }));
+    expect(Math.max(...up), `${take.name} dựng trên đầu (giây)`).toBeLessThan(0.5);
+  }
+});

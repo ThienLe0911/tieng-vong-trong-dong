@@ -7,9 +7,9 @@ Cập nhật 29/12/2026. Bản chơi: https://thienle0911.github.io/tieng-vong-t
 | Hạng mục | Kết quả |
 |---|---|
 | Nội dung theo kịch bản | Đủ mở đầu, 5 ải, 6 boss, 5 loại quái, 4 chiêu, 4 Tiếng Vọng, 2 kết |
-| Test luật chơi (Vitest) | 458 ca đạt, 0 trượt; 3 ca không áp dụng cho con không có chân |
+| Test luật chơi (Vitest) | 471 ca đạt, 0 trượt; 3 ca không áp dụng cho con không có chân |
 | Test chơi thật (Playwright) | 33 trên 33 ca đạt |
-| Tiêu chí trong spec | 94: 92 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
+| Tiêu chí trong spec | 95: 93 có ca tự động và đạt, 2 kiểm tay, 0 chưa đạt |
 | Chi phí model | 0 đồng, 0 credit Meshy |
 
 ## Mục lục
@@ -497,7 +497,7 @@ Tốc độ, đo trên máy cloud bằng card đồ họa giả lập: phần t�
 
 | Nhóm | Kết quả | Gồm |
 |---|---|---|
-| Vitest | 458 đạt, 0 trượt, 3 không áp dụng | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
+| Vitest | 471 đạt, 0 trượt, 3 không áp dụng | Chiến đấu, quái, boss, mở khóa, lưu, rẽ nhánh kết, thoại đúng nguyên văn, model, âm nhạc |
 | Playwright, bản phát hành | 12/12 đạt | Bấm phím thật, menu, cài đặt, dữ liệu lưu hỏng, font, không lộ chế độ kiểm thử |
 | Playwright, bản kiểm thử | 21/21 đạt | Từ mở đầu tới Kết 1 và Kết 2, chết và hồi sinh, tải lại trang, tạm dừng, thiếu file model, im lặng ở ải 5, chân chạm đất, camera, sắc mặt theo lời thoại |
 | Lỗi console | 0 | Mọi ca Playwright đều kiểm |

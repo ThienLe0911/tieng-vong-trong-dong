@@ -96,6 +96,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | HA-30 | Nấm Câm nén giãn mà thể tích lệch dưới 15% | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-31 | Phần mềm có góc tối đa, dừng thì lắng, khung hình tụt còn 9 hình/giây cũng không vỡ | Sai | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-31 | Đốt lò xo có góc đích được đặt lại mỗi khung hình, góc không cộng dồn | Sai | `unit/hoat-anh-quai.test.ts` | Đạt |
+| HA-31 | Khăn Vô Thanh cong đều (hai đốt liền nhau gập dưới 1 radian) và không dựng trên đầu quá nửa giây | Sai | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-32 | Tay, vũ khí, đuôi không cắm vào thân, đo trên lưới đã biến dạng | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-32 | Ống chân Hồ Tinh, Vô Thanh không thò ra ngoài mặt vải lúc đi và ra đòn (dưới 1% khung hình, không tính lúc gục) | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
 | HA-32 | Không đỉnh nào chìm dưới đất quá mốc HA-03; riêng Ngư Tinh thì phải nhô khỏi mặt nước nửa giây trước khi trúng | Đúng | `unit/hoat-anh-quai.test.ts` | Đạt |
@@ -108,6 +109,7 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 - `[HA-03]` ca đo chân từng model bỏ qua Ngư Tinh và Màn Câm: hai con này nay có xương nhưng không có chân, một con nổi nửa mình dưới nước, một con là sương trôi. Trước đây chúng được bỏ qua vì chưa có xương.
 - `[HA-27]` đến `[HA-29]`: mốc trong bản spec đầu của CHG-09 đặt trước khi đo, nay chỉnh theo số thật. Trượt 6% thành 8%, bằng mốc vừa đi vừa đánh của An, vì phép đo tính cả lúc khởi bước, dừng và rẽ. Lệch nhịp 0,05 thành 0,08 giây, vì phép đo lấy lúc tay đã chậm lại, tức là sau lúc nhanh nhất một, hai khung hình. Khớp chân Bóng Cáo 0,25 thành 0,51, vì mức đổi tốc tự nhiên tăng theo bình phương nhịp chân (0,6 giây so với 0,42 giây một vòng).
 - `[HA-28]` cảnh thử cho quái trúng đòn chỉ ép động tác `hit` khi quái không đang lấy đà, vì luật chơi không bao giờ ngắt lúc lấy đà bằng `hit`.
+- `[HA-31]` thêm ca riêng cho khăn Vô Thanh sau góp ý PR: khăn dựng trên đầu khoảng 1 giây và gãy khúc giữa các đốt. Ở bản trước ca này đỏ (gập 1,03 radian ngay đòn đầu). Khi hạ khăn, ca HA-03 cũ đỏ ở đòn `e`: gấu váy trong động tác gốc vốn chìm 16 cm nhưng trước đó đạt nhờ khăn dựng cao làm hộp bao cao lên. Giữ nguyên ca, bớt độ khuỵu của đòn đó 2 cm.
 - `[HA-33]` thêm sau khi bản đánh giá PR phát hiện vai Tượng Đất và Giáp Đồng hở khi giơ tay: HA-32 chỉ đo bộ phận cắm vào thân, không đo bộ phận rời khỏi thân. Ở 63cbc59 ca này đỏ đúng hai con đó (0,42 và 0,46). Không đo khớp do một tấm lưới liền bọc qua, vì tấm liền không thể rời (cổ chân Bóng Cáo, khuỷu Màn Câm); không đo ống chân trong váy Hồ Tinh, Vô Thanh (đã có ca riêng) và lúc Màn Câm tan thành sương.
 - `[HA-32]` ca ống chân trong lòng váy thêm sau khi xem ảnh cận cảnh: các ca trước chỉ đo tay và vũ khí với thân nên không thấy chân thò ra trước gấu áo. Trước khi sửa, ca này đỏ ở 38% số khung hình của Hồ Tinh và 49% của Vô Thanh.
 - `[HA-31]` ca "góc không cộng dồn" thêm sau khi xem số đo của Bóng Cáo: ba đốt đuôi bị xếp nhầm vào nhóm không có động tác nên góc đích không được đặt lại, đuôi cuộn ngược lên lưng tới 100 độ. Chín con làm trước không bị.

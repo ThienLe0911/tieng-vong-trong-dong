@@ -18,6 +18,7 @@ Mỗi việc: viết test, thấy đỏ, code, thấy xanh, lint, kiểm kiểu,
 - [x] CHG-09: Ma Rễ, Lính Vỏ Ốc, Tượng Đất, Bóng Cáo, Nấm Câm
 - [x] CHG-09: váy Hồ Tinh và Vô Thanh phủ theo chân
 - [x] CHG-09: vai Tượng Đất và Giáp Đồng liền khối khi giơ tay, thêm ca đo khe hở ở khớp
+- [x] CHG-09: khăn Vô Thanh cong đều, rủ sớm; gấu váy không để lộ mũi chân
 - [x] CHG-09: bỏ chuyển động bằng code cũ của Ngư Tinh, Màn Câm và Nấm Câm (chỉ giữ chớp sáng của nấm)
 - [x] Manifest, nạp model, khối thay thế khi hỏng file
 - [x] Sáu bối cảnh

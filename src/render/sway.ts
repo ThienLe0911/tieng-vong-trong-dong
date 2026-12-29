@@ -13,6 +13,8 @@ export interface Strand {
   hang: number;
   /** Lệch tối đa so với chỗ nghỉ (radian). */
   max: number;
+  /** Gập nhiều nhất chừng này so với đốt trước (radian), để dải vải dài cong đều chứ không gãy khúc. */
+  bend?: number;
   /** Tốc độ quay lớn nhất so với gốc (radian/giây). Bỏ trống thì lấy mốc chung. */
   fast?: number;
   /** Đốt có góc riêng trong động tác: lò xo kéo về góc đó thay vì về tư thế nghỉ. */
@@ -50,6 +52,8 @@ interface Link extends Strand {
 const SUB = 1 / 120;
 /** Tốc độ quay lớn nhất của một đốt so với gốc (radian/giây). */
 const FAST = 14;
+/** Nếp gấp của váy mở ra làm vải dài thêm nhiều nhất chừng này lần. */
+const OPEN = 1.25;
 const DOWN = new THREE.Vector3(0, -1, 0);
 const [o, base, want, dir, was, tmp] = Array.from({ length: 6 }, () => new THREE.Vector3()) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
 const pull = new THREE.Vector3();
@@ -123,6 +127,10 @@ export class Sway {
         q.setFromAxisAngle(was.crossVectors(want, dir).normalize(), l.max);
         dir.copy(want).applyQuaternion(q);
       }
+      if (l.bend !== undefined && dir.angleTo(base) > l.bend) {
+        q.setFromAxisAngle(was.crossVectors(base, dir).normalize(), l.bend);
+        dir.copy(base).applyQuaternion(q);
+      }
       if (l.walls.length || l.floor !== undefined) {
         if (l.wrap) this.cover(l);
         else this.shove(l);
@@ -142,6 +150,12 @@ export class Sway {
       dir.applyQuaternion(pq.invert());
       l.node.quaternion.setFromUnitVectors(l.aim, dir);
       if (l.led) l.node.quaternion.multiply(lie);
+      // Váy ngả hẳn ra (quá cỡ khi đứng yên) thì nếp gấp mở, vải dài thêm để gấu không bị nhấc khỏi mặt đất.
+      if (l.wrap) {
+        const drop = Math.max(0.5 * l.len, o.y - l.at.y);
+        const room = l.floor === undefined ? Infinity : (o.y - ground - l.floor * size) / drop;
+        l.node.scale.y = Math.max(1, Math.min(OPEN, (-0.92 * l.rest.y * l.len) / drop, room));
+      }
       l.node.updateMatrix();
       l.node.matrixWorld.multiplyMatrices(up.matrixWorld, l.node.matrix);
     }

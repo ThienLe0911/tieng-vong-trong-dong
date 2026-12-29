@@ -95,8 +95,8 @@ export const FRAMES: Record<string, Frame> = {
     strands: [
       ...range(4).flatMap((i): Strand[] => [
         { bone: `sash${i}`, tip: [0, -0.52, -0.06], k: 70 - (i % 2) * 8, c: 11, wind: 0.8, hang: 0, max: 0.8, led: true, off: [{ bone: 'hips', from: [0, 0, 0], to: [0, 0.45, 0], r: 0.2 }] },
-        { bone: `tail${i}`, tip: [0, -0.45, -0.05], k: 60 - (i % 2) * 6, c: 13, wind: 1, hang: 0.08, max: 1.9, led: true, floor: 0.12 },
-        { bone: `mut${i}`, tip: [0, -0.4, -0.04], k: 42, c: 11, wind: 1.2, hang: 0.12, max: 2, floor: 0.05 },
+        { bone: `tail${i}`, tip: [0, -0.45, -0.05], k: 60 - (i % 2) * 6, c: 12, wind: 1, hang: 0.3, max: 1.1, bend: 0.6, led: true, floor: 0.12 },
+        { bone: `mut${i}`, tip: [0, -0.4, -0.04], k: 46, c: 10, wind: 1.2, hang: 0.4, max: 1.2, bend: 0.6, floor: 0.05 },
       ]),
       { bone: 'leL', tip: [0, -0.75, 0.05], k: 45, c: 8, wind: 1.6, hang: 0.5, max: 0.9, floor: 0.1, off: [...thighs(0.2, 0.56), ...shins(0.2, 0.4)] },
       { bone: 'leR', tip: [0, -0.75, 0.05], k: 45, c: 8, wind: 1.6, hang: 0.5, max: 0.9, floor: 0.1, off: [...thighs(0.2, 0.56), ...shins(0.2, 0.4)] },
