@@ -45,7 +45,7 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-09. Mọi nhân vật trong manifest dùng bản chính thức dựng bằng code: file có thật, hợp lệ, có hình, không trùng khối thay thế; menu không còn báo là bản dựng thử (CHG-01).
 - HA-10. Bài hát của Đốm thiếu bốn nốt; Kết 2 đủ nốt.
 - HA-11. Mỗi model không vượt trần: An 10.000 tam giác, boss 14.000, Cụ Trầm và Ngân 10.000, dân làng 6.000, Đốm và mỗi quái 5.000, hình nộm 2.000; mỗi file dưới 600 KB, cả thư mục model dưới 6 MB; không có tọa độ, pháp tuyến hay trọng số xương hỏng (CHG-02, CHG-03).
-- HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03). Riêng An giữ tên, thời lượng, chiều cao và bốn động tác cốt truyện (`die`, `sit`, `kneel`, `work`); chuyển động các động tác còn lại theo HA-21 đến HA-26 (CHG-08). Riêng Mộc Tinh, ở sáu động tác khuỵu người (`atk1`, `atk2`, `e`, `phase`, `open`, `stun`), cả người được nhấc thẳng lên không quá 25 cm để theo HA-03; tư thế và mọi khớp so với hông giữ nguyên (CHG-08).
+- HA-12. Mọi nhân vật giữ nguyên tên động tác, thời lượng, chuyển động của xương và chiều cao so với bản trước nâng cấp (CHG-02, CHG-03). Riêng An giữ tên, thời lượng, chiều cao và bốn động tác cốt truyện (`die`, `sit`, `kneel`, `work`); chuyển động các động tác còn lại theo HA-21 đến HA-26 (CHG-08). Riêng 6 boss và 5 quái giữ tên, thời lượng và chiều cao; chuyển động theo HA-27 đến HA-32 (CHG-09). Ngư Tinh, Màn Câm và Nấm Câm trước đây là một khối cứng không có động tác nào, nay được thêm động tác theo đúng tên luật chơi gọi (CHG-09).
 - HA-13. An, Mộc Tinh và Ngư Tinh lúc mặt bình thường giữ nguyên hình đã duyệt: cùng số tam giác, cùng diện tích và vị trí của từng chất liệu (CHG-05, CHG-06). Riêng Mộc Tinh được thêm 14 tam giác lửa trong họng, lúc ngậm miệng thì giấu sau thớ gỗ.
 - HA-14. Mỗi nhân vật có chất liệu tách biệt cho từng phần (vải, da, tóc, đồng, đá, vỏ sò, lông, lửa, sương...). Nhìn ở khoảng cách lúc chơi phải hơn hẳn bản cũ, có ảnh trước và sau (CHG-02, CHG-03).
 - HA-15. Giáp của Cụ Trầm nứt và lộ lửa đồng từ giai đoạn 2, mặt nạ Vô Thanh nứt từ giai đoạn 3; trước đó còn nguyên (CHG-03).
@@ -60,11 +60,24 @@ Không có. Model, hình và tiếng đều do code trong repo tạo ra (CHG-01)
 - HA-24. Lúc luật chơi tính trúng đòn, đầu dùi của cả ba đòn ở trước mặt An hơn 1 m, lệch tâm không quá 0,6 m, thấp hơn đầu người; hai đòn quét đi qua chính giữa quanh lúc đó, đòn 3 bổ tới gần mặt đất mà không chìm. Cuối đòn 1 trùng tư thế đầu đòn 2, cuối đòn 2 trùng tư thế đầu đòn 3 (CHG-08).
 - HA-25. Bàn tay và cẳng tay không cắm vào thân ở mọi động tác, mọi hướng đi. Vạt tạp dề luôn nằm trước mặt đùi: đo trên lưới đã biến dạng, không chỗ nào của đùi và gối trong vùng vải che lòi ra trước mặt vải, kể cả lúc hai đùi bắt chéo khi đi ngang (CHG-08).
 - HA-26. Tóc, dải khăn và đuôi thắt lưng đung đưa theo chuyển động bằng lò xo tắt dần: có góc tối đa, dừng thì lắng, không vỡ khi khung hình tụt còn 5 đến 10 hình/giây, khi tạm dừng hay khi An hồi sinh ở chỗ khác (CHG-08).
+- HA-27. Bàn chân của 5 boss và quái có chân (Mộc Tinh, Hồ Tinh, Cụ Trầm, Vô Thanh, Ma Rễ, Bóng Cáo, Lính Vỏ Ốc, Tượng Đất) bám đất: lúc đi, chân đang chạm đất trượt dưới 6% quãng đường; lúc đứng ra đòn, chân trụ trôi dưới 2 cm mỗi giây. Có xương bàn chân riêng (CHG-09).
+- HA-28. Đổi động tác thì giữ đà: ở 60 khung hình/giây, không khớp nào của 11 con đổi tốc độ xoay quá 0,25 radian mỗi khung hình ngoài pha vung, kể cả lúc trúng đòn, choáng, chuyển giai đoạn hay gục (CHG-09).
+- HA-29. Dáng đòn khớp vùng đỏ: cú vung chạm đích lệch không quá 0,05 giây so với lúc luật chơi tính trúng, với mọi đòn cận chiến và mọi lần trúng của đòn liên hoàn. Lấy đà hiện rõ trong 60% đầu của thời gian báo trước và giữ tới lúc vung (CHG-09).
+- HA-30. Ngư Tinh, Màn Câm, Nấm Câm không có chân: thân uốn liền mạch theo sóng chạy dọc các đốt; Nấm Câm nảy có nén lúc chạm đất và giãn lúc bay, thể tích thay đổi không quá 15% (CHG-09).
+- HA-31. Phần mềm của 11 con (rễ, lá, đuôi, tóc, vải, râu, vây, giáp treo) đung đưa bằng lò xo tắt dần: có góc tối đa, dừng thì lắng, không vỡ khi khung hình tụt, khi tạm dừng hay khi đổi chỗ đột ngột (CHG-09).
+- HA-32. Đo trên lưới đã biến dạng trong trận thật: không đỉnh nào chìm dưới đất quá mốc HA-03; tay, vũ khí và đuôi không cắm vào thân sâu hơn lúc đứng yên quá 6% chiều cao của con đó (CHG-09).
 
 ## Out Of Scope
-Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ) và quái. Hoạt ảnh mới cho quái và boss, chờ người dùng xem kết quả của An (CHG-08). Khớp miệng theo từng âm vị, vì game không có giọng đọc.
+Bóng đổ động nhiều nguồn sáng, hậu kỳ nặng, file nhạc thu âm, model tạo bằng dịch vụ trả phí. Biểu cảm cho Vô Thanh (mặt nạ không miệng, nói bằng chữ) và quái. Hoạt ảnh mới cho Đốm, Cụ Trầm lúc thường, Ngân, dân làng và hình nộm (CHG-09). Khớp miệng theo từng âm vị, vì game không có giọng đọc.
 
 ## Change Log
+
+### CHG-09 (29/12/2026): hoạt ảnh quái và boss mượt hơn
+- **Trước:** 6 boss và 5 quái dùng chung một bộ động tác dạng người, 1 đến 32 xương, cả thân chuyển cùng lúc. Chân trượt 48 đến 512% quãng đường đi. Cú vung chạm đích sớm hơn lúc tính trúng 0,3 đến 0,6 giây, nên dáng boss không giúp người chơi đọc vùng đỏ. Ngư Tinh, Màn Câm và Nấm Câm là khối cứng được đẩy và xoay.
+- **Sau:** mỗi con có bộ xương và động tác riêng, mỗi bộ phận có mốc riêng. Bộ phát động tác của An được tách thành phần chung cho mọi cơ thể (bàn chân bám đất, giữ đà khi đổi động tác, lò xo cho phần mềm). Lấy đà, vung và dư âm được canh theo thời điểm trúng đòn của luật chơi.
+- **Lý do:** người dùng chơi thử An sau CHG-08 và yêu cầu "làm tiếp boss", "giao phiên cloud làm mượt quái và boss ở PR riêng".
+- **Tiêu chí:** thêm HA-27 đến HA-32. HA-12 không còn khóa chuyển động của 11 con này, vẫn khóa tên, thời lượng và chiều cao. Ngoại lệ nhấc người của Mộc Tinh trong HA-12 không còn cần, vì động tác mới không lún.
+- **Không đổi:** luật chơi, sát thương, máu, tầm đánh, thời gian báo trước, thời điểm đòn chạm, hình lúc đứng yên, sắc mặt và miệng, khe nứt theo giai đoạn, trần tam giác và dung lượng, hoạt ảnh của An và các nhân vật khác. Không thêm thư viện, không dùng dịch vụ trả phí.
 
 ### CHG-08 (28/12/2026): hoạt ảnh An mượt hơn
 - **Trước:** An có 14 xương, tóc và vải đứng cứng theo thân. Bước chạy ngắn hơn quãng đường đi nên bàn chân trượt 17 đến 37% tùy hướng. Cả người chuyển cùng lúc, đòn đánh thiếu lấy đà và dư âm, đòn 3 chưa bổ xuống khi luật chơi đã tính trúng (đầu dùi còn trên cao 2,6 m).

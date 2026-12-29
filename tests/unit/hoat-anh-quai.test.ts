@@ -1,0 +1,155 @@
+/** Hoạt ảnh 6 boss và 5 quái (CHG-09): đo trên lưới đã biến dạng, trong trận do luật chơi thật chạy ra. */
+import * as THREE from 'three';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { PLAYS } from '../../src/render/beat.ts';
+import { FRAMES, bodyOf } from '../../src/render/beasts.ts';
+import { STEP, type BossId, type EnemyKind } from '../../src/core/data/balance.ts';
+import { BOSS_IDS, bossStory, bossTakes, bossWalk, enemyTake, grounded, inside, jolts, landing, lowest, points, puppet, type Puppet, type Take } from './do-quai.ts';
+
+const DIR = 'public/models/';
+const KINDS: EnemyKind[] = ['ma-re', 'nam-cam', 'bong-cao', 'linh-vo-oc', 'tuong-dat'];
+const ALL = [...BOSS_IDS, ...KINDS];
+const isBoss = (id: string): id is BossId => (BOSS_IDS as string[]).includes(id);
+
+interface Beast {
+  /** Điểm chạm của đòn: xương và chỗ trên xương đó. */
+  tips: [string, [number, number, number]][];
+  /** Đòn có cú vung phải khớp, theo tên vùng đỏ hoặc đạn. */
+  blows: RegExp;
+  /** Thân, và các phần không được cắm vào thân. */
+  torso: string[];
+  limbs: RegExp;
+}
+const both = (bone: string, x: number, y: number, z: number): Beast['tips'] => [[`${bone}L`, [x, y, z]], [`${bone}R`, [-x, y, z]]];
+const TRUNK = ['hips', 'spine', 'chest'];
+const B: Record<string, Beast> = {
+  'moc-tinh': { tips: both('hand', 0, -1, 0.3), blows: /./, torso: TRUNK, limbs: /^(fore|hand|f\d)/ },
+};
+
+const takes = (id: string): Take[] => (isBoss(id) ? [bossWalk(id), ...bossTakes(id), bossStory(id)] : [enemyTake(id as EnemyKind)]);
+
+describe.each(Object.keys(B))('%s', (id) => {
+  const beast = B[id]!;
+  const F = FRAMES[id]!;
+  let p: Puppet;
+  let list: Take[];
+  beforeAll(async () => {
+    p = await puppet(`${DIR}${id}.glb`, (r, f) => bodyOf(id, r, f), isBoss(id));
+    list = takes(id);
+  });
+
+  it.runIf(F.legs.length > 0)('[HA-27] bàn chân bám đất lúc đi và lúc ra đòn', () => {
+    const ground = grounded(p, F.legs.map((l) => new RegExp(`^(${l.bones[1]}|${l.bones[2]})$`)), 0.012 * F.k);
+    const walk = [0, 0] as [number, number];
+    const still = [0, 0] as [number, number];
+    for (const take of list) {
+      ground.reset();
+      let last: THREE.Vector3 | null = null;
+      p.roll(take, (f) => {
+        const slid = ground.look();
+        const at = p.world.position.clone();
+        const gone = last ? at.distanceTo(last) : 0;
+        last = at;
+        if (f.scale < 1 || f.slide || f.anim.name === 'die') return;
+        for (const s of slid) {
+          if (s === null) continue;
+          if (f.anim.name === 'run' || f.anim.name === 'walk') {
+            if (gone > 0.004) [walk[0], walk[1]] = [walk[0] + s, walk[1] + gone];
+          } else if (gone < 0.002) [still[0], still[1]] = [still[0] + s, still[1] + 1 / 60];
+        }
+      });
+    }
+    expect(walk[1], 'có đi').toBeGreaterThan(3);
+    expect(walk[0] / walk[1], 'trượt lúc đi').toBeLessThan(0.08);
+    expect(still[0] / still[1], 'trôi lúc đứng (m/giây)').toBeLessThan(0.02 * Math.max(1, F.k));
+  });
+
+  it('[HA-28] đổi động tác giữ đà, không khớp nào giật', () => {
+    const loose = new RegExp(`^(${F.strands.map((s) => s.bone).join('|')}|-)$`);
+    const j = jolts(p, loose);
+    for (const take of list) {
+      j.reset();
+      // Pha vung quanh lúc trúng đòn thì được phép nhanh.
+      p.roll(take, (f) => (take.hits.some((h) => f.t > h.t - 0.4 && f.t < h.t + 0.12) || f.slide ? j.reset() : j.look(`${take.name} ${f.anim.name} ${f.t.toFixed(2)}`)));
+    }
+    for (const [bone, [v, at]] of Object.entries(j.jerk)) expect(v, `${bone} ở ${at}`).toBeLessThan(0.25);
+  });
+
+  it('[HA-29] cú vung chạm đích đúng lúc luật chơi tính trúng', () => {
+    let seen = 0;
+    for (const take of list) {
+      const paths = beast.tips.map(() => [] as { t: number; p: THREE.Vector3 }[]);
+      p.roll(take, (f) => beast.tips.forEach(([b, o], i) => paths[i]!.push({ t: f.t, p: p.world.worldToLocal(p.bone(b).localToWorld(new THREE.Vector3(...o))) })));
+      for (const [n, h] of take.hits.entries()) {
+        // Nhiều vùng đỏ nổ liền nhau là của cùng một nhịp.
+        if (!beast.blows.test(h.kind) || h.t - (take.hits[n - 1]?.t ?? 0) < 0.12) continue;
+        const best = paths.map((q, i) => ({ i, ...landing(q, h.t, 0.35, 0.02) })).reduce((a, b) => (b.speed > a.speed ? b : a));
+        expect(best.speed, `${take.name} ${h.kind} ${h.t.toFixed(2)} có cú vung`).toBeGreaterThan(3);
+        expect(Math.abs(best.off), `${take.name} ${h.kind} ${h.t.toFixed(2)} lệch nhịp, tốc độ ${best.speed.toFixed(0)}, điểm ${best.i}`).toBeLessThan(0.08);
+        seen++;
+      }
+    }
+    if (id !== 'nam-cam') expect(seen).toBeGreaterThan(0);
+  });
+
+  it('[HA-29] bảng mốc giờ của phần vẽ khớp với luật chơi', () => {
+    for (const take of list) for (const h of take.hits) {
+      if (!beast.blows.test(h.kind)) continue;
+      const now = take.frames.findLast((f) => f.t < h.t + STEP / 2)!.anim;
+      const begun = take.frames.find((f) => f.anim.seq === now.seq && f.anim.name === now.name)!.t - STEP;
+      const play = PLAYS[id]?.[now.name];
+      const at = (typeof play?.at === 'function' ? play.at(now.dur) : play?.at) ?? [];
+      expect(Math.min(...at.map((t) => Math.abs(t - (h.t - begun)))), `${take.name} ${h.kind}: trúng sau ${(h.t - begun).toFixed(2)} giây của ${now.name}`).toBeLessThan(0.07);
+    }
+  });
+
+  it('[HA-31] phần mềm có góc tối đa, dừng thì lắng, khung hình tụt cũng không vỡ', () => {
+    expect(F.strands.length).toBeGreaterThan(0);
+    for (const s of F.strands) expect(p.names, s.bone).toContain(s.bone);
+    const still: Take = { name: 'đứng yên', hits: [], frames: Array.from({ length: 420 }, (_, i) => ({ t: (i + 1) * STEP, x: i < 60 ? i * 0.08 : 4.8, z: 0, yaw: i < 60 ? 1.2 : 0, slide: false, scale: 1, anim: { name: 'idle', seq: 0, dur: 0 } })) };
+    const spin = new Map<string, number>();
+    for (const dt of [1 / 60, 1 / 9]) {
+      const last = new Map<string, THREE.Quaternion>();
+      p.roll(still, (f) => {
+        for (const s of F.strands) {
+          const q = p.bone(s.bone).quaternion.clone();
+          expect(Number.isFinite(q.x + q.y + q.z + q.w), s.bone).toBe(true);
+          if (dt < 0.02 && f.t > 6) spin.set(s.bone, Math.max(spin.get(s.bone) ?? 0, last.get(s.bone)?.angleTo(q) ?? 0));
+          last.set(s.bone, q);
+        }
+      }, dt);
+    }
+    for (const [bone, v] of spin) expect(v * 60, `${bone} còn rung (radian/giây)`).toBeLessThan(0.6);
+  });
+
+  it('[HA-32] không chìm xuống đất', () => {
+    // Cùng mốc với HA-03.
+    const h = p.height;
+    for (const take of list) p.roll(take, (f, i) => {
+      if (i % 6 || f.scale < 1) return;
+      expect(lowest(p, /lua|bong/), `${take.name} ${f.anim.name} ${f.t.toFixed(2)}`).toBeGreaterThan(-0.04 - 0.05 * h);
+    });
+  });
+  it('[HA-32] tay, vũ khí và đuôi không cắm vào thân', () => {
+    const body = inside(p, beast.torso, p.height * 0.02);
+    const skin = points(p, beast.limbs, 0.8, 3);
+    expect(skin.count).toBeGreaterThan(30);
+    body.pose();
+    const rest = skin.at().map(body.deep);
+    let worst = [0, ''] as [number, string];
+    for (const take of list) p.roll(take, (f, i) => {
+      if (i % 4 || f.scale < 1) return;
+      body.pose();
+      skin.at().forEach((q, n) => {
+        const d = body.deep(q) - rest[n]!;
+        if (d > worst[0]) worst = [d, `${take.name} ${f.anim.name} ${f.t.toFixed(2)}`];
+      });
+    });
+    expect(worst[0], worst[1]).toBeLessThan(0.06 * p.height);
+  });
+});
+
+it('[HA-27] đủ 11 con được đo', () => {
+  expect(Object.keys(B).sort()).toEqual([...ALL].sort());
+  expect(Object.keys(FRAMES).sort()).toEqual([...ALL].sort());
+});

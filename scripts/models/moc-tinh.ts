@@ -1,8 +1,9 @@
 /** Mộc Tinh: cây chiên đàn cổ thụ nhổ rễ đứng dậy. Thân xoắn, vỏ nứt, hốc ngực sáng găm mảnh trống. */
 import * as THREE from 'three';
 import { SHAPES, type Shape } from '../../src/render/face.ts';
-import { humanBones, humanClips } from './human.ts';
+import { humanBones } from './human.ts';
 import { bend } from './mien.ts';
+import { FINGERS, mocClips } from './moc-dong-tac.ts';
 import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Key, type Tone, type Vert, type Weights } from './sculpt.ts';
 
@@ -28,7 +29,28 @@ export function buildMocTinh(id: string): Sculpt {
   p.reach = 0.55;
   const k = 3.0;
   const b = { hip: 0.72, torso: 0.62, neck: 0.04, shoulder: 0.36, arm: 0.4, fore: 0.42, hipW: 0.17 };
-  humanBones(p, b, k);
+  humanBones(p, b, k, true);
+  const LOOSE = (name: string, parent: string, at: V3) => {
+    const o = p.joint(parent);
+    p.bone(name, parent, [at[0] - o.x, at[1] - o.y, at[2] - o.z]);
+    p.loose.add(name);
+  };
+  for (const [n, s] of [['L', 1], ['R', -1]] as const) FINGERS.forEach((a, i) => p.bone(`f${i}${n}`, `hand${n}`, [Math.sin(a) * 0.17 * s, -0.18, Math.cos(a) * 0.15]));
+  // Phần mềm: ba cụm tán trên đầu, hai cụm sau lưng, râu, tảng rêu, dây rễ quanh hông.
+  LOOSE('tan0', 'head', [0, 4.98, -0.02]);
+  LOOSE('tan1', 'head', [0.24, 5.03, 0.17]);
+  LOOSE('tan2', 'head', [-0.24, 5.06, 0.17]);
+  LOOSE('tan3', 'chest', [0.5, 3.95, -0.5]);
+  LOOSE('tan4', 'chest', [-0.45, 3.7, -0.55]);
+  LOOSE('rauL', 'head', [0.25, 4.36, 0.42]);
+  LOOSE('rauR', 'head', [-0.25, 4.36, 0.42]);
+  LOOSE('reu0', 'shoulderL', [1.06, 4.3, -0.04]);
+  LOOSE('reu1', 'shoulderR', [-1.0, 4.26, -0.02]);
+  LOOSE('reu2', 'chest', [0.6, 4.28, -0.3]);
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * TAU + 0.3 * (rand(i, 4) - 0.5);
+    LOOSE(`day${i}`, 'hips', [Math.sin(a) * 0.72, 2.2, Math.cos(a) * 0.56]);
+  }
   const J = Object.fromEntries(p.bones.map((x) => [x.name, p.joint(x.name)]));
 
   /** Màu vỏ: rãnh sâu thì tối, gờ thì sáng, mặt trên bám rêu. */
@@ -59,6 +81,12 @@ export function buildMocTinh(id: string): Sculpt {
     const c = smooth(2.95, 3.45, y);
     return [['hips', 1 - s], ['spine', s * (1 - c)], ['chest', s * c]];
   };
+  /** Phần vai theo xương đòn, phần cổ theo cổ. */
+  const upper = (q: THREE.Vector3, y: number): Weights => {
+    const n = smooth(4.05, 4.32, y) * 0.85;
+    const s = 0.7 * smooth(0.5, 0.95, Math.abs(q.x)) * smooth(3.3, 3.8, y) * (1 - n);
+    return [...trunk(y).map(([b, k]) => [b, k * (1 - n - s)] as [string, number]), ['neck', n], [q.x > 0 ? 'shoulderL' : 'shoulderR', s]];
+  };
   const HOLLOW = { y: 3.6, w: 0.43, h: 0.6 };
   const holeAt = (x: number, y: number, z: number) => (z > 0 ? Math.hypot((x - 0.05 * Math.sin(y * 5)) / HOLLOW.w, (y - HOLLOW.y) / HOLLOW.h) * (1 + 0.1 * noise(x * 6, y * 6)) : 9);
   p.grid('vo-cay', 48, 27, (u, v) => {
@@ -83,7 +111,7 @@ export function buildMocTinh(id: string): Sculpt {
     c = mix(c, mix('#b8400e', CORE, smooth(0.9, 0.6, d)), heat);
     // Ánh lửa hắt lên mép gỗ.
     c = mix(c, EMBER, 0.45 * bump(d - 1.28, 0.16));
-    return { p: q, c, w: trunk(y), g: Math.max(heat * (0.55 + 0.45 * smooth(0.95, 0.6, d)), 0.12 * bump(d - 1.28, 0.16)), uv: [a * 0.9, y] };
+    return { p: q, c, w: upper(q, y), g: Math.max(heat * (0.55 + 0.45 * smooth(0.95, 0.6, d)), 0.12 * bump(d - 1.28, 0.16)), uv: [a * 0.9, y] };
   }, { crease: 62, group: 'than', flip: true });
   shard(p, new THREE.Vector3(-0.05, HOLLOW.y - 0.03, 0.46));
 
@@ -116,6 +144,7 @@ export function buildMocTinh(id: string): Sculpt {
     const L = (0.38 + 0.5 * z * z) * (0.75 + 0.5 * rand(i, 5));
     const r = 0.1 + 0.07 * rand(i, 6);
     vine([{ p: [x * 0.6, 2.42, z * 0.46], r: r * 0.7 }, { p: [x * 0.74, 2.1, z * 0.58], r }, { p: [x * 0.66, 2.1 - L * 0.55, z * 0.6], r: r * 0.7 }, { p: [Math.sin(a + 0.25) * 0.58, 2.1 - L, z * 0.58], r: 0.015 }].map((q) => ({ ...q, p: q.p as V3, w: [['hips', 1]] as Weights })), 5, 5, { salt: i, moss: i % 4 === 1 ? 0.6 : 0 });
+    p.weigh((v) => { const t = smooth(2.25, 1.95, v.y); return [['hips', 1 - t], [`day${i}`, t]]; });
   }
 
   // ---------- Tay và chân ----------
@@ -131,7 +160,7 @@ export function buildMocTinh(id: string): Sculpt {
         color: (a, v, q) => bark(q, ridges(a, v * 2.4, 3, 0.9 * s, salt), moss * smooth(0.6, 0, v) * (0.7 + 0.3 * Math.cos(a - 1.5 * s))),
       });
     // Bả vai: khối gỗ nối thân với tay, nửa theo ngực nửa theo tay.
-    const both = (q: number): Weights => [['chest', 1 - q], [`arm${n}`, q]];
+    const both = (q: number): Weights => (q < 0.2 ? [['chest', 0.6 - 2 * q], [`shoulder${n}`, 0.4 + q], [`arm${n}`, q]] : [[`shoulder${n}`, 1 - q], [`arm${n}`, q]]);
     vine([{ p: [s * 0.5, 3.92, -0.08], r: 0.34, w: both(0) }, { p: [s * 0.85, 4.08, -0.06], r: 0.38 * big, w: both(0.2) }, { p: [s * 1.12, 4.0, 0], r: 0.37 * big, w: both(0.65) }, { p: [s * 1.17, 3.7, 0], r: 0.27, w: both(1) }], 9, 6, { moss: 0.5, salt: 3 * s });
     limb([{ p: at('arm', 0, 0, 0), r: 0.31 * big }, { p: at('arm', 0.03, -0.45, 0.02), r: 0.27 * big }, { p: at('arm', -0.02, -0.85, -0.02), r: 0.21 * big }, { p: at('fore', 0, 0, 0), r: 0.23 * big }], 11, 8, A, 2 + s, g, { start: 'round', end: 'round' }, 0.8);
     limb([{ p: at('fore', 0, 0, 0), r: 0.23 * big }, { p: at('fore', 0.04, -0.35, 0.03), r: 0.24 * big }, { p: at('fore', 0.03, -0.8, 0.03), r: 0.31 * big }, { p: at('fore', 0, -1.18, 0), r: 0.3 * big }], 12, 9, F, 6 + s, g, { start: 'round', end: 'round' });
@@ -149,19 +178,23 @@ export function buildMocTinh(id: string): Sculpt {
     // Bướu ở khuỷu và bàn tay bằng rễ.
     p.blob('vo-cay', at('fore', 0.05, 0.02, -0.14), [0.17, 0.2, 0.15], { w: F, detail: 1, group: g, dent: (d) => 1 + 0.2 * noise(d.x * 3, d.y * 3, d.z * 3), color: (d, q) => bark(q, d.z * -1) });
     p.blob('vo-cay', at('hand', 0, -0.12, 0.02), [0.34 * big, 0.33, 0.3], { w: H, detail: 2, group: g, crease: 55, dent: (d) => 1 + 0.13 * Math.cos(Math.atan2(d.x, d.z) * 5) + 0.12 * noise(d.x * 3, d.y * 3, d.z * 3 + s), color: (d, q) => bark(q, Math.cos(Math.atan2(d.x, d.z) * 5)) });
-    const fingers: [a: number, len: number, r: number][] = [[-1.15, 0.72, 0.105], [-0.42, 0.92, 0.11], [0.3, 0.88, 0.105], [1.0, 0.74, 0.095], [2.75, 0.62, 0.11]];
-    fingers.forEach(([a, len, r], i) => {
+    const fingers: [len: number, r: number][] = [[0.72, 0.105], [0.92, 0.11], [0.88, 0.105], [0.74, 0.095], [0.62, 0.11]];
+    fingers.forEach(([len, r], i) => {
+      const a = FINGERS[i]!;
       const [x, z] = [Math.sin(a), Math.cos(a)];
       vine([
         { p: at('hand', x * 0.17, -0.18, z * 0.15), r: r * 1.25 }, { p: at('hand', x * 0.36, -0.36, z * 0.32), r }, { p: at('hand', x * 0.42, -0.2 - len * 0.62, z * 0.42), r: r * 0.85 },
         { p: at('hand', x * 0.3, -0.2 - len * 0.9, z * 0.4 + 0.04), r: r * 0.5 }, { p: at('hand', x * 0.16, -0.2 - len * 1.05, z * 0.3 + 0.06), r: r * 0.12 },
       ].map((q) => ({ ...q, w: H })), 6, 7, { salt: i + 3 * s, group: g });
+      p.weigh((v) => { const t = smooth(J[`hand${n}`]!.y - 0.2, J[`hand${n}`]!.y - 0.4, v.y); return [[`hand${n}`, 1 - t], [`f${i}${n}`, t]]; });
     });
 
     // Chân như gốc cây, xòe ra thành rễ.
     const c = `chan${n}`;
     limb([{ p: at('leg', 0, 0, 0), r: 0.36 }, { p: at('leg', 0.02, -0.4, 0.02), r: 0.36 }, { p: at('leg', 0, -0.8, 0.02), r: 0.29 }, { p: at('shin', 0, 0, 0), r: 0.29 }], 11, 7, L, 11 + s, c, { start: 'round', end: 'round' });
     limb([{ p: at('shin', 0, 0, 0), r: 0.29 }, { p: at('shin', 0, -0.4, -0.02), r: 0.29 }, { p: at('shin', 0, -0.78, 0), r: 0.36 }, { p: at('shin', 0, -1.03, 0.02), r: 0.5 }], 13, 7, S, 14 + s, c, { start: 'round' });
+    const sole = (v: THREE.Vector3): Weights => { const t = smooth(0.55, 0.22, v.y); return [[`shin${n}`, 1 - t], [`foot${n}`, t]]; };
+    p.weigh(sole);
     p.blob('vo-cay', at('shin', 0.03, 0.02, 0.17), [0.2, 0.24, 0.16], { w: S, detail: 1, group: c, dent: (d) => 1 + 0.2 * noise(d.x * 3, d.y * 3 + s, d.z * 3), color: (d, q) => bark(q, d.z, 0.5) });
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * TAU + 0.25 * s + 0.35 * (rand(i, 20 + s) - 0.5);
@@ -174,6 +207,7 @@ export function buildMocTinh(id: string): Sculpt {
         { p: at('shin', x * 0.27, -0.62, z * 0.27), r: r * 0.95 }, { p: at('shin', x * 0.42, -0.87, z * 0.42), r: r * 1.2 }, { p: at('shin', x * reach * 0.8 + bend * z * 0.3, -1.045, z * reach * 0.8 - bend * x * 0.3), r: [r, r * 0.62] },
         { p: at('shin', x * reach * 1.12 + bend * z, -1.1, z * reach * 1.12 - bend * x), r: r * 0.16 },
       ].map((q) => ({ ...q, r: q.r as Key['r'], w: S })), 6, 6, { salt: i + 5 * s, group: c, moss: i % 3 === 1 ? 0.55 : 0 });
+      p.weigh(sole);
     }
   }
 
@@ -255,20 +289,30 @@ export function buildMocTinh(id: string): Sculpt {
   for (let i = 0; i < 8; i++) {
     const a = (i < 4 ? -1 : 1) * (0.45 + (i % 4) * 0.27);
     const L = 0.22 + 0.16 * (i % 4 === 3 ? 0.4 : 1) + 0.1 * rand(i, 40);
-    vine([{ p: h(Math.sin(a) * 0.3, -0.34, Math.cos(a) * 0.3 + 0.03), r: 0.07 }, { p: h(Math.sin(a) * 0.36, -0.34 - L * 0.5, Math.cos(a) * 0.34 + 0.1), r: 0.05 }, { p: h(Math.sin(a + 0.15) * 0.3, -0.34 - L, Math.cos(a) * 0.32 + 0.1), r: 0.008 }].map((q) => ({ ...q, w: [['head', 0.8], ['chest', 0.2]] as Weights })), 4, 4, { salt: i, group: 'dau', moss: i % 2 ? 0.7 : 0 });
+    vine([{ p: h(Math.sin(a) * 0.3, -0.34, Math.cos(a) * 0.3 + 0.03), r: 0.07 }, { p: h(Math.sin(a) * 0.36, -0.34 - L * 0.5, Math.cos(a) * 0.34 + 0.1), r: 0.05 }, { p: h(Math.sin(a + 0.15) * 0.3, -0.34 - L, Math.cos(a) * 0.32 + 0.1), r: 0.008 }].map((q) => ({ ...q, w: W })), 4, 4, { salt: i, group: 'dau', moss: i % 2 ? 0.7 : 0 });
+    p.weigh((v) => { const t = smooth(C.y - 0.34, C.y - 0.5, v.y); return [['head', 1 - t], [i < 4 ? 'rauR' : 'rauL', t]]; });
     bend(p, (e, q) => wood(e, q.clone().setY(C.y - 0.36)).sub(q.clone().setY(C.y - 0.36)).add(q));
   }
   // Cành như gạc, lệch hai bên.
   const branch = (pts: V3[], r: number, salt: number, w: Weights = W, seg = 6) => vine(pts.map((q, i) => ({ p: q, r: r * (1 - 0.8 * (i / (pts.length - 1))), w })), seg, 2 * pts.length, { salt, group: 'canh' });
+  /** Cành uốn dần từ gốc: đầu cành theo hẳn cụm tán. */
+  const bough = (bone: string, from: string, o: THREE.Vector3, L: number) => p.weigh((v) => { const t = smooth(0.05, L, v.distanceTo(o)); return [[from, 1 - t], [bone, t]]; });
   branch([h(0.24, 0.35, -0.05), h(0.52, 0.62, -0.1), h(0.72, 0.98, -0.02), h(1.02, 1.12, 0.02)], 0.13, 1);
+  bough('tan1', 'head', J['tan1']!, 0.6);
   branch([h(0.62, 0.8, -0.06), h(0.55, 1.1, 0.06), h(0.62, 1.3, 0.1)], 0.07, 2, W, 4);
+  bough('tan1', 'head', J['tan1']!, 0.6);
   branch([h(-0.24, 0.38, -0.05), h(-0.44, 0.72, -0.12), h(-0.78, 0.86, -0.08), h(-0.96, 1.16, 0)], 0.12, 3);
+  bough('tan2', 'head', J['tan2']!, 0.6);
   branch([h(-0.6, 0.8, -0.1), h(-0.98, 0.72, 0.1), h(-1.2, 0.8, 0.16)], 0.065, 4, W, 4);
+  bough('tan2', 'head', J['tan2']!, 0.6);
   branch([h(0, 0.4, -0.2), h(0.05, 0.8, -0.34), h(-0.08, 1.12, -0.36)], 0.12, 5);
+  bough('tan0', 'head', J['tan0']!, 0.6);
   // Cành gãy sau lưng và trên vai trái.
   const chest: Weights = [['chest', 1]];
   branch([[0.5, 3.95, -0.5], [0.78, 4.4, -0.86], [0.72, 4.85, -1.0]], 0.15, 6, chest);
+  bough('tan3', 'chest', J['tan3']!, 0.6);
   branch([[-0.45, 3.7, -0.55], [-0.72, 3.95, -0.98], [-1.06, 4.02, -1.12]], 0.12, 7, chest, 5);
+  bough('tan4', 'chest', J['tan4']!, 0.6);
 
   /** Cụm lá: lõi khối cứng cạnh, ngoài phủ lá đơn. */
   let clump = 0;
@@ -300,35 +344,26 @@ export function buildMocTinh(id: string): Sculpt {
     }
     p.faces('la', list, { ao: 0, crease: 0 });
   };
-  foliage(h(0.02, 1.02, -0.22), 0.66, W, 46, 2);
-  foliage(h(0.8, 0.98, 0), 0.5, W, 34, 2);
-  foliage(h(-0.8, 0.98, -0.04), 0.54, W, 36, 2);
-  foliage(h(-1.2, 0.74, 0.14), 0.3, W, 18, 1);
-  foliage(h(0.36, 0.72, -0.5), 0.42, W, 20, 1);
-  foliage([0.74, 4.92, -1.0], 0.4, chest, 22, 1);
-  foliage([-1.1, 4.06, -1.14], 0.34, chest, 18, 1);
+  foliage(h(0.02, 1.02, -0.22), 0.66, [['tan0', 1]], 46, 2);
+  foliage(h(0.8, 0.98, 0), 0.5, [['tan1', 1]], 34, 2);
+  foliage(h(-0.8, 0.98, -0.04), 0.54, [['tan2', 1]], 36, 2);
+  foliage(h(-1.2, 0.74, 0.14), 0.3, [['tan2', 1]], 18, 1);
+  foliage(h(0.36, 0.72, -0.5), 0.42, [['tan0', 1]], 20, 1);
+  foliage([0.74, 4.92, -1.0], 0.4, [['tan3', 1]], 22, 1);
+  foliage([-1.1, 4.06, -1.14], 0.34, [['tan4', 1]], 18, 1);
   // Rêu thành tảng trên vai, có dây rủ.
-  for (const [x, y, z, r, s] of [[1.06, 4.36, -0.04, 0.42, 1], [-1.0, 4.32, -0.02, 0.36, -1], [0.6, 4.34, -0.3, 0.32, 1]] as const) {
-    const w: Weights = [['chest', 0.75], [s > 0 ? 'armL' : 'armR', 0.25]];
+  for (const [x, y, z, r, s, on, hang] of [[1.06, 4.36, -0.04, 0.42, 1, 'shoulderL', 'reu0'], [-1.0, 4.32, -0.02, 0.36, -1, 'shoulderR', 'reu1'], [0.6, 4.34, -0.3, 0.32, 1, 'chest', 'reu2']] as const) {
+    const w: Weights = on === 'chest' ? [['chest', 0.7], ['shoulderL', 0.3]] : [[on, 0.7], ['chest', 0.1], [s > 0 ? 'armL' : 'armR', 0.2]];
     p.blob('reu', [x, y - 0.07, z], [r, r * 0.55, r * 0.95], { w, detail: 2, crease: 85, group: 'reu', dent: (d) => 1 + 0.3 * noise(d.x * 3.4 + x, d.y * 3, d.z * 3), color: (d, q) => mix(MOSS_DARK, MOSS, 0.45 + 0.5 * d.y + 0.5 * noise(q.x * 6, q.y * 6, q.z * 6)) });
     for (let i = 0; i < 5; i++) {
       const a = i * 1.25 + 0.4;
       const L = 0.3 + 0.35 * rand(i, 50 + s);
       p.tube('reu', [{ p: [x + Math.sin(a) * r * 0.85, y - 0.1, z + Math.cos(a) * r * 0.8], r: 0.055 }, { p: [x + Math.sin(a) * r * 1.05, y - 0.2 - L * 0.5, z + Math.cos(a) * r * 0.98], r: 0.045 }, { p: [x + Math.sin(a) * r * 1.02, y - 0.2 - L, z + Math.cos(a) * r * 0.96], r: 0.008 }], { seg: 3, div: 3, w, color: (_, v) => mix(MOSS, MOSS_DARK, v * 0.7), group: 'reu', crease: 50 });
+      p.weigh((v, was) => { const t = smooth(y - 0.12, y - 0.3, v.y); return [...was.map(([n, q]) => [n, q * (1 - t)] as [string, number]), [hang, t]]; });
     }
   }
 
-  humanClips(p, { base: { spine: [0.18, 0, 0], head: [-0.1, 0, 0], armL: [-0.25, 0, 0.3], armR: [-0.25, 0, -0.3], foreL: [-0.45, 0, 0], foreR: [-0.45, 0, 0], legL: [-0.15, 0, 0.1], shinL: [0.25, 0, 0], legR: [-0.15, 0, -0.1], shinR: [0.25, 0, 0], $root: [0, -0.02, 0] }, stride: 0.4, breath: 0.05 },
-    ['idle', 'run', 'atk1', 'atk2', 'e', 'f', 'hit', 'phase', 'open', 'kneel', 'stun', 'die'], b.hip * k);
-  const run = p.clips.find((c) => c.name === 'run')!;
-  const stride = run.pose;
-  run.pose = (t) => {
-    const q = stride(t);
-    const [x, y, z] = q.$root!;
-    return { ...q, $root: [x, y + 0.08, z] };
-  };
-  // Khuỵu người thì rễ chân chỉ được cắm nông (HA-03).
-  p.ground(['atk1', 'atk2', 'e', 'phase', 'open', 'stun'], 0.27);
+  mocClips(p);
   return p;
 }
 

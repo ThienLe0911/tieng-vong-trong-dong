@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { gait, legPose, lift, pitchDown, pitchUp, solveLeg, swing } from '../../src/render/leg.ts';
 import { FOOT, HUMAN } from './human.ts';
+import { curve, euler, quat, v3, type Score } from './nhip.ts';
 import { sin, type Pose, type Puppet, type V3 } from './rig.ts';
 
 export const AN_BASE: Pose = { armR: [-0.35, 0, -0.18], foreR: [-1.0, 0, 0], handR: [-0.45, 0, 0], armL: [0, 0, 0.12], foreL: [-0.2, 0, 0], legL: [-0.03, 0, 0.03], legR: [0.02, 0, -0.03] };
@@ -9,44 +10,12 @@ export const AN_BASE: Pose = { armR: [-0.35, 0, -0.18], foreR: [-1.0, 0, 0], han
 const SIZE = { thigh: HUMAN.hip * 0.48, shin: HUMAN.hip * 0.52 - FOOT.ankle, ankle: FOOT.ankle, toe: FOOT.toe };
 /** Tâm cán dùi so với cổ tay phải. */
 const GRIP = 0.068;
-const v3 = (a: number[]) => new THREE.Vector3(a[0], a[1], a[2]);
-const quat = (r: number[]) => new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'YXZ'));
-const euler = (q: THREE.Quaternion): V3 => {
-  const e = new THREE.Euler().setFromQuaternion(q, 'YXZ');
-  return [e.x, e.y, e.z];
-};
 
 /**
  * Mốc của từng bộ phận. Xương thì ghi góc. `L`, `R` là mũi giày [ngang, cao, trước, chúc mũi, xoay].
  * `dui` là tay phải cầm dùi, so với ngực: [ngang, cao, trước của cổ tay, hướng dùi xoay ngang, hướng dùi chúc lên].
  * `hai` từ 0 tới 1: tay trái rời ra hay nắm chung cán dùi.
  */
-type Track = [t: number, value: number[]][];
-type Score = Record<string, Track>;
-
-/** Đường cong qua các mốc, không vọt quá mốc và không khựng ở mốc giữa. */
-function curve(k: Track, t: number): number[] {
-  const n = k.length;
-  if (t <= k[0]![0]) return k[0]![1];
-  if (t >= k[n - 1]![0]) return k[n - 1]![1];
-  let i = 0;
-  while (t > k[i + 1]![0]) i++;
-  const [t0, a] = k[i]!;
-  const [t1, b] = k[i + 1]!;
-  const h = t1 - t0;
-  const u = (t - t0) / h;
-  const slope = (j: number, c: number) => {
-    if (j <= 0 || j >= n - 1) return 0;
-    const [x0, x1, x2] = [k[j - 1]![0], k[j]![0], k[j + 1]![0]];
-    const d0 = (k[j]![1][c]! - k[j - 1]![1][c]!) / (x1 - x0);
-    const d1 = (k[j + 1]![1][c]! - k[j]![1][c]!) / (x2 - x1);
-    if (d0 * d1 <= 0) return 0;
-    const [w0, w1] = [2 * (x2 - x1) + (x1 - x0), x2 - x1 + 2 * (x1 - x0)];
-    return (w0 + w1) / (w0 / d0 + w1 / d1);
-  };
-  return a.map((x, c) => (2 * u ** 3 - 3 * u * u + 1) * x + (u ** 3 - 2 * u * u + u) * h * slope(i, c) + (3 * u * u - 2 * u ** 3) * b[c]! + (u ** 3 - u * u) * h * slope(i + 1, c));
-}
-
 /** Bộ phận nào đi trước bao nhiêu (phần của động tác). Tay cầm dùi tới sau cùng. */
 const LEAD: Record<string, number> = { $root: 0.05, hips: 0.075, spine: 0.055, chest: 0.035, neck: 0.03, head: 0.03, L: 0.02, R: 0.02 };
 

@@ -4,6 +4,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Anim } from '../core/world.ts';
 import type { Look } from '../core/data/script.ts';
+import { FRAMES, bodyOf } from './beasts.ts';
 import { Body, type Rig } from './body.ts';
 import { BIG_FACE, LOOKS, SHAPES, type Shape } from './face.ts';
 import { HeroBody } from './hero.ts';
@@ -269,7 +270,10 @@ export class ActorView {
     this.showCracks();
     this.pivot.add(this.body);
     this.group.add(this.pivot);
-    if (src.clips.size) this.rig = new (HERO.has(id) && this.body.getObjectByName('footL') ? HeroBody : Body)(this.body, (n) => this.find(n));
+    if (src.clips.size) {
+      const find = (n: string) => this.find(n);
+      this.rig = FRAMES[id] ? bodyOf(id, this.body, find) : new (HERO.has(id) && this.body.getObjectByName('footL') ? HeroBody : Body)(this.body, find);
+    }
   }
 
   setGhost(on: boolean) {

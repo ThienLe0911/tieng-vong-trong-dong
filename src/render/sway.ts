@@ -13,6 +13,17 @@ export interface Strand {
   hang: number;
   /** Lệch tối đa so với chỗ nghỉ (radian). */
   max: number;
+  /** Đốt có góc riêng trong động tác: lò xo kéo về góc đó thay vì về tư thế nghỉ. */
+  led?: boolean;
+  /** Đầu đốt không được vào trong các khối này. */
+  off?: readonly Capsule[];
+}
+/** Khối con nhộng gắn vào một xương, để phần mềm không chui vào thân, đùi. */
+export interface Capsule {
+  bone: string;
+  from: [number, number, number];
+  to: [number, number, number];
+  r: number;
 }
 /** Sau khi lò xo chạy, đẩy đầu đốt ra khỏi thân; `dir` là hướng của đốt trong thế giới. */
 export type Keep = (bone: string, dir: THREE.Vector3) => void;
@@ -24,6 +35,11 @@ interface Link extends Strand {
   at: THREE.Vector3;
   vel: THREE.Vector3;
   from: THREE.Vector3;
+  /** Hướng đốt muốn nằm, so với xương cha. */
+  aim: THREE.Vector3;
+  /** Hướng của đốt ở khung hình trước, so với xương cha. */
+  lay: THREE.Vector3;
+  walls: { node: THREE.Object3D; a: THREE.Vector3; b: THREE.Vector3; r: number }[];
 }
 const SUB = 1 / 120;
 /** Tốc độ quay lớn nhất của một đốt so với gốc (radian/giây). */
@@ -31,17 +47,18 @@ const FAST = 14;
 const DOWN = new THREE.Vector3(0, -1, 0);
 const [o, base, want, dir, was, tmp] = Array.from({ length: 6 }, () => new THREE.Vector3()) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
 const pull = new THREE.Vector3();
-const [pq, q] = [new THREE.Quaternion(), new THREE.Quaternion()];
+const [wa, wb, wc] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const [pq, q, lie] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
 
 export class Sway {
   private links: Link[];
   private fresh = true;
 
-  constructor(root: THREE.Object3D, strands: Strand[]) {
+  constructor(root: THREE.Object3D, strands: readonly Strand[]) {
     this.links = strands.flatMap((s) => {
       const node = root.getObjectByName(s.bone);
       const rest = new THREE.Vector3(...s.tip);
-      return node ? [{ ...s, node, rest: rest.clone().normalize(), len: rest.length(), at: new THREE.Vector3(), vel: new THREE.Vector3(), from: new THREE.Vector3() }] : [];
+      return node ? [{ ...s, node, rest: rest.clone().normalize(), len: rest.length(), at: new THREE.Vector3(), vel: new THREE.Vector3(), from: new THREE.Vector3(), aim: new THREE.Vector3(), lay: new THREE.Vector3(), walls: (s.off ?? []).flatMap((w) => { const at = root.getObjectByName(w.bone); return at ? [{ node: at, a: new THREE.Vector3(...w.from), b: new THREE.Vector3(...w.to), r: w.r }] : []; }) }] : [];
     });
   }
 
@@ -60,7 +77,10 @@ export class Sway {
       up.updateWorldMatrix(false, false);
       up.getWorldQuaternion(pq);
       o.copy(l.node.position).applyMatrix4(up.matrixWorld);
-      base.copy(l.rest).applyQuaternion(pq);
+      base.copy(l.rest);
+      if (l.led) base.applyQuaternion(lie.copy(l.node.quaternion));
+      l.aim.copy(base);
+      base.applyQuaternion(pq);
       want.copy(base).lerp(DOWN, l.hang).normalize();
       if (this.fresh) {
         l.at.copy(o).addScaledVector(want, l.len);
@@ -93,14 +113,44 @@ export class Sway {
         q.setFromAxisAngle(was.crossVectors(want, dir).normalize(), l.max);
         dir.copy(want).applyQuaternion(q);
       }
+      if (l.walls.length) {
+        this.shove(l);
+        // Bị đùi hất thì đi nhanh nhưng không nhảy cóc.
+        q.copy(pq).invert();
+        dir.applyQuaternion(q);
+        const far = this.fresh ? 0 : dir.angleTo(l.lay);
+        const most = 12 * dt;
+        if (far > most) dir.applyQuaternion(lie.setFromAxisAngle(was.crossVectors(dir, l.lay).normalize(), far - most));
+        l.lay.copy(dir);
+        dir.applyQuaternion(pq);
+      }
       l.at.copy(o).addScaledVector(dir, l.len);
       l.from.copy(o);
       // Đốt xoay từ hướng nghỉ sang hướng hiện tại.
       dir.applyQuaternion(pq.invert());
-      l.node.quaternion.setFromUnitVectors(l.rest, dir);
+      l.node.quaternion.setFromUnitVectors(l.aim, dir);
+      if (l.led) l.node.quaternion.multiply(lie);
       l.node.updateMatrix();
       l.node.matrixWorld.multiplyMatrices(up.matrixWorld, l.node.matrix);
     }
     this.fresh = false;
+  }
+
+  /** Đẩy đốt ra khỏi các khối; đốt đi từ `o` theo `dir`. */
+  private shove(l: Link) {
+    for (const w of l.walls) {
+      wa.copy(w.a).applyMatrix4(w.node.matrixWorld);
+      wb.copy(w.b).applyMatrix4(w.node.matrixWorld).sub(wa);
+      // Xét giữa đốt và đầu đốt.
+      for (const f of [0.55, 1]) {
+        wc.copy(o).addScaledVector(dir, l.len * f);
+        const u = THREE.MathUtils.clamp(tmp.copy(wc).sub(wa).dot(wb) / Math.max(1e-6, wb.lengthSq()), 0, 1);
+        tmp.copy(wa).addScaledVector(wb, u);
+        const d = wc.distanceTo(tmp);
+        if (d >= w.r || d < 1e-5) continue;
+        wc.sub(tmp).multiplyScalar(w.r / d).add(tmp);
+        dir.copy(wc).sub(o).normalize();
+      }
+    }
   }
 }
