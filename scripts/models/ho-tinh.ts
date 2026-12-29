@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { drumFace } from './an.ts';
 import { SHAPES, type Shape } from '../../src/render/face.ts';
-import { HUMAN, humanClips } from './human.ts';
+import { hoClips } from './ho-dong-tac.ts';
+import { HUMAN } from './human.ts';
 import { bend } from './mien.ts';
 import { Figure, PI, SIDES, TAU, arr, bun, curve, hairCap, hairline, lock, vec, wide } from './people.ts';
-import { sin, type Pose, type V3 } from './rig.ts';
+import type { V3 } from './rig.ts';
 import { Sculpt, bump, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
 import { teeth } from './tram-ngan.ts';
 
@@ -27,11 +28,12 @@ export function buildHoTinh(id: string): Sculpt {
   const k = 1.12;
   const b = { ...HUMAN, hip: 0.94, torso: 0.5 };
   const f = new Figure(p, b, {
+    fine: true,
     w: [0.96, 0.98, 0.84, 0.8, 0.86, 0.88, 0.86, 0.84, 0.86, 0.9], d: [1, 1, 0.86, 0.84, 1.02, 1.16, 1.0, 0.94, 0.9, 0.9],
     fold: (a, y) => 1 + 0.012 * noise(Math.sin(a) * 5, y * 12 + a, 3) + 0.016 * Math.sin(a * 12 + 1) * bump(y - 1.1, 0.06),
   });
   const silk = (n: number): Tone => mix(mix(TIM_DARK, TIM, smooth(-0.9, 0.15, n)), TIM_LIGHT, 0.75 * smooth(0.2, 1.1, n));
-  f.wrap('vai', { nu: 24, nv: 13, y0: 0.9, color: (a, y) => silk(0.1 + (f.fold(a, y) - 1) * 26 + 0.35 * noise(a * 3, y * 9)) });
+  f.wrap('vai', { nu: 24, nv: 11, y0: 0.9, color: (a, y) => silk(0.1 + (f.fold(a, y) - 1) * 26 + 0.35 * noise(a * 3, y * 9)) });
   // Ngực lông trắng và cổ áo chéo ba lớp.
   p.grid('long', 8, 6, (u, v) => {
     const y = wide(v, f.h(0.6), f.h(0.985));
@@ -61,6 +63,17 @@ export function buildHoTinh(id: string): Sculpt {
     p.tube('vai', Array.from({ length: 8 }, (_, j) => { const q = j / 7; const an = q * 7.2; const r = 0.05 * (1 - q * 0.75); const P = at(c + (Math.cos(an) * r) / 0.24, Math.sin(an) * r); return { p: P, r: [0.006, 0.003] as [number, number], w: f.legs(P[0], P[1]) }; }), { seg: 3, div: 11, color: GOLD, front: [s, 0, 0.6], ao: 0 });
   }
 
+  // Gấu váy có năm vạt mềm đi chậm hơn chân.
+  const HEM = [0.75, -0.75, 2.1, PI, -2.1];
+  HEM.forEach((a, i) => { p.bone(`vat${i}`, 'hips', [Math.sin(a) * 0.15, -0.12, Math.cos(a) * 0.13]); p.loose.add(`vat${i}`); });
+  p.weigh((v, was) => {
+    const t = 0.9 * smooth(0.72, 0.2, v.y);
+    const a = Math.atan2(v.x, v.z);
+    const near = HEM.map((h) => Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - h), Math.cos(a - h))) / 1.5) ** 2);
+    const sum = near.reduce((x, y) => x + y, 0) || 1;
+    return [...was.map(([n, q]) => [n, q * (1 - t)] as [string, number]), ...near.map((q, i) => [`vat${i}`, (q / sum) * t] as [string, number])];
+  }, 8);
+
   // ---------- Tay: áo phượng rộng, bàn tay lông sẫm, vuốt ngà ----------
   for (const [n, s] of SIDES) {
     f.sleeve('vai', n, s, { end: 0.33, yoke: 0.86, r: (t) => [0.05 - 0.004 * t, 0.054], color: (a, v) => silk(Math.sin(v * 26 + a * 2) * 0.6 + 0.1), shape: (a, v) => 1 + 0.04 * Math.sin(v * 26 + a * 2) * smooth(0.35, 0.8, v), seg: 11, div: 13 });
@@ -73,16 +86,23 @@ export function buildHoTinh(id: string): Sculpt {
       const y = F.y + 0.06 - v * (0.27 + 0.2 * back ** 2);
       return { p: vec(F.x + Math.sin(a) * r * (1 - 0.15 * back), y, F.z + Math.cos(a) * (r + 0.05 * v * back)), c: v > 0.93 ? GOLD : v > 0.8 ? '#a83246' : silk(0.7 * Math.sin(a * 5 + v * 4)), w: f.armW(n, y), uv: [a * 0.08, y] };
     }, { group: `ong${n}`, crease: 70 });
+    p.bone(`ong${n}`, `fore${n}`, [0, -0.02, -0.03]);
+    p.loose.add(`ong${n}`);
+    p.weigh((v, was) => { const t = smooth(F.y + 0.02, F.y - 0.2, v.y) * smooth(F.z + 0.05, F.z - 0.06, v.z); return [...was.map(([m, q]) => [m, q * (1 - t)] as [string, number]), [`ong${n}`, t]]; });
     f.flesh(n, 0.34, (a, v) => mix(FUR, INK, smooth(0.45, 0.95, v) + 0.15 * noise(a * 3, v * 9)), 0.92, { mat: 'long' });
     f.hand(n, s, (_, v) => mix(INK, FUR_DARK, 0.25 * (1 - v)), { mat: 'long', k: 1.0, len: 1.15, curl: 1.4, claw: { color: '#f2dfb8', len: 0.05 } });
     p.tube('dong', [0.05, 0.036, 0.022].map((o, i) => ({ p: f.j(`hand${n}`, 0, o), r: i === 1 ? 0.037 : 0.033 })), { seg: 9, div: 2, w: [[`fore${n}`, 1]], color: GOLD, start: 'flat', end: 'flat', group: `tay${n}` });
-    f.foot(n, s, { mat: 'long', color: () => INK, sole: INK, k: 0.7, lift: 0.05 });
+    f.foot(n, s, { mat: 'long', color: () => INK, sole: INK, k: 0.75 });
+    // Ống chân sẫm, chỉ thấy khi vạt váy tung lên.
+    const [K, A] = [f.J[`shin${n}`]!, f.J[`foot${n}`]!];
+    p.tube('long', [{ p: arr(K), r: 0.042 }, { p: [K.x, (K.y + A.y) / 2, K.z], r: 0.038 }, { p: [A.x, A.y - 0.02, A.z + 0.004], r: 0.028 }], { seg: 6, div: 3, w: [[`shin${n}`, 1]], color: INK, ao: 0, group: `ong-chan${n}` });
+    p.weigh((v) => { const t = smooth(A.y + 0.04, A.y - 0.01, v.y); return [[`shin${n}`, 1 - t], [`foot${n}`, t]]; });
     // Cầu vai lông.
     for (let i = 0; i < 7; i++) {
       const a = s * wide(i / 6, 0.7, 2.5);
       const q = f.skin(a, f.h(0.93), 0.012);
       const o = vec(Math.sin(a), 0, Math.cos(a));
-      lock(p, q, [[0, 0.008, 0], [o.x * 0.045, 0.012, o.z * 0.04], [o.x * 0.09, -0.03 - 0.01 * (i % 2), o.z * 0.07]], 0.03, CREAM, '#ffffff', { mat: 'long', w: () => [['chest', 1]], div: 4, seg: 5, group: 'covai', tip: 0.05 });
+      lock(p, q, [[0, 0.008, 0], [o.x * 0.045, 0.012, o.z * 0.04], [o.x * 0.09, -0.03 - 0.01 * (i % 2), o.z * 0.07]], 0.03, CREAM, '#ffffff', { mat: 'long', w: () => [['chest', 0.25], [`shoulder${n}`, 0.75]], div: 4, seg: 5, group: 'covai', tip: 0.05 });
     }
   }
 
@@ -168,6 +188,9 @@ export function buildHoTinh(id: string): Sculpt {
     }, { group: 'tai', crease: 80, ao: 0.6, flip });
     ear(1, -0.006, (v) => mix(FUR, INK, smooth(0.5, 0.85, v)), true);
     ear(0.98, 0, (v, t) => mix(mix('#3b1a22', '#7d3a3a', 0.4 * (1 - v)), v > 0.75 ? INK : CREAM, smooth(0.62, 0.95, Math.abs(t))), false);
+    p.bone(`tai${s > 0 ? 'L' : 'R'}`, 'head', [C.x + s * 0.074, C.y + 0.07 - f.J['head']!.y, C.z]);
+    p.loose.add(`tai${s > 0 ? 'L' : 'R'}`);
+    p.weigh((v) => { const t = smooth(C.y + 0.08, C.y + 0.17, v.y); return [['head', 1 - t], [`tai${s > 0 ? 'L' : 'R'}`, t]]; }, 2);
     for (let i = 0; i < 3; i++) lock(p, C, [[s * (0.062 + i * 0.012), 0.085, 0.01], [s * (0.07 + i * 0.015), 0.13, 0.016], [s * (0.08 + i * 0.022), 0.17 - i * 0.012, 0.004]], 0.01, CREAM, '#ffffff', { mat: 'long', div: 3, group: 'tai', tip: 0.05 });
     p.tube('dong', Array.from({ length: 7 }, (_, i) => { const a = (i / 6) * TAU; return { p: [C.x + s * 0.122 + 0.012 * Math.cos(a), C.y + 0.075 - 0.014 + 0.014 * Math.sin(a), C.z - 0.004] as V3, r: 0.0025 }; }), { seg: 3, div: 7, w: HEAD, color: GOLD, ao: 0 });
   }
@@ -197,19 +220,24 @@ export function buildHoTinh(id: string): Sculpt {
     const sp = 0.6 * smooth(0.6, 1, v);
     return { p: vec(Math.sin(a) * R * 0.95 + 0.012 * Math.sin(v * 6 + i * 0.4) * v, y, Math.cos(a) * R - 0.012), c: mix('#1b0f1c', '#5a3560', 0.2 + 0.45 * (i % 2) + 0.2 * bump(v - 0.15, 0.1)), w: [['head', 1 - ch], ['chest', ch * (1 - sp)], ['spine', ch * sp]], uv: [a * 0.13, y] };
   }, { group: 'toc', crease: 32 });
+  const cy = f.J['chest']!.y;
+  p.bone('toc0', 'chest', [0, C.y - 0.14 - cy, -0.13]);
+  p.bone('toc1', 'toc0', [0, -0.28, -0.03]);
+  p.loose.add('toc0').add('toc1');
+  p.weigh((v) => { const [a, b, c] = [smooth(C.y, C.y - 0.16, v.y), smooth(C.y - 0.12, C.y - 0.34, v.y), smooth(C.y - 0.38, C.y - 0.56, v.y)]; return [['head', 1 - a], ['chest', a * (1 - b)], ['toc0', b * (1 - c)], ['toc1', b * c]]; });
   p.tube('long', [{ p: [0, f.y1 - 0.05, -0.012], r: 0.062 }, { p: [0, f.y1, -0.008], r: 0.055 }, { p: [0, C.y - 0.05, 0.0], r: 0.066 }], { seg: 10, div: 4, w: [['chest', 1]], color: (a) => mix(CREAM, FUR, smooth(0.9, 1.8, Math.abs(a))), group: 'co' });
-  p.shift(['chest', 'head'], f.y1 - 0.02, C.y - 0.07);
+  p.weigh(f.nape);
 
   // ---------- Chín đuôi: gốc lông cam, ngọn lửa xanh liếm lên ----------
-  const tails: Pose = {};
   const H = f.J['hips']!;
   for (let i = 0; i < 9; i++) {
-    const a = ((i - 4) / 4) * 1.25;
     p.bone(`t${i}`, 'hips', [0, 0.05, -0.12]);
-    p.bone(`u${i}`, `t${i}`, [0, 0.62, 0]);
+    p.bone(`u${i}`, `t${i}`, [0, 0.56, 0]);
+    p.bone(`v${i}`, `u${i}`, [0, 0.26, 0]);
+    p.loose.add(`v${i}`);
     const y0 = H.y + 0.05;
     const TOP = 1.105 - (i % 2) * 0.06;
-    const w = (y: number): Weights => { const t = smooth(0.46, 0.78, y); return [[`t${i}`, 1 - t], [`u${i}`, t]]; };
+    const w = (y: number): Weights => { const [t, q] = [smooth(0.42, 0.7, y), smooth(0.72, 0.94, y)]; return [[`t${i}`, 1 - t], [`u${i}`, t * (1 - q)], [`v${i}`, t * q]]; };
     // Đường cong chữ S, mỗi đuôi một pha.
     const mid = (y: number): V3 => [0.085 * Math.sin(y * 5.4 + i * 1.3) * smooth(0.1, 0.5, y), y0 + y, -0.12 + 0.1 * Math.sin(y * 5 + 0.3) * smooth(0.05, 0.5, y) + 0.02 * Math.cos(i * 2.1) * y];
     const R = curve([[0, 0.022], [0.15, 0.036], [0.35, 0.062], [0.55, 0.074], [0.7, 0.066], [0.78, 0.03]]);
@@ -229,26 +257,9 @@ export function buildHoTinh(id: string): Sculpt {
     flame(0.4, TOP, 0.088, 7, 9, (v) => mix(mix(FIRE_DARK, FIRE, smooth(0, 0.35, v)), '#6ff5d8', smooth(0.5, 1, v)), 0.02 * Math.sin(i * 2), `lua${i}`);
     flame(0.52, TOP - 0.12, 0.042, 5, 6, (v) => mix('#7df2dd', FIRE_LIGHT, v), 0, `loi${i}`);
     for (const s of [1, -1]) flame(0.5 + 0.05 * s, 0.86 + 0.07 * s, 0.034, 4, 4, (v) => mix(FIRE_DARK, FIRE, v), s * 0.13, `luoi${i}${s}`);
-    tails[`t${i}`] = [-0.85 + Math.abs(a) * 0.16, 0, -a];
-    tails[`u${i}`] = [0.5, 0, -a * 0.12];
   }
-  
 
   p.resize(k);
-  humanClips(p, { base: { armL: [-0.25, 0, 0.22], armR: [-0.25, 0, -0.22], foreL: [-0.6, 0, 0], foreR: [-0.6, 0, 0], ...tails }, stride: 0.6, breath: 0.04 },
-    ['idle', 'run', 'atk1', 'atk2', 'q', 'f', 'spin', 'hit', 'phase', 'stun', 'die', 'kneel'], b.hip * k);
-  // Đuôi luôn đung đưa.
-  for (const c of p.clips) {
-    const pose = c.pose;
-    const cycles = Math.max(1, Math.round(c.dur / 1.2));
-    c.pose = (t) => {
-      const o = pose(t);
-      for (let i = 0; i < 9; i++) {
-        const b0 = o[`t${i}`] ?? [0, 0, 0];
-        o[`t${i}`] = [b0[0] + 0.07 * sin(t, cycles, i * 0.13), b0[1], b0[2] + 0.07 * sin(t, cycles, i * 0.21)];
-      }
-      return o;
-    };
-  }
+  hoClips(p, b.hip * k);
   return p;
 }

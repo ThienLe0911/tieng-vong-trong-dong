@@ -24,6 +24,7 @@ const both = (bone: string, x: number, y: number, z: number): Beast['tips'] => [
 const TRUNK = ['hips', 'spine', 'chest'];
 const B: Record<string, Beast> = {
   'moc-tinh': { tips: both('hand', 0, -1, 0.3), blows: /./, torso: TRUNK, limbs: /^(fore|hand|f\d)/ },
+  'ho-tinh': { tips: both('hand', 0, -0.2, 0), blows: /^(luot|cao|lua-xanh|chin-duoi)$/, torso: TRUNK, limbs: /^(fore|hand)/ },
 };
 
 const takes = (id: string): Take[] => (isBoss(id) ? [bossWalk(id), ...bossTakes(id), bossStory(id)] : [enemyTake(id as EnemyKind)]);
@@ -69,8 +70,17 @@ describe.each(Object.keys(B))('%s', (id) => {
     const j = jolts(p, loose);
     for (const take of list) {
       j.reset();
-      // Pha vung quanh lúc trúng đòn thì được phép nhanh.
-      p.roll(take, (f) => (take.hits.some((h) => f.t > h.t - 0.4 && f.t < h.t + 0.12) || f.slide ? j.reset() : j.look(`${take.name} ${f.anim.name} ${f.t.toFixed(2)}`)));
+      let at: THREE.Vector3 | null = null;
+      let dash = -1;
+      // Pha vung quanh lúc trúng đòn thì được phép nhanh. Boss bị luật chơi dời sang chỗ khác tức thì (trên 18 m/giây) thì không có đà để giữ.
+      p.roll(take, (f) => {
+        const gone = at ? at.distanceTo(p.world.position) > 0.3 : false;
+        at = p.world.position.clone();
+        // Hãm lại sau cú lao cũng là một phần của cú vung.
+        if (gone || f.slide) dash = f.t;
+        if (f.t < dash + 0.1 || take.hits.some((h) => f.t > h.t - 0.4 && f.t < h.t + 0.12)) j.reset();
+        else j.look(`${take.name} ${f.anim.name} ${f.t.toFixed(2)}`);
+      });
     }
     for (const [bone, [v, at]] of Object.entries(j.jerk)) expect(v, `${bone} ở ${at}`).toBeLessThan(0.25);
   });

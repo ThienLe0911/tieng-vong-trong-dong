@@ -40,6 +40,8 @@ export interface Shape {
   z?: number[];
   /** Nếp vải: nhân bán kính theo góc và độ cao. */
   fold?: (a: number, y: number) => number;
+  /** Thêm khớp cổ, xương đòn, bàn chân. */
+  fine?: boolean;
 }
 
 export class Figure {
@@ -50,10 +52,12 @@ export class Figure {
   readonly y1: number;
   readonly prof: (y: number) => number[];
   readonly fold: (a: number, y: number) => number;
+  readonly fine: boolean;
   constructor(p: Sculpt, b: Build, s: Shape = {}) {
     this.p = p;
     this.b = b;
-    humanBones(p, b);
+    this.fine = s.fine ?? false;
+    humanBones(p, b, 1, this.fine);
     this.J = Object.fromEntries(p.bones.map((x) => [x.name, p.joint(x.name)]));
     const T = b.torso / 0.5;
     const sh = b.shoulder / 0.23;
@@ -63,6 +67,13 @@ export class Figure {
     this.y1 = table[table.length - 1]![0]! - 0.006;
     this.fold = s.fold ?? ((a, y) => 1 + 0.02 * noise(Math.sin(a) * 5, y * 14 + a, 3) + 0.012 * Math.sin(y * 60 + Math.abs(a) * 5) * bump(Math.abs(a) - 1.5, 0.7));
   }
+  /** Cổ: chân cổ theo ngực, giữa cổ theo xương cổ, trên theo đầu. */
+  nape = (v: THREE.Vector3): Weights => {
+    const [n, h] = [this.J['neck']!.y, this.J['head']!.y];
+    const lo = smooth(n - 0.03, n + 0.02, v.y);
+    const hi = smooth(h - 0.01, h + 0.05, v.y);
+    return [['chest', 1 - lo], ['neck', lo * (1 - hi)], ['head', lo * hi]];
+  };
   j(n: string, x = 0, y = 0, z = 0): V3 {
     const o = this.J[n]!;
     return [o.x + x, o.y + y, o.z + z];
@@ -135,7 +146,8 @@ export class Figure {
     };
     const y = o.yoke ?? 1;
     const [r0, r1] = R(0);
-    const cw = (k: number): Weights => [['chest', 1 - k], [`arm${n}`, k]];
+    // Có xương đòn thì vải vai theo xương đòn, không bị kéo dãn khi giơ tay.
+    const cw = (k: number): Weights => (this.fine ? [['chest', Math.max(0, 0.75 - 1.6 * k)], [`shoulder${n}`, 1 - k - Math.max(0, 0.75 - 1.6 * k)], [`arm${n}`, k]] : [['chest', 1 - k], [`arm${n}`, k]]);
     const keys: Key[] = [
       { p: [A.x * 0.4, A.y + 0.018, A.z - 0.012], r: [r0 * 0.86 * y, r1 * 0.9 * y], w: cw(0) },
       { p: [A.x * 0.7, A.y + 0.012, A.z - 0.009], r: [r0 * 0.95 * y, r1 * 1.05 * y], w: cw(0.12) },
@@ -178,7 +190,7 @@ export class Figure {
   /** Bàn chân trần hoặc đi giày. Đế chạm y = 0. */
   foot(n: Side, s: number, o: { mat?: string; color: Paint; sole: Tone; k?: number; lift?: number; toes?: Tone; strap?: Tone }) {
     const K = this.J[`shin${n}`]!;
-    const S: Weights = [[`shin${n}`, 1]];
+    const S: Weights = [[`${this.fine ? 'foot' : 'shin'}${n}`, 1]];
     const q = o.k ?? 1;
     this.p.grid(o.mat ?? 'da', 9, 6, (u, v) => {
       const a = (u - 0.5) * TAU;
@@ -226,6 +238,7 @@ export class Figure {
     const [c, h] = [this.J['chest']!, this.J['head']!];
     this.p.tube('da', [{ p: [0, this.y1 - 0.06, -0.012], r: [0.056 * k, 0.052 * k] }, { p: [0, this.y1 - 0.012, -0.01], r: [0.046 * k, 0.045 * k] }, { p: [0, h.y + 0.05, 0.004], r: [0.049 * k, 0.05 * k] }], { seg: 9, div: 4, w: [['chest', 1]], color, group: 'than' });
     this.p.shift(['chest', 'head'], (c.y + h.y * 3) / 4 + 0.03, h.y + 0.04);
+    if (this.fine) this.p.weigh(this.nape);
   }
 }
 

@@ -17,9 +17,12 @@ interface Play {
   mark: Mark;
   /** Giây trúng đòn kể từ lúc bắt đầu phát, theo thời lượng luật chơi yêu cầu. */
   at: Hits;
+  /** Mốc giờ viết tay, cho lần phát không đi thẳng từ đầu tới cuối; chỗ trong động tác tính bằng phần 0..1. */
+  beat?: (dur: number) => Beat | null;
 }
 const one = (draw: number, hit: number, whip: number): Mark => ({ draw, hit: [hit], whip });
-
+/** Hồ Tinh bắn lửa ở các giây này kể từ lúc phân thân; `cao` là đoạn cào dùng chung cho cú vung ấy. */
+const VOLLEYS = [1.87, 4.67, 7.47];
 
 export const PLAYS: Record<string, Record<string, Play>> = {
   'moc-tinh': {
@@ -29,12 +32,23 @@ export const PLAYS: Record<string, Record<string, Play>> = {
     e: { mark: { draw: 0.3, hit: [0.445, 0.57, 0.71, 0.85], whip: 0.26 }, at: (dur) => (dur > 4 ? [1.1] : [1.0, 1.5, 2.0, 2.5]) },
     f: { mark: one(0.41, 0.57, 0.2), at: [0.6] },
   },
+  'ho-tinh': {
+    // Lấy đà, lao đi trong 0,22 giây, rồi luật chơi nối sang cú cào.
+    atk1: { mark: one(0.42, 0.62, 0.2), at: [0.75], beat: (dur) => [[0, 0], [0.56, 0.42], [0.77, 0.62], [1.0, 0.74], [dur, 1]] },
+    // Bản 0,7 giây chỉ là đoạn sau của cú vung đã lấy đà trong `f`.
+    atk2: { mark: one(0.4, 0.6, 0.2), at: (dur) => (dur < 0.8 ? [0.02] : [0.65]), beat: (dur) => (dur < 0.8 ? [[0, 0.6], [dur, 1]] : null) },
+    q: { mark: one(0.42, 0.6, 0.22), at: [0.75] },
+    f: { mark: one(0.5, 0.62, 0.22), at: VOLLEYS, beat: (dur) => [[0, 0], [0.7, 0.24], ...VOLLEYS.flatMap((t): Beat => [[t - 0.75, 0.24], [t - 0.24, 0.5], [t, 0.62], [t + 0.6, 0.76], [t + 0.601, 0.24]]).slice(0, -1), [dur, 1]] },
+    spin: { mark: one(0.4, 0.69, 0.42), at: [1.62] },
+  },
 };
 
 /** Mốc giờ cho một lần phát, hoặc null nếu động tác này không có mốc. */
 export function beatOf(id: string, name: string, dur: number, len: number): Beat | null {
   const p = dur > 0 ? PLAYS[id]?.[name] : undefined;
   if (!p) return null;
+  const own = p.beat?.(dur);
+  if (own) return own.map(([t, u]) => [t, u * len] as const);
   const at = typeof p.at === 'function' ? p.at(dur) : p.at;
   const { draw, hit, whip } = p.mark;
   const w = Math.min(whip, at[0]! * 0.6);

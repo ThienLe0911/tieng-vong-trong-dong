@@ -11,6 +11,13 @@ const legs = (o: Human): LegSpec[] => (['L', 'R'] as const).map((s) => ({ bones:
 /** Hai đùi, để vải và dây không chui vào. */
 const thighs = (r: number, len: number): Capsule[] => (['L', 'R'] as const).map((s) => ({ bone: `leg${s}`, from: [0, 0, 0], to: [0, -len, 0], r }));
 
+/** Hai ống chân, cho vạt dài quá gối. */
+const shins = (r: number, len: number): Capsule[] => (['L', 'R'] as const).map((s) => ({ bone: `shin${s}`, from: [0, 0, 0], to: [0, -len, 0], r }));
+/** Bàn chân cỡ người thật, thu phóng theo cỡ của con đó. */
+const shoe = (k: number, toe = 1, raise = 1.15) => ({ ankle: 0.08 * k, toe: 0.135 * k * toe, raise });
+/** Dáng người chung cho boss và quái: chân luôn bám đất, kể cả lúc quỳ và gục. */
+const BIPED = { ...HUMAN_FRAME, settle: 1, smooth: true, glide: true, free: new Set<string>() };
+
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 export const FRAMES: Record<string, Frame> = {
@@ -46,6 +53,33 @@ export const FRAMES: Record<string, Frame> = {
       ...range(11).map((i): Strand => ({ bone: `day${i}`, tip: [0, -0.7, 0], k: 45, c: 3.6, wind: 1.4, hang: 0.5, max: 0.75, off: thighs(0.42, 1.0) })),
     ],
     beat: (name, dur, clip) => beatOf('moc-tinh', name, dur, clip.duration),
+  },
+  // Cáo chín đuôi: nhẹ, lướt sát đất, đuôi và tóc theo sau từng cử động.
+  'ho-tinh': {
+    ...BIPED,
+    k: 1.12,
+    legs: legs({ sole: shoe(1.12, 0.75), wide: 0.075, fore: 0.09 }),
+    speed: { walk: 1.6, run: 4.2 },
+    steps: { cycle: [0.74, 0.47], speed: [1, 4.2], reach: [0.45, 0.68], duty: 0.6 },
+    high: [0.07, 0.085],
+    roll: 0.65,
+    leap: 1.1,
+    blend: 1.6,
+    resume: new Set(['f']),
+    strands: [
+      ...range(9).flatMap((i): Strand[] => [
+        { bone: `u${i}`, tip: [0, 0.3, 0], k: 85 - (i % 3) * 8, c: 12, wind: 0.8, hang: 0, max: 0.8, led: true },
+        { bone: `v${i}`, tip: [0, 0.3, 0], k: 56 - (i % 4) * 5, c: 11, wind: 0.8, hang: 0, max: 0.9 },
+      ]),
+      { bone: 'toc0', tip: [0, -0.3, 0], k: 60, c: 7, wind: 1.6, hang: 0.35, max: 0.4 },
+      { bone: 'toc1', tip: [0, -0.3, 0], k: 48, c: 6, wind: 2, hang: 0.4, max: 0.5 },
+      { bone: 'ongL', tip: [0, -0.3, -0.05], k: 45, c: 10, wind: 2, hang: 0.4, max: 0.9 },
+      { bone: 'ongR', tip: [0, -0.3, -0.05], k: 45, c: 10, wind: 2, hang: 0.4, max: 0.9 },
+      { bone: 'taiL', tip: [0.05, 0.2, -0.02], k: 420, c: 40, wind: 0.6, hang: 0, max: 0.5 },
+      { bone: 'taiR', tip: [-0.05, 0.2, -0.02], k: 420, c: 40, wind: 0.6, hang: 0, max: 0.5 },
+      ...range(5).map((i): Strand => ({ bone: `vat${i}`, tip: [0, -0.8, 0], k: 60, c: 8, wind: 2.4, hang: 0.5, max: 0.7, floor: 0.04, off: [...thighs(0.1, 0.5), ...shins(0.12, 0.42)] })),
+    ],
+    beat: (name, dur, clip) => beatOf('ho-tinh', name, dur, clip.duration),
   },
 };
 

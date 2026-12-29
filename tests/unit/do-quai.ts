@@ -306,7 +306,8 @@ export function jolts(p: Puppet, loose: RegExp) {
     look(at: string) {
       for (const n of p.names) {
         const b = p.bone(n);
-        const q = loose.test(n) ? b.getWorldQuaternion(new THREE.Quaternion()) : b.quaternion.clone();
+        // Phần mềm đo so với hướng mặt: luật chơi xoay cả con thì không tính là giật.
+        const q = loose.test(n) ? b.getWorldQuaternion(new THREE.Quaternion()).premultiply(p.world.getWorldQuaternion(new THREE.Quaternion()).invert()) : b.quaternion.clone();
         const was = last.get(n);
         if (was) {
           top(angle, n, was.angleTo(q), at);

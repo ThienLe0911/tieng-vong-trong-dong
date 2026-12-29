@@ -17,6 +17,8 @@ export interface Strand {
   led?: boolean;
   /** Đầu đốt không được vào trong các khối này. */
   off?: readonly Capsule[];
+  /** Gấu vải không chìm xuống đất: đầu đốt cao hơn mặt đất ít nhất chừng này, thiếu chỗ thì xoè ra ngoài. */
+  floor?: number;
 }
 /** Khối con nhộng gắn vào một xương, để phần mềm không chui vào thân, đùi. */
 export interface Capsule {
@@ -53,8 +55,10 @@ const [pq, q, lie] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.
 export class Sway {
   private links: Link[];
   private fresh = true;
+  private root: THREE.Object3D;
 
   constructor(root: THREE.Object3D, strands: readonly Strand[]) {
+    this.root = root;
     this.links = strands.flatMap((s) => {
       const node = root.getObjectByName(s.bone);
       const rest = new THREE.Vector3(...s.tip);
@@ -72,6 +76,8 @@ export class Sway {
     // Khung hình tụt thì chia nhỏ bước, lò xo không bao giờ bị kéo quá sức.
     const n = Math.max(1, Math.ceil(Math.min(dt, 0.25) / SUB));
     const h = Math.min(dt, 0.25) / n;
+    const ground = this.root.matrixWorld.elements[13]!;
+    const size = this.root.matrixWorld.getMaxScaleOnAxis();
     for (const l of this.links) {
       const up = l.node.parent!;
       up.updateWorldMatrix(false, false);
@@ -113,8 +119,9 @@ export class Sway {
         q.setFromAxisAngle(was.crossVectors(want, dir).normalize(), l.max);
         dir.copy(want).applyQuaternion(q);
       }
-      if (l.walls.length) {
+      if (l.walls.length || l.floor !== undefined) {
         this.shove(l);
+        if (l.floor !== undefined) this.spread(l, ground + l.floor * size);
         // Bị đùi hất thì đi nhanh nhưng không nhảy cóc.
         q.copy(pq).invert();
         dir.applyQuaternion(q);
@@ -134,6 +141,18 @@ export class Sway {
       l.node.matrixWorld.multiplyMatrices(up.matrixWorld, l.node.matrix);
     }
     this.fresh = false;
+  }
+
+  /** Đốt chạm đất thì xoè ra phía ngoài, vẫn dài như cũ. */
+  private spread(l: Link, floor: number) {
+    const low = Math.min(0.2, (floor - o.y) / l.len);
+    if (dir.y >= low) return;
+    const deep = Math.min(1, (low - dir.y) * 4);
+    wa.set(l.node.position.x, 0, l.node.position.z).applyQuaternion(pq).setY(0).normalize().multiplyScalar(deep);
+    wa.add(wb.set(dir.x, 0, dir.z)).normalize().multiplyScalar(Math.sqrt(1 - low * low));
+    dir.set(wa.x, low, wa.z);
+    // Nằm trên đất thì ma sát hãm lại.
+    l.vel.multiplyScalar(0.6).setY(Math.max(0, l.vel.y));
   }
 
   /** Đẩy đốt ra khỏi các khối; đốt đi từ `o` theo `dir`. */

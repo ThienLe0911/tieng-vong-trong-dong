@@ -1,6 +1,6 @@
 /** Động tác của Mộc Tinh: thân cây ba tấn, mọi thứ đi chậm, vai kéo tay, tay kéo ngón, tán lá theo sau. */
 import { FRAMES } from '../../src/render/beasts.ts';
-import { Actor, hold, type Sheet } from './nhip.ts';
+import { Actor, hold, mirror, type Sheet } from './nhip.ts';
 import { sin, type Pose, type Puppet, type V3 } from './rig.ts';
 
 const BASE: Pose = { spine: [0.18, 0, 0], head: [-0.1, 0, 0], armL: [-0.25, 0, 0.3], armR: [-0.25, 0, -0.3], foreL: [-0.45, 0, 0], foreR: [-0.45, 0, 0], legL: [-0.15, 0, 0.1], shinL: [0.25, 0, 0], legR: [-0.15, 0, -0.1], shinR: [0.25, 0, 0], $root: [0, -0.02, 0] };
@@ -9,11 +9,6 @@ export const FINGERS = [-1.15, -0.42, 0.3, 1.0, 2.75];
 
 /** Xoè (số âm) hay nắm (số dương) cả bàn tay. */
 const claw = (n: 'L' | 'R', v: (number | null)[]): Sheet => Object.fromEntries(FINGERS.map((a, i) => [`f${i}${n}`, v.map((x) => (x === null ? null : [x * Math.cos(a), 0, -x * Math.sin(a) * (n === 'L' ? 1 : -1)]))]));
-const flip = (r: Sheet): Sheet => Object.fromEntries(Object.entries(r).map(([n, row]) => {
-  const to = /[LR]$/.test(n) ? n.slice(0, -1) + (n.endsWith('L') ? 'R' : 'L') : n;
-  const foot = n.startsWith('foot');
-  return [to, row.map((v) => (v === null || v === 0 ? v : foot || n === '$root' ? v.map((x, i) => (i === 0 || i === 4 ? -x : x)) : [v[0]!, -(v[1] ?? 0), -(v[2] ?? 0)]))];
-}));
 
 export function mocClips(p: Puppet) {
   const F = FRAMES['moc-tinh']!;
@@ -82,7 +77,7 @@ export function mocClips(p: Puppet) {
     footR: [at('R')],
   };
   a.act('atk1', 0.6, T, slam);
-  a.act('atk2', 0.6, T, flip(slam));
+  a.act('atk2', 0.6, T, mirror(slam));
 
   // Dậm rễ: nhấc chân, hai tay vung cao, dậm xuống rồi ấn tay ba nhịp cho rễ đâm lên.
   const push = (y: number, z: number): number[] => [0, y, z];

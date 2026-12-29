@@ -51,6 +51,15 @@ export const hold = (T: readonly number[], rows: Sheet, i: number, t: number): [
   Object.fromEntries(Object.entries(rows).map(([n, r]) => [n, r.length > i ? [...r.slice(0, i + 1), r[i]!, ...r.slice(i + 1)] : r])),
 ];
 
+/** Bên trái và bên phải làm đối xứng: ghi hàng của bên trái. */
+export const pair = (name: string, row: Row): Sheet => ({ [`${name}L`]: row, ...mirror({ [`${name}L`]: row }) });
+/** Soi gương một bảng mốc: trái thành phải. */
+export const mirror = (rows: Sheet): Sheet => Object.fromEntries(Object.entries(rows).map(([n, row]) => {
+  const to = /[LR]$/.test(n) ? n.slice(0, -1) + (n.endsWith('L') ? 'R' : 'L') : n;
+  const shift = n.startsWith('foot') || n === '$root';
+  return [to, row.map((v) => (v === null || v === 0 ? v : shift ? v.map((x, i) => (i === 0 || i === 4 ? -x : x)) : [v[0]!, -(v[1] ?? 0), -(v[2] ?? 0)]))];
+}));
+
 export interface Stage {
   /** Tư thế đứng đã duyệt. */
   base: Pose;
@@ -159,6 +168,13 @@ export class Actor {
     out[foot] = euler(o.foot);
   }
 
+  /** Bảng ghi phần cộng thêm vào tư thế nền (chân: vào chỗ đứng) thành bảng giá trị thật. */
+  rel(rows: Sheet): Sheet {
+    return Object.fromEntries(Object.entries(rows).map(([n, row]) => {
+      const rest = this.stand[n] ?? (n.startsWith('*') ? [0, 0, 0] : (this.o.base[n] ?? [0, 0, 0]));
+      return [n, row.map((v) => (v === null || v === 0 ? v : rest.map((x, i) => x + (v[i] ?? 0))))];
+    }));
+  }
   /** Bảng mốc: `T` là các cột thời gian, mỗi hàng là một bộ phận. */
   sheet(T: readonly number[], rows: Sheet): Score {
     return Object.fromEntries(Object.entries(rows).map(([n, row]) => {
