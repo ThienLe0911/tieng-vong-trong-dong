@@ -292,6 +292,7 @@ export class Stage {
     }
     this.level.update(dt, new THREE.Vector3(focus.x, focus.y, focus.z), {
       echo: s.echoPending && home,
+      beam: menu ? 0 : s.echoBeam,
       saved: s.progress.at.level === s.levelId && s.progress.at.cp !== 'start',
       mark: menu ? null : s.tutorialMark,
       quiet: w.boss?.silent ?? false,
@@ -416,7 +417,8 @@ export class Stage {
     slot.view.group.rotation.y = this.domYaw;
     slot.view.group.userData['flying'] = !at || at.y - this.level.groundY(at.p) > 0.9;
     // Gần Tiếng Vọng chưa tìm thì sáng nhấp nháy, càng gần càng nhanh.
-    const sense = at ? 0 : s.echoSense;
+    // Đang rủ An vào ngách thì nhấp nháy rõ, để người chơi thấy Đốm đổi hướng.
+    const sense = at ? 0 : s.toEcho ? Math.max(0.6, s.echoSense) : s.echoSense;
     const pulse = sense > 0 ? 0.5 + 0.5 * Math.sin(performance.now() * (0.004 + sense * 0.016)) : 0;
     this.domGlow.position.copy(this.domPos).y += 0.12;
     this.domGlow.scale.setScalar(0.8 + sense * 2.4 * pulse);

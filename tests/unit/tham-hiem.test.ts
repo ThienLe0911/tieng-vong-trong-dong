@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMIES, PLAYER, SKILLS, STEP } from '../../src/core/data/balance.ts';
+import { ECHO_HINT, ENEMIES, PLAYER, SKILLS, STEP } from '../../src/core/data/balance.ts';
 import { LEVELS } from '../../src/core/data/levels.ts';
 import { SCRIPTS } from '../../src/core/data/script.ts';
 import { noInput, type Input } from '../../src/core/input.ts';
@@ -258,5 +258,141 @@ describe('Điểm lưu, hồi sinh, Tiếng Vọng', () => {
     teleport(s, 'cp');
     advance(s, 0.1);
     expect(s.goal).toBe('boss');
+  });
+});
+
+describe('Đốm chỉ ngách và cột sáng (CHG-10)', () => {
+  const nook = (s: Session) => {
+    const echo = s.def.echo!.node;
+    const link = s.def.links.find((l) => l.a === echo || l.b === echo)!;
+    return { echo, field: link.a === echo ? link.b : link.a };
+  };
+  /** Đi từ đầu ải tới khi vừa sạch bãi nối với ngách, An đứng giữa bãi. */
+  const atNook = (level: number, over: Partial<Progress> = {}) => {
+    const s = new Session(upTo(level, over));
+    skipScene(s);
+    const n = nook(s);
+    for (const z of s.def.zones) {
+      clearZone(s, z.node);
+      if (s.phase === 'scene') skipScene(s);
+      if (z.node === n.field) break;
+    }
+    teleport(s, n.field);
+    return { s, ...n };
+  };
+  /** Đốm đang chỉ về ngách hay về đường chính. */
+  const points = (s: Session, to: string) => {
+    const g = s.guide!;
+    const w = s.geo.waypoint(s.world.player, to);
+    return dist(g, w) < 1e-6;
+  };
+
+  it.each([1, 2, 3, 4])('[TH-13] ải %i: vừa sạch bãi thì Đốm chỉ miệng ngách vài giây rồi trở lại đường chính', (level) => {
+    const { s, echo } = atNook(level);
+    expect(s.zoneActive).toBe(false);
+    expect(points(s, echo)).toBe(true);
+    advance(s, ECHO_HINT / 2);
+    expect(points(s, echo)).toBe(true);
+    advance(s, ECHO_HINT / 2 + 0.1);
+    expect(points(s, echo)).toBe(false);
+    expect(points(s, s.goal!)).toBe(true);
+    advance(s, 20);
+    expect(points(s, s.goal!)).toBe(true);
+    // Mục tiêu và chữ trên màn hình không nhắc tới ngách.
+    expect(s.goal).not.toBe(echo);
+  });
+  it.each([1, 2, 3, 4])('[TH-13] ải %i: hết giờ chỉ rồi, An vào ngách thì Đốm vẫn đi cùng tới nơi; quay ra thì chỉ đường chính', (level) => {
+    const { s, echo, field } = atNook(level);
+    advance(s, ECHO_HINT + 0.1);
+    const [a, b] = [s.geo.node(field), s.geo.node(echo)];
+    const len = dist(a, b);
+    for (const d of [a.r + 1, (a.r + len - b.r) / 2, len - b.r + 0.5]) {
+      Object.assign(s.world.player, { x: a.x + ((b.x - a.x) * d) / len, z: a.z + ((b.z - a.z) * d) / len });
+      expect(dist(s.guide!, b), `cách bãi ${d.toFixed(1)}`).toBeLessThan(1e-6);
+    }
+    teleport(s, field);
+    expect(points(s, s.goal!)).toBe(true);
+  });
+  it('[TH-13] sạch bãi khác, hoặc đã nhặt Tiếng Vọng rồi thì Đốm chạy như cũ', () => {
+    const s = new Session(upTo(1));
+    skipScene(s);
+    clearZone(s, 'a');
+    if (s.phase === 'scene') skipScene(s);
+    expect(points(s, 'b')).toBe(true);
+    for (const level of [1, 2, 3, 4]) {
+      const { s, echo } = atNook(level, { echoes: [level] });
+      expect(points(s, s.goal!)).toBe(true);
+      const [a, b] = [s.geo.node(nook(s).field), s.geo.node(echo)];
+      Object.assign(s.world.player, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
+      expect(points(s, s.goal!)).toBe(true);
+    }
+  });
+  it('[TH-13] nhặt ngay trong lúc Đốm đang chỉ thì Đốm dẫn về đường chính', () => {
+    const { s, echo } = atNook(3);
+    teleport(s, echo);
+    advance(s, 0.1);
+    skipScene(s);
+    expect(s.echoPending).toBe(false);
+    expect(points(s, s.goal!)).toBe(true);
+  });
+  it('[TH-13] bỏ qua ngách, vào bãi kế: đang đánh thì Đốm im, đánh xong không chỉ lại ngách', () => {
+    const { s, echo } = atNook(1);
+    teleport(s, 'c');
+    advance(s, 0.1);
+    if (s.phase === 'scene') skipScene(s);
+    advance(s, 0.1);
+    expect(s.zoneActive).toBe(true);
+    expect(s.guide).toBeNull();
+    clearZone(s, 'c');
+    if (s.phase === 'scene') skipScene(s);
+    expect(points(s, echo)).toBe(false);
+    expect(points(s, 'cp')).toBe(true);
+  });
+  it('[TH-13] hồi sinh thì Đốm chỉ đường chính; chơi lại ải mà chưa nhặt thì chỉ lại', () => {
+    const { s, echo, field } = atNook(2);
+    expect(points(s, echo)).toBe(true);
+    s.world.hurtPlayer(9999, { x: 0, z: 0 });
+    advance(s, 3);
+    expect(s.world.player.state).toBe('free');
+    expect(points(s, s.goal!)).toBe(true);
+    teleport(s, field);
+    expect(points(s, s.goal!)).toBe(true);
+    s.enterLevel(2);
+    skipScene(s);
+    for (const z of ['a', 'b', 'c']) clearZone(s, z);
+    if (s.phase === 'scene') skipScene(s);
+    teleport(s, field);
+    expect(points(s, echo)).toBe(true);
+  });
+  it('[TH-14] cột sáng: rõ khi thám hiểm, mờ khi đang đánh, tắt khi đánh boss, trong cảnh truyện và sau khi nhặt', () => {
+    for (const level of [1, 2, 3, 4]) {
+      const s = new Session(upTo(level));
+      if (s.phase === 'scene') expect(s.echoBeam).toBe(0);
+      skipScene(s);
+      expect(s.echoBeam).toBe(1);
+      teleport(s, 'a');
+      advance(s, 0.1);
+      if (s.phase === 'scene') skipScene(s);
+      advance(s, 0.1);
+      expect(s.zoneActive).toBe(true);
+      expect(s.echoBeam).toBeGreaterThan(0);
+      expect(s.echoBeam).toBeLessThan(0.5);
+      clearZone(s, 'a');
+      if (s.phase === 'scene') skipScene(s);
+      teleport(s, 'echo');
+      advance(s, 0.1);
+      expect(s.phase).toBe('scene');
+      expect(s.echoBeam).toBe(0);
+      skipScene(s);
+      expect(s.echoBeam).toBe(0);
+    }
+    const s = new Session(upTo(1, { at: { level: 1, cp: 'cp' } }));
+    teleport(s, 'boss');
+    advance(s, 0.1);
+    if (s.phase === 'scene') skipScene(s);
+    expect(s.world.boss).toBeTruthy();
+    expect(s.echoPending).toBe(true);
+    expect(s.echoBeam).toBe(0);
+    for (const level of [0, 5]) expect(new Session(upTo(level)).echoBeam).toBe(0);
   });
 });

@@ -132,6 +132,22 @@ export class LevelGeo {
     return y;
   }
 
+  /** Khoảng đất nối thẳng với `id`. */
+  beside(id: string): string[] {
+    return this.def.links.flatMap((l) => (l.a === id ? [l.b] : l.b === id ? [l.a] : []));
+  }
+
+  /** Đang ở trong ngách cụt `id`: khoảng đất đó hoặc lối vào nó, không tính bãi ở đầu lối. */
+  inNook(p: Vec, id: string): boolean {
+    if (dist(p, this.node(id)) <= this.node(id).r) return true;
+    return this.def.links.some((l) => {
+      if (l.a !== id && l.b !== id) return false;
+      const mouth = this.node(l.a === id ? l.b : l.a);
+      const q = this.onLink(l, p);
+      return dist(p, mouth) > mouth.r && dist(p, q) <= l.w;
+    });
+  }
+
   nearest(p: Vec): string {
     let best = Infinity;
     let id = '';

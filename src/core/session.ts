@@ -1,4 +1,4 @@
-import { PLAYER, RESPAWN_DELAY, STEP, type EnemyKind } from './data/balance.ts';
+import { ECHO_HINT, PLAYER, RESPAWN_DELAY, STEP, type EnemyKind } from './data/balance.ts';
 import { LAST_LEVEL, levelDef } from './data/levels.ts';
 import { CALL_NAME, ENDING_1, ENDING_2, NIGHT, PROLOGUE, SCRIPTS, type Mood, type Step } from './data/script.ts';
 import { Cutscene } from './cutscene.ts';
@@ -58,6 +58,8 @@ export class Session {
   private deadT = 0;
   private downT = 0;
   private forkT = -1;
+  /** Còn bao nhiêu giây Đốm chỉ về ngách giấu Tiếng Vọng. */
+  private hintT = 0;
   private seed: number;
   private confirmHeld = true;
 
@@ -104,7 +106,7 @@ export class Session {
     this.world = this.makeWorld();
     this.mapLevel = this.levelId;
     this.zoneActive = false;
-    this.deadT = this.downT = 0;
+    this.deadT = this.downT = this.hintT = 0;
     this.forkT = -1;
     this.phase = 'play';
     this.cut = null;
@@ -249,6 +251,7 @@ export class Session {
     }
     if (this.world.boss) return;
     if (this.tutorial >= 0) return this.stepTutorial();
+    this.hintT = Math.max(0, this.hintT - STEP);
     this.stepZones();
     this.stepEcho();
     this.stepGates();
@@ -325,6 +328,7 @@ export class Session {
       w.confine = null;
       this.cleared.add(this.zone);
       this.emit({ type: 'zoneClear' });
+      if (this.echoPending && this.geo.beside(this.def.echo!.node).includes(z.node)) this.hintT = ECHO_HINT;
       const after = this.script.after[this.zone];
       if (after) this.play(after, () => {});
       return;
@@ -343,6 +347,7 @@ export class Session {
     const n = this.geo.node(this.def.zones[k]!.node);
     this.zone = k;
     this.zoneActive = true;
+    this.hintT = 0;
     this.group = 0;
     this.spawnWait = 0.35;
     this.world.confine = { x: n.x, z: n.z, r: n.r };
@@ -471,8 +476,17 @@ export class Session {
   /** Điểm Đốm bay tới để chỉ đường. */
   get guide(): Vec | null {
     if (this.tutorialMark) return this.tutorialMark;
-    const g = this.goal;
+    const g = this.toEcho ? this.def.echo!.node : this.goal;
     return g ? this.geo.waypoint(this.world.player, g) : null;
+  }
+  /** Đốm đang rủ An vào ngách: vừa sạch bãi cạnh ngách, hoặc An đã rẽ vào ngách. */
+  get toEcho(): boolean {
+    return !!this.goal && this.echoPending && (this.hintT > 0 || this.geo.inNook(this.world.player, this.def.echo!.node));
+  }
+  /** Độ rõ của cột sáng trên Tiếng Vọng chưa nhặt, 0..1: mờ khi đang đánh để không lấn vùng báo đòn. */
+  get echoBeam(): number {
+    if (!this.echoPending || this.phase !== 'play' || this.world.boss) return 0;
+    return this.zoneActive ? 0.3 : 1;
   }
   /** Càng gần Tiếng Vọng chưa tìm thì càng lớn, 0..1. */
   get echoSense(): number {

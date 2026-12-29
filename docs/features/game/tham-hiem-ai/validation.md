@@ -24,7 +24,19 @@ Spec: [spec.md](spec.md). Đối chiếu bằng `npm run check:spec`. Cột "Nơ
 | TH-10 | Gục sau điểm lưu thì hồi sinh ở điểm lưu | Sai | `unit/tham-hiem.test.ts` | Đạt |
 | TH-11 | Tiếng Vọng đúng chữ theo ải và chỉ tính một lần | Biên | `unit/tham-hiem.test.ts` | Đạt |
 | TH-12 | Đốm chỉ về mục tiêu kế tiếp, im khi đang đánh | Biên | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13 | Vừa sạch bãi nối với ngách thì Đốm chỉ miệng ngách vài giây rồi trở lại đường chính, ải 1–4 | Đúng | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13 | Hết giờ chỉ, An vào ngách thì Đốm vẫn đi cùng tới nơi; quay ra thì chỉ đường chính, ải 1–4 | Đúng | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13 | Sạch bãi khác, hoặc đã nhặt Tiếng Vọng rồi thì Đốm chạy như cũ | Sai | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13 | Nhặt ngay trong lúc Đốm đang chỉ thì Đốm dẫn về đường chính | Biên | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13 | Bỏ qua ngách, vào bãi kế: đang đánh thì Đốm im, đánh xong không chỉ lại ngách | Biên | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13 | Hồi sinh thì Đốm chỉ đường chính; chơi lại ải mà chưa nhặt thì chỉ lại | Biên | `unit/tham-hiem.test.ts` | Đạt |
+| TH-14 | Cột sáng rõ khi thám hiểm, mờ khi đang đánh, tắt khi đánh boss, trong cảnh truyện và sau khi nhặt | Biên | `unit/tham-hiem.test.ts` | Đạt |
+| TH-13, TH-14 | Trên hình thật: Đốm bay về phía ngách rồi trở lại; cột sáng thấy được từ giữa bãi và không đè lên An, ải 1–4 | Đúng | `e2e/nhanh/ngach-an.spec.ts` | Đạt |
 
 ## Test đã sửa và lý do
 
 - `[TH-07]` lúc đầu chạy mô phỏng quá lần chạm đất thứ nhất nên tính gộp hai đòn. Sửa để dừng đúng sau một đòn.
+
+## Ảnh trước và sau (CHG-10)
+
+Đứng giữa bãi nối với ngách, vừa sạch quái, quay về phía ngách: [bốn ải](../../../images/nang-cap/ngach-truoc-sau.jpg).
