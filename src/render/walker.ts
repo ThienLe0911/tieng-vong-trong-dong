@@ -85,6 +85,8 @@ export interface Frame {
   blend: number;
   /** Rời đất, chạm đất thì gối và gót nối tiếp đúng góc đang có. */
   glide?: boolean;
+  /** Chân trụ duỗi tới bao nhiêu phần thì phải nhấc lên bước tiếp. */
+  stretch?: number;
   /** Nội suy góc bằng đường cong thay vì đoạn thẳng. */
   smooth?: boolean;
 }
@@ -235,7 +237,7 @@ export class Walker implements Rig {
     this.t = 0;
     this.beat = this.frame.beat?.(name, dur, s.clip) ?? null;
     this.rate = this.beat || (dur > 0 && this.frame.loop?.has(name)) ? 1 : rateOf(s.clip, dur);
-    this.end = this.beat || (dur > 0 && this.frame.loop?.has(name)) ? dur : s.clip.duration;
+    this.end = this.beat ? this.beat[this.beat.length - 1]![0] : dur > 0 && this.frame.loop?.has(name) ? dur : s.clip.duration;
     this.once = dur > 0 || name === 'die';
     this.jolt = Math.max(0.05, fade) * this.frame.blend;
   }
@@ -534,7 +536,7 @@ export class Walker implements Rig {
 
     for (const f of this.feet) {
       const Z = f.size;
-      const reach = (Z.thigh + Z.shin) * (F.glide ? 0.945 : 0.995);
+      const reach = (Z.thigh + Z.shin) * (F.stretch ?? (F.glide ? 0.945 : 0.995));
       const raise = Z.raise ?? 1.15;
       const heel = f.pitch;
       const settled = this.feet.every((o) => o === f || o.mode === 'down');
@@ -559,6 +561,8 @@ export class Walker implements Rig {
           if (ph < f.u0 - 0.02) {
             f.mode = 'down';
             f.at.copy(land).add(this.pos).setY(ground);
+            // Chạm đất ở giữa hai khung hình: tính cả quãng người đã đi từ lúc đó.
+            if (F.glide) f.at.addScaledVector(toward, -speed * g.cycle * Math.min(ph, 0.1));
             f.yaw = hipYaw;
             f.pitch = pitchDown(0, ahead, push) * roll;
           } else {
@@ -652,7 +656,7 @@ export class Walker implements Rig {
     // Chân đang tì đất mà với không tới thì hạ hông xuống, chứ không kéo lê bàn chân.
     let need = 0;
     for (const f of this.feet) {
-      if (f.mode !== 'down') continue;
+      if (f.mode !== 'down' && !(F.glide && f.mode === 'step')) continue;
       const hip = this.hip(f, this.out, a3);
       const ankle = ankleOf(f.at, f.yaw, f.pitch, f.size, a2);
       const across = Math.hypot(ankle.x - hip.x, ankle.z - hip.z);

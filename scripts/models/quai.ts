@@ -1,6 +1,7 @@
 /** Năm loại quái: mỗi con một bóng dáng riêng để nhận ra ngay từ xa. */
-import { HUMAN, humanBones, humanClips } from './human.ts';
+import { HUMAN, humanBones } from './human.ts';
 import { Figure, PI, SIDES, TAU, arr, curve, vec, wide, type Paint } from './people.ts';
+import { maClips, tuongClips, vocClips } from './quai-dong-tac.ts';
 import { keys, sin, type Pose, type V3 } from './rig.ts';
 import { Sculpt, bump, mix, noise, rand, smooth, type Key, type Tone, type Vert, type Weights } from './sculpt.ts';
 
@@ -12,10 +13,11 @@ const CHEST: Weights = [['chest', 1]];
 export function buildMaRe(id: string): Sculpt {
   const p = new Sculpt(id);
   const b = { hip: 0.6, torso: 0.56, neck: 0.06, shoulder: 0.25, arm: 0.4, fore: 0.42, hipW: 0.12 };
-  humanBones(p, b);
+  humanBones(p, b, 1, true);
   const J = (n: string) => p.joint(n);
   const [LIGHT, BARK, DARK] = ['#d2b080', '#8a6643', '#3a291c'];
   const SAP = '#b6ff5e';
+  const loose = (name: string, from: string, at: V3) => { p.bone(name, from, arr(vec(...at).sub(p.joint(from)))); p.loose.add(name); };
   const bark = (n: number): Tone => mix(mix(DARK, BARK, smooth(-0.7, 0.1, n)), LIGHT, 0.75 * smooth(0.25, 1, n));
   const root = (keys: Key[], o: { seg?: number; div?: number; w?: Weights; group?: string; salt?: number; end?: 'round' | 'flat' }) => {
     const q = o.salt ?? 0;
@@ -34,10 +36,14 @@ export function buildMaRe(id: string): Sculpt {
   for (const s of [1, -1]) for (let i = 0; i < 3; i++) root([{ p: [s * 0.1, 0.95 + i * 0.075, 0.12], r: 0.02 }, { p: [s * 0.055, 0.965 + i * 0.075, 0.155], r: 0.016 }, { p: [s * 0.005, 0.955 + i * 0.075, 0.15], r: 0.005 }], { seg: 4, div: 4, w: CHEST, salt: i });
   // Bướu rêu trên lưng, mọc nấm và dương xỉ.
   p.blob('reu', [0, 1.19, -0.1], [0.26, 0.15, 0.18], { color: (d) => mix('#2f4a22', '#9cc25a', 0.35 + 0.5 * d.y + 0.35 * noise(d.x * 6, d.z * 6, d.y * 6)), w: CHEST, detail: 1, dent: (d) => 1 + 0.16 * noise(d.x * 4, d.y * 4, d.z * 4), group: 'reu' });
-  for (let i = 0; i < 7; i++) { const a = wide(i / 6, -1.2, 1.2) + PI; const s = Math.sin(a); p.tube('reu', [{ p: [s * 0.23, 1.17, -0.1 + Math.cos(a) * 0.14], r: [0.035, 0.012] }, { p: [s * 0.27, 1.07, -0.1 + Math.cos(a) * 0.18], r: [0.03, 0.008] }, { p: [s * 0.26, 0.95 - 0.06 * rand(i, 2), -0.1 + Math.cos(a) * 0.17], r: 0.004 }], { seg: 4, div: 2, w: CHEST, color: (_, v) => mix('#7ba043', '#33521f', v), front: [s, 0, Math.cos(a)] }); }
-  for (const [x, z, h, r] of [[0.12, -0.12, 0.1, 0.05], [0.04, -0.2, 0.075, 0.037], [-0.13, -0.09, 0.085, 0.042]] as const) {
-    p.tube('reu', [{ p: [x, 1.3, z], r: 0.012 }, { p: [x + 0.01, 1.3 + h, z], r: 0.01 }], { seg: 5, div: 1, w: CHEST, color: '#d9d2b6' });
-    p.tube('reu', [{ p: [x + 0.01, 1.29 + h, z], r }, { p: [x + 0.01, 1.3 + h + r * 0.35, z], r: r * 0.8 }, { p: [x + 0.01, 1.3 + h + r * 0.75, z], r: 0.003 }], { seg: 7, div: 3, w: CHEST, start: 'flat', color: (_, v) => mix('#e0a23c', '#b4482a', v), glow: () => 0.35 });
+  // Rêu rủ sau lưng, nấm trên bướu và râu rễ đung đưa theo bước đi.
+  loose('reu', 'chest', [0, 1.17, -0.27]);
+  for (let i = 0; i < 7; i++) { const a = wide(i / 6, -1.2, 1.2) + PI; const s = Math.sin(a); p.tube('reu', [{ p: [s * 0.23, 1.17, -0.1 + Math.cos(a) * 0.14], r: [0.035, 0.012] }, { p: [s * 0.27, 1.07, -0.1 + Math.cos(a) * 0.18], r: [0.03, 0.008] }, { p: [s * 0.26, 0.95 - 0.06 * rand(i, 2), -0.1 + Math.cos(a) * 0.17], r: 0.004 }].map((q, j) => ({ ...q, w: [['reu', [0, 0.6, 1][j]!], ['chest', [1, 0.4, 0][j]!]] })) as Key[], { seg: 4, div: 2, color: (_, v) => mix('#7ba043', '#33521f', v), front: [s, 0, Math.cos(a)] }); }
+  for (const [i, [x, z, h, r]] of ([[0.12, -0.12, 0.1, 0.05], [0.04, -0.2, 0.075, 0.037], [-0.13, -0.09, 0.085, 0.042]] as const).entries()) {
+    loose(`nam${i}`, 'chest', [x, 1.28, z]);
+    const NW: Weights = [[`nam${i}`, 1]];
+    p.tube('reu', [{ p: [x, 1.3, z], r: 0.012 }, { p: [x + 0.01, 1.3 + h, z], r: 0.01 }], { seg: 5, div: 1, w: NW, color: '#d9d2b6' });
+    p.tube('reu', [{ p: [x + 0.01, 1.29 + h, z], r }, { p: [x + 0.01, 1.3 + h + r * 0.35, z], r: r * 0.8 }, { p: [x + 0.01, 1.3 + h + r * 0.75, z], r: 0.003 }], { seg: 7, div: 3, w: NW, start: 'flat', color: (_, v) => mix('#e0a23c', '#b4482a', v), glow: () => 0.35 });
   }
 
   // ---------- Đầu: mặt nạ vỏ cây, hốc mắt sâu, miệng rách ----------
@@ -63,15 +69,17 @@ export function buildMaRe(id: string): Sculpt {
     root([{ p: H(0.085, 0.17, -0.04), r: 0.015 }, { p: H(0.08, 0.26, -0.08), r: 0.011 }, { p: H(0.1, 0.33, -0.12), r: 0.003 }], { w: HEAD, seg: 4, div: 3, group: 'sung', salt: s + 6 });
     for (const [x, y, z] of [[0.27, 0.29, 0.01], [0.17, 0.27, -0.04], [0.2, 0.22, -0.02]] as const) { const o = vec(...H(x, y, z)); const V = (a: number, q: number, l: number): Vert => ({ p: o.clone().add(vec(s * a, q, l)), c: mix('#6f8f3a', '#c2b04a', q * 14 + 0.5), w: HEAD }); for (const f of [0, 1]) p.faces('reu', [[V(0, 0, 0), V(0.03, 0.012, 0.022), V(0.07, -0.02, 0)], [V(0, 0, 0), V(0.07, -0.02, 0), V(0.03, 0.012, -0.022)]].map((t) => (f ? [t[0], t[2], t[1]] : t) as [Vert, Vert, Vert]), { ao: 0 }); }
     // Râu rễ dưới cằm.
-    for (let i = 0; i < 2; i++) root([{ p: H(0.02 + i * 0.03, -0.13 + i * 0.03, 0.06), r: 0.013 }, { p: H(0.03 + i * 0.035, -0.21 + i * 0.03, 0.08), r: 0.009 }, { p: H(0.02 + i * 0.05, -0.29 + i * 0.05, 0.05), r: 0.002 }], { w: HEAD, seg: 3, div: 3, group: 'rau', salt: i });
+    const beard = s > 0 ? 'rauL' : 'rauR';
+    loose(beard, 'head', H(0.035, -0.12, 0.06));
+    for (let i = 0; i < 2; i++) root([{ p: H(0.02 + i * 0.03, -0.13 + i * 0.03, 0.06), r: 0.013 }, { p: H(0.03 + i * 0.035, -0.21 + i * 0.03, 0.08), r: 0.009 }, { p: H(0.02 + i * 0.05, -0.29 + i * 0.05, 0.05), r: 0.002 }], { w: [[beard, 1]], seg: 3, div: 3, group: 'rau', salt: i });
   }
   root([{ p: [0, 1.2, -0.03], r: 0.075 }, { p: [0, 1.3, 0.0], r: 0.055 }, { p: [0, C.y - 0.04, C.z - 0.01], r: 0.06 }], { w: CHEST, seg: 8, group: 'co' });
-  p.shift(['chest', 'head'], 1.24, 1.32);
+  p.weigh((v) => { const [lo, hi] = [smooth(1.16, 1.24, v.y), smooth(1.27, 1.34, v.y)]; return [['chest', 1 - lo], ['neck', lo * (1 - hi)], ['head', lo * hi]]; });
 
   // ---------- Tay dài quá gối, ba thớ rễ bện, vuốt nhọn ----------
   for (const [n, s] of SIDES) {
     const [A, F, H] = [J(`arm${n}`), J(`fore${n}`), J(`hand${n}`)];
-    const aw = (y: number): Weights => { const c = smooth(A.y - 0.05, A.y + 0.03, y) * 0.5; const t = smooth(F.y + 0.05, F.y - 0.05, y); return [['chest', c], [`arm${n}`, (1 - c) * (1 - t)], [`fore${n}`, (1 - c) * t]]; };
+    const aw = (y: number): Weights => { const c = smooth(A.y - 0.05, A.y + 0.03, y) * 0.5; const t = smooth(F.y + 0.05, F.y - 0.05, y); return [[`shoulder${n}`, c], [`arm${n}`, (1 - c) * (1 - t)], [`fore${n}`, (1 - c) * t]]; };
     root([{ p: [A.x * 0.45, A.y + 0.02, -0.03], r: 0.075, w: CHEST }, { p: [A.x, A.y + 0.01, 0], r: 0.078, w: aw(A.y) }, { p: [A.x + s * 0.02, A.y - 0.14, 0], r: 0.052, w: aw(A.y - 0.14) }, { p: [A.x, F.y + 0.03, -0.01], r: 0.05, w: aw(F.y + 0.03) }, { p: [A.x, F.y - 0.05, -0.005], r: 0.058, w: aw(F.y - 0.05) }, { p: [A.x, F.y - 0.24, 0], r: 0.05, w: aw(F.y - 0.24) }, { p: [A.x, H.y, 0], r: 0.062, w: aw(H.y) }], { seg: 7, div: 10, group: `tay${n}`, salt: s });
     for (let i = 0; i < 2; i++) root(Array.from({ length: 6 }, (_, j) => { const t = j / 5; const y = wide(t, A.y + 0.02, H.y - 0.01); const a = i * PI + t * 5.2 * s; const r = 0.052 + 0.014 * Math.sin(t * PI); return { p: [A.x + Math.sin(a) * r, y, Math.cos(a) * r] as V3, r: 0.021, w: aw(y) }; }), { seg: 4, div: 7, group: `tay${n}`, salt: i + s });
     for (let i = 0; i < 5; i++) {
@@ -82,11 +90,11 @@ export function buildMaRe(id: string): Sculpt {
     }
     // Chân rễ tòe ra bám đất.
     const [L, K] = [J(`leg${n}`), J(`shin${n}`)];
-    const lw = (y: number): Weights => { const t = smooth(K.y + 0.05, K.y - 0.05, y); return [[`leg${n}`, 1 - t], [`shin${n}`, t]]; };
+    const lw = (y: number): Weights => { const t = smooth(K.y + 0.05, K.y - 0.05, y); const f = smooth(0.15, 0.06, y); return [[`leg${n}`, 1 - t], [`shin${n}`, t * (1 - f)], [`foot${n}`, t * f]]; };
     root([{ p: [L.x * 0.8, L.y + 0.02, 0], r: 0.09, w: [['hips', 0.5], [`leg${n}`, 0.5]] }, { p: [L.x, L.y - 0.14, 0.01], r: 0.075, w: lw(L.y - 0.14) }, { p: [L.x, K.y, 0.02], r: 0.062, w: lw(K.y) }, { p: [L.x, K.y - 0.16, 0], r: 0.055, w: lw(0.15) }, { p: [L.x, 0.05, 0], r: 0.075, w: lw(0.05) }], { seg: 7, div: 7, group: `chan${n}`, salt: s + 2, end: 'flat' });
-    for (let i = 0; i < 4; i++) { const a = wide(i / 3, -1.4, 1.4) + s * 0.2; const l = 0.2 - 0.035 * Math.abs(i - 1.5); const [x, z] = [Math.sin(a), Math.cos(a)]; root([{ p: [L.x + x * 0.03, 0.1, z * 0.03], r: 0.036 }, { p: [L.x + x * l * 0.55, 0.05, z * l * 0.55], r: 0.03 }, { p: [L.x + x * l, 0.012, z * l], r: 0.006 }], { seg: 4, div: 3, w: [[`shin${n}`, 1]], group: `chan${n}`, salt: i }); }
+    for (let i = 0; i < 4; i++) { const a = wide(i / 3, -1.4, 1.4) + s * 0.2; const l = 0.2 - 0.035 * Math.abs(i - 1.5); const [x, z] = [Math.sin(a), Math.cos(a)]; root([{ p: [L.x + x * 0.03, 0.1, z * 0.03], r: 0.036 }, { p: [L.x + x * l * 0.55, 0.05, z * l * 0.55], r: 0.03 }, { p: [L.x + x * l, 0.012, z * l], r: 0.006 }], { seg: 4, div: 3, w: [[`foot${n}`, 1]], group: `chan${n}`, salt: i }); }
   }
-  humanClips(p, { base: { spine: [0.35, 0, 0], head: [-0.25, 0, 0], armL: [-0.5, 0, 0.2], armR: [-0.5, 0, -0.2], foreL: [-0.4, 0, 0], foreR: [-0.4, 0, 0] }, stride: 0.45, breath: 0.07 }, ['idle', 'run', 'attack', 'hit', 'spawn'], b.hip);
+  maClips(p, { spine: [0.35, 0, 0], head: [-0.25, 0, 0], armL: [-0.5, 0, 0.2], armR: [-0.5, 0, -0.2], foreL: [-0.4, 0, 0], foreR: [-0.4, 0, 0] }, b.hip);
   return p;
 }
 
@@ -240,7 +248,7 @@ export function buildBongCao(id: string): Sculpt {
 export function buildVoOc(id: string): Sculpt {
   const p = new Sculpt(id);
   const b = { ...HUMAN, hip: 0.7, torso: 0.5, shoulder: 0.28, hipW: 0.13 };
-  const f = new Figure(p, b, { w: [0.95, 1, 1.2, 1.25, 1.22, 1.15, 1.05, 1, 1, 1.1], d: [1, 1.05, 1.25, 1.35, 1.4, 1.4, 1.35, 1.3, 1.2, 1.2] });
+  const f = new Figure(p, b, { fine: true, w: [0.95, 1, 1.2, 1.25, 1.22, 1.15, 1.05, 1, 1, 1.1], d: [1, 1.05, 1.25, 1.35, 1.4, 1.4, 1.35, 1.3, 1.2, 1.2] });
   const [SAND, PINK, UMB, IVORY] = ['#d9b68f', '#c97f6e', '#6d4334', '#f7e8d0'];
   const [SLATE, DEEP, WET] = ['#5a7580', '#1c2b33', '#9fc0c4'];
   const crab = (n: number): Tone => mix(mix(DEEP, SLATE, smooth(-0.7, 0.3, n)), WET, 0.55 * smooth(0.4, 1.1, n));
@@ -253,8 +261,10 @@ export function buildVoOc(id: string): Sculpt {
     const rib = Math.abs(Math.cos(t * PI * 2.5));
     return { p: f.skin(a, y, (off + 0.022 * rib) * (v === 0 || v === 1 || u === 0 || u === 1 ? 0.35 : 1)), c: shell(rib * 1.4 - 0.7 * (1 - v)), w: f.trunk(y), uv: [t * 0.15, y] };
   }, { flip: true, crease: 45, group: `yem${y0}${a0}` });
-  // Váy rong biển.
-  for (let i = 0; i < 13; i++) { const a = (i / 13) * TAU; const L = 0.3 + 0.12 * rand(i, 1); const [s, c] = [Math.sin(a), Math.cos(a)]; const q = (v: number) => vec(s * (0.2 + 0.05 * v), 0.73 - v * L, c * (0.17 + 0.05 * v)); p.tube('reu', [0, 0.4, 0.75, 1].map((v, j) => { const o = q(v); return { p: arr(o), r: [[0.042, 0.05, 0.036, 0.006][j]!, 0.01] as [number, number], w: f.legs(o.x, o.y, 0.75) }; }), { seg: 4, div: 3, front: [s, 0, c], color: (_, v) => mix(i % 3 ? '#2f5a45' : '#7a5a2a', i % 3 ? '#7fb26a' : '#c89a4a', v), group: 'rong' }); }
+  // Váy rong biển: sáu cụm quanh hông, mỗi cụm tự đung đưa.
+  const loose = (name: string, from: string, at: V3) => { p.bone(name, from, arr(vec(...at).sub(p.joint(from)))); p.loose.add(name); };
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; loose(`rong${i}`, 'hips', [Math.sin(a) * 0.2, 0.71, Math.cos(a) * 0.17]); }
+  for (let i = 0; i < 13; i++) { const a = (i / 13) * TAU; const L = 0.3 + 0.12 * rand(i, 1); const [s, c] = [Math.sin(a), Math.cos(a)]; const q = (v: number) => vec(s * (0.2 + 0.05 * v), 0.73 - v * L, c * (0.17 + 0.05 * v)); p.tube('reu', [0, 0.4, 0.75, 1].map((v, j) => { const o = q(v); const d = [0, 0.75, 1, 1][j]!; const u = (i / 13) * 6; const g = smooth(0.15, 0.85, u % 1); return { p: arr(o), r: [[0.042, 0.05, 0.036, 0.006][j]!, 0.01] as [number, number], w: [['hips', 1 - d], [`rong${Math.floor(u) % 6}`, d * (1 - g)], [`rong${(Math.floor(u) + 1) % 6}`, d * g]] as Weights }; }), { seg: 4, div: 3, front: [s, 0, c], color: (_, v) => mix(i % 3 ? '#2f5a45' : '#7a5a2a', i % 3 ? '#7fb26a' : '#c89a4a', v), group: 'rong' }); }
   p.tube('go', Array.from({ length: 11 }, (_, i) => { const a = (i / 10) * TAU; return { p: arr(f.skin(a, 0.735, 0.03)), r: 0.018 }; }), { seg: 4, div: 14, w: f.trunk(0.735), front: [0, 1, 0], color: (a, v) => mix('#c8ab78', '#5d4628', 0.5 + 0.5 * Math.sin(v * 110 + a * 2)) });
 
   // ---------- Đầu: con ốc xoắn khổng lồ, trong miệng ốc là khoảng tối với đôi mắt ----------
@@ -272,7 +282,9 @@ export function buildVoOc(id: string): Sculpt {
   for (const s of [1, -1]) {
     p.blob('da-tang', [C.x + s * 0.048, C.y + 0.012, C.z + 0.127], [0.025, 0.013, 0.012], { color: '#9af4ff', glow: 1, w: HEAD, detail: 1, ao: 0 });
     // Chân cua thò ra dưới miệng ốc như râu.
-    for (let i = 0; i < 3; i++) p.tube('da-tang', [{ p: [C.x + s * (0.02 + i * 0.03), C.y - 0.09, C.z + 0.08], r: 0.014 }, { p: [C.x + s * (0.035 + i * 0.045), C.y - 0.14, C.z + 0.13 - i * 0.02], r: 0.013 }, { p: [C.x + s * (0.03 + i * 0.04), C.y - 0.21, C.z + 0.1 - i * 0.02], r: 0.002 }], { seg: 4, div: 2, w: HEAD, color: (_, v) => mix(crab(0.5), PINK, v) });
+    const feeler = s > 0 ? 'rauL' : 'rauR';
+    loose(feeler, 'head', [C.x + s * 0.045, C.y - 0.09, C.z + 0.08]);
+    for (let i = 0; i < 3; i++) p.tube('da-tang', [{ p: [C.x + s * (0.02 + i * 0.03), C.y - 0.09, C.z + 0.08], r: 0.014 }, { p: [C.x + s * (0.035 + i * 0.045), C.y - 0.14, C.z + 0.13 - i * 0.02], r: 0.013 }, { p: [C.x + s * (0.03 + i * 0.04), C.y - 0.21, C.z + 0.1 - i * 0.02], r: 0.002 }], { seg: 4, div: 2, w: [[feeler, 1]], color: (_, v) => mix(crab(0.5), PINK, v) });
     // Gai trên vỏ ốc.
     for (let i = 0; i < 3; i++) { const q = sp(0.1 + i * 0.235 + (s > 0 ? 0 : 0.119)); const d = q.c.clone().sub(C.clone().addScaledVector(AX, q.c.clone().sub(C).dot(AX))).normalize(); p.tube('vo-so', [{ p: arr(q.c.clone().addScaledVector(d, q.r * 0.8)), r: q.r * 0.3 }, { p: arr(q.c.clone().addScaledVector(d, q.r * 1.25).addScaledVector(AX, q.r * 0.25)), r: q.r * 0.18 }, { p: arr(q.c.clone().addScaledVector(d, q.r * 1.6).addScaledVector(AX, q.r * 0.7)), r: 0.002 }], { seg: 4, div: 2, w: HEAD, color: (_, v) => mix(PINK, IVORY, v), group: 'oc' }); }
   }
@@ -283,9 +295,9 @@ export function buildVoOc(id: string): Sculpt {
   const step = (_: number, v: number) => 0.92 + 0.16 * ((v * 4 + 0.02) % 1);
   for (const [n, s] of SIDES) {
     const [A, F, H] = [f.J[`arm${n}`]!, f.J[`fore${n}`]!, f.J[`hand${n}`]!];
-    p.tube('da-tang', [{ p: [A.x * 0.6, A.y, 0], r: 0.075, w: CHEST }, { p: [A.x, A.y - 0.02, 0], r: 0.072, w: f.armW(n, A.y) }, { p: [A.x, A.y - 0.16, 0], r: 0.056, w: f.armW(n, A.y - 0.16) }, { p: [A.x, F.y, 0], r: 0.052, w: f.armW(n, F.y) }, { p: [A.x, F.y - 0.1, 0], r: 0.07, w: f.armW(n, F.y - 0.1) }, { p: [A.x, H.y + 0.01, 0], r: 0.058, w: f.armW(n, H.y) }], { seg: 8, div: 10, color: plate, shape: step, group: `tay${n}`, crease: 40, end: 'round' });
+    p.tube('da-tang', [{ p: [A.x * 0.6, A.y, 0], r: 0.075, w: [['chest', 0.5], [`shoulder${n}`, 0.5]] }, { p: [A.x, A.y - 0.02, 0], r: 0.072, w: f.armW(n, A.y) }, { p: [A.x, A.y - 0.16, 0], r: 0.056, w: f.armW(n, A.y - 0.16) }, { p: [A.x, F.y, 0], r: 0.052, w: f.armW(n, F.y) }, { p: [A.x, F.y - 0.1, 0], r: 0.07, w: f.armW(n, F.y - 0.1) }, { p: [A.x, H.y + 0.01, 0], r: 0.058, w: f.armW(n, H.y) }], { seg: 8, div: 10, color: plate, shape: step, group: `tay${n}`, crease: 40, end: 'round' });
     // Vai: hai vỏ sò úp.
-    for (const [k, y] of [[1, 0.03], [0.78, -0.06]] as const) p.grid('vo-so', 10, 4, (u, v) => { const t = u * 2 - 1; const q = v * 1.5; const rib = Math.abs(Math.cos(t * PI * 2.5)); const a = t * 1.9; const r = 0.135 * k * Math.sin(q) * (1 + 0.06 * rib * v); return { p: vec(A.x + s * (Math.cos(a) * r + 0.0), A.y + y + 0.1 * k * Math.cos(q) - (v === 1 ? 0.012 * (1 - rib) : 0), Math.sin(a) * r * 1.05 * s), c: shell(rib * 1.5 - 0.5 + 0.2 * v), w: [[`arm${n}`, 0.8], ['chest', 0.2]], uv: [t * 0.12, q * 0.12] }; }, { group: `vai${n}`, crease: 45 });
+    for (const [k, y] of [[1, 0.03], [0.78, -0.06]] as const) p.grid('vo-so', 10, 4, (u, v) => { const t = u * 2 - 1; const q = v * 1.5; const rib = Math.abs(Math.cos(t * PI * 2.5)); const a = t * 1.9; const r = 0.135 * k * Math.sin(q) * (1 + 0.06 * rib * v); return { p: vec(A.x + s * (Math.cos(a) * r + 0.0), A.y + y + 0.1 * k * Math.cos(q) - (v === 1 ? 0.012 * (1 - rib) : 0), Math.sin(a) * r * 1.05 * s), c: shell(rib * 1.5 - 0.5 + 0.2 * v), w: [[`arm${n}`, 0.7], [`shoulder${n}`, 0.3]], uv: [t * 0.12, q * 0.12] }; }, { group: `vai${n}`, crease: 45 });
     const HW: Weights = [[`hand${n}`, 1]];
     p.blob('da-tang', [H.x, H.y - 0.01, H.z], [0.045, 0.05, 0.055], { color: (d) => crab(d.y), w: HW, detail: 1, group: `ban${n}` });
     for (let i = 0; i < 4; i++) p.tube('da-tang', [0.3, -0.9, -2.1, -3.2].map((t, j) => ({ p: [H.x + s * Math.cos(t) * 0.04, H.y + Math.sin(t) * 0.04, H.z + 0.036 - i * 0.024] as V3, r: j === 3 ? 0.009 : 0.014 })), { seg: 4, div: 3, w: HW, color: (_, v) => crab(1 - v), group: `ban${n}` });
@@ -312,9 +324,7 @@ export function buildVoOc(id: string): Sculpt {
   for (const s of [1, -1]) p.tube('vo-so', [{ p: [R.x, R.y, R.z + 1.0], r: 0.018 }, { p: [R.x + s * 0.09, R.y, R.z + 1.0], r: 0.014 }, { p: [R.x + s * 0.12, R.y, R.z + 1.12], r: 0.002 }], { seg: 5, div: 4, w: HR, color: (_, v) => mix(PINK, IVORY, v), front: [0, 1, 0], group: 'giao' });
 
   const base: Pose = { armL: [-0.95, -0.3, 0], foreL: [-0.6, 0, 0], armR: [-0.2, 0, -0.2], foreR: [-1.0, 0, 0], handR: [0.8, 0, 0], legL: [-0.2, 0, 0], shinL: [0.3, 0, 0], legR: [0.05, 0, 0], shinR: [0.2, 0, 0] };
-  humanClips(p, { base: { ...base, $root: [0, -0.02, 0] }, stride: 0.55 }, ['idle', 'run', 'hit', 'spawn'], b.hip);
-  // Đâm giáo sau khiên.
-  p.clip('attack', 0.95, keys(base, [[0, {}], [0.45, { chest: [0, -0.6, 0], armR: [0.7, 0, -0.2], foreR: [-1.7, 0, 0], handR: [0.9, 0, 0] }], [0.65, { chest: [0.1, 0.5, 0], spine: [0.2, 0, 0], armR: [-1.35, 0, 0], foreR: [-0.15, 0, 0], handR: [1.45, 0, 0], legL: [-0.6, 0, 0], shinL: [0.6, 0, 0], $root: [0, -0.06, 0.1] }], [0.8, { chest: [0.1, 0.5, 0], armR: [-1.3, 0, 0], foreR: [-0.15, 0, 0], handR: [1.4, 0, 0] }], [1, {}]]));
+  vocClips(p, { ...base, $root: [0, -0.02, 0] }, b.hip);
   return p;
 }
 
@@ -323,7 +333,7 @@ export function buildTuongDat(id: string): Sculpt {
   const p = new Sculpt(id);
   const k = 1.5;
   const b = { hip: 0.68, torso: 0.6, neck: 0.02, shoulder: 0.36, arm: 0.36, fore: 0.36, hipW: 0.16 };
-  humanBones(p, b);
+  humanBones(p, b, 1, true);
   const J = (n: string) => p.joint(n);
   const [CLAY, CLAY_DARK, CLAY_LIGHT] = ['#a9694a', '#4d2c20', '#dcb08c'];
   const [HOT, HOT2] = ['#ff7a1e', '#ffd98a'];
@@ -344,6 +354,7 @@ export function buildTuongDat(id: string): Sculpt {
     }, { group, crease: 35, flip: true });
   };
   const O = vec(0, 0, 0);
+  const loose = (name: string, from: string, at: V3) => { p.bone(name, from, arr(vec(...at).sub(p.joint(from)))); p.loose.add(name); };
   const trunk = (y: number): Weights => { const s = smooth(0.68, 0.8, y); const c = smooth(0.92, 1.06, y); return [['hips', 1 - s], ['spine', s * (1 - c)], ['chest', s * c]]; };
   // Thân tượng: bệ hông, eo, lồng ngực to nặng như khối đất nện.
   const body: Row[] = [[0.56, 0.19, 0.14, 0, -0.6], [0.6, 0.215, 0.165, 0, 0.2], [0.72, 0.205, 0.155, 0, 0], [0.75, 0.225, 0.175, 0, 0.9], [0.8, 0.225, 0.175, 0, 0.7], [0.82, 0.19, 0.145, 0, -0.5], [0.92, 0.235, 0.175, 0.005, 0], [1.02, 0.29, 0.21, 0.01, 0.1], [1.05, 0.305, 0.225, 0.012, 0.9], [1.2, 0.32, 0.225, 0.008, 0.4], [1.31, 0.3, 0.2, -0.005, 0.7], [1.36, 0.2, 0.15, -0.01, 0.2]];
@@ -359,7 +370,8 @@ export function buildTuongDat(id: string): Sculpt {
     for (let i = 1; i < 6; i++) { const j = (i + 1) % 6; out.push([r[i]!, r[j]!, q[j]!], [r[i]!, q[j]!, q[i]!]); }
     p.faces('dat-nung', out, { crease: 30, group, ao: 0.6 });
   };
-  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; tile((x, y, h) => { const Y = 0.62 + y; const q = on(a + x / 0.21, 0.72, 0.012 + h - 0.12 * y); return { p: vec(q.x, Y, q.z), w: [['hips', 0.65], [q.x > 0 ? 'legL' : 'legR', 0.35]] }; }, 0.155, 0.24, 0.028, 0.3 * (rand(i, 1) - 0.5), 'vay'); }
+  // Mỗi lá giáp váy treo bằng một khớp riêng, lạch cạch theo bước.
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; const O2 = on(a, 0.72, 0.012); loose(`la${i}`, 'hips', [O2.x, 0.735, O2.z]); tile((x, y, h) => { const Y = 0.62 + y; const q = on(a + x / 0.21, 0.72, 0.012 + h - 0.12 * y); return { p: vec(q.x, Y, q.z), w: [[`la${i}`, 1]] }; }, 0.155, 0.24, 0.028, 0.3 * (rand(i, 1) - 0.5), 'vay'); }
   // Bia trước ngực: chữ đã bị mài mất, chỉ còn vài nét.
   tile((x, y, h) => ({ p: vec(x, 1.19 + y, on(0, 1.19).z + h), w: CHEST }), 0.25, 0.24, 0.03, 0.1, 'bia');
   for (let i = 0; i < 9; i++) { const [x, y] = [-0.075 + (i % 3) * 0.075, 1.255 - Math.floor(i / 3) * 0.05]; if (i === 4 || i === 6) continue; p.tube('dat-nung', [{ p: [x - 0.02 * rand(i, 2), y, 0.268], r: [0.006, 0.004] }, { p: [x + 0.012, y - 0.004 + 0.02 * (rand(i, 4) - 0.5), 0.268], r: [0.006, 0.004] }], { seg: 4, div: 1, w: CHEST, color: CLAY_DARK, ao: 0, front: [0, 0, 1] }); }
@@ -402,14 +414,16 @@ export function buildTuongDat(id: string): Sculpt {
   crack([[-0.05, 0.0], [-0.07, -0.05], [-0.04, -0.08], [-0.06, -0.12]].map(([x, y]) => fc(x! / 0.12, y!).q), () => HEAD, 0.007, out);
   // Mũ quan võ: vành dày, chỏm tròn, búi tó.
   block(vec(C.x, C.y, C.z - 0.005), [[0.1, 0.13, 0.13, 0, -0.6], [0.105, 0.158, 0.158, 0, 0.6], [0.14, 0.162, 0.162, 0, 0.9], [0.15, 0.13, 0.13, 0, -0.3], [0.19, 0.115, 0.115, 0, 0.3], [0.2, 0.06, 0.06, 0, -0.4], [0.215, 0.065, 0.065, 0, 0.6], [0.24, 0.045, 0.045, 0, 0.5]], () => HEAD, 4, 'mu', 14, 3, 0, ash);
-  for (const s of [1, -1]) tile((x, y, h) => ({ p: vec(C.x + s * (0.128 + h), C.y - 0.01 + y, C.z - 0.03 - s * x), w: HEAD }), 0.13, 0.22, 0.022, 0, 'tai');
+  for (const [n, s] of SIDES) loose(`tai${n}`, 'head', [C.x + s * 0.13, C.y + 0.1, C.z - 0.03]);
+  for (const s of [1, -1]) tile((x, y, h) => ({ p: vec(C.x + s * (0.128 + h), C.y - 0.01 + y, C.z - 0.03 - s * x), w: [[s > 0 ? 'taiL' : 'taiR', 1]] }), 0.13, 0.22, 0.022, 0, 'tai');
 
   // ---------- Tay khối, nắm đấm lớn như chày ----------
   for (const [n, s] of SIDES) {
     const [A, F, H, K] = [J(`arm${n}`), J(`fore${n}`), J(`hand${n}`), J(`shin${n}`)];
     const aw: Weights = [[`arm${n}`, 1]];
+    const sw: Weights = [[`arm${n}`, 0.65], [`shoulder${n}`, 0.35]];
     const fw: Weights = [[`fore${n}`, 1]];
-    block(vec(A.x + s * 0.02, A.y, 0), [[-0.13, 0.1, 0.11, 0, -0.5], [-0.12, 0.13, 0.14, 0, 0.7], [-0.02, 0.135, 0.148, 0, 0.2], [0.05, 0.12, 0.135, 0, 0.8], [0.1, 0.07, 0.085, 0, 0.4]], () => aw, 7 + s, `vai${n}`, 14, 4, 0.07, ash);
+    block(vec(A.x + s * 0.02, A.y, 0), [[-0.13, 0.1, 0.11, 0, -0.5], [-0.12, 0.13, 0.14, 0, 0.7], [-0.02, 0.135, 0.148, 0, 0.2], [0.05, 0.12, 0.135, 0, 0.8], [0.1, 0.07, 0.085, 0, 0.4]], () => sw, 7 + s, `vai${n}`, 14, 4, 0.07, ash);
     block(A, [[-0.36, 0.07, 0.07, 0, -0.5], [-0.33, 0.085, 0.085, 0, 0], [-0.1, 0.09, 0.09, 0, 0]], () => aw, 3, `tay${n}`, 10, 3);
     block(F, [[-0.35, 0.115, 0.115, 0, 0.6], [-0.3, 0.125, 0.125, 0, 0.8], [-0.29, 0.108, 0.108, 0, -0.4], [-0.08, 0.1, 0.1, 0, 0.1], [-0.07, 0.115, 0.115, 0, 0.8], [0.0, 0.11, 0.11, 0, 0.6], [0.02, 0.07, 0.07, 0, -0.4]], () => fw, 5 + s, `ong${n}`, 14, 4, 0.04, ash);
     crack([[0.3, -0.03], [0.6, -0.12], [0.25, -0.18], [0.55, -0.28]].map(([a, y]) => vec(F.x + s * Math.sin(a!) * 0.108 * sq(a!, 4), F.y + y!, Math.cos(a!) * 0.108 * sq(a!, 4) + 0.006)), () => fw, 0.01, () => vec(s * 0.35, 0, 1).normalize());
@@ -421,7 +435,7 @@ export function buildTuongDat(id: string): Sculpt {
     const lw = (y: number): Weights => { const t = smooth(K.y + 0.05, K.y - 0.04, y); return [[`leg${n}`, 1 - t], [`shin${n}`, t]]; };
     block(vec(L.x, 0, 0), [[K.y - 0.02, 0.095, 0.095, 0, -0.5], [K.y + 0.03, 0.115, 0.12, 0, 0.2], [L.y - 0.05, 0.12, 0.125, 0, 0], [L.y + 0.03, 0.09, 0.1, 0, -0.3]], lw, 11 + s, `chan${n}`, 12, 4);
     block(vec(L.x, 0, 0), [[0.07, 0.115, 0.12, 0, 0.6], [0.11, 0.122, 0.128, 0, 0.8], [0.12, 0.108, 0.112, 0, -0.4], [K.y - 0.06, 0.115, 0.12, 0, 0.1], [K.y - 0.05, 0.13, 0.135, 0, 0.8], [K.y + 0.02, 0.125, 0.13, 0, 0.7], [K.y + 0.035, 0.08, 0.08, 0, -0.4]], () => [[`shin${n}`, 1]], 13 + s, `ongchan${n}`, 14, 4, 0.05, ash);
-    block(vec(L.x + s * 0.008, 0, 0.045), [[0, 0.125, 0.175, 0, -0.6], [0.05, 0.128, 0.18, 0, 0.4], [0.085, 0.11, 0.15, -0.01, 0.8]], () => [[`shin${n}`, 1]], 15 + s, `giay${n}`, 14, 4, 0.05);
+    block(vec(L.x + s * 0.008, 0, 0.045), [[0, 0.125, 0.175, 0, -0.6], [0.05, 0.128, 0.18, 0, 0.4], [0.085, 0.11, 0.15, -0.01, 0.8]], () => [[`foot${n}`, 1]], 15 + s, `giay${n}`, 14, 4, 0.05);
     crack([[0.2, 0.25], [0.5, 0.2], [0.2, 0.15], [0.4, 0.09]].map(([a, y]) => vec(L.x + s * Math.sin(a!) * 0.12 * sq(a!, 4), y!, Math.cos(a!) * 0.125 * sq(a!, 4) + 0.006)), () => [[`shin${n}`, 1]], 0.01, () => vec(s * 0.3, 0, 1).normalize());
   }
   // Mảng vai trái vỡ: lõi than hồng lộ ra.
@@ -429,8 +443,6 @@ export function buildTuongDat(id: string): Sculpt {
   p.blob('dat-nung', [A.x + 0.1, A.y + 0.06, 0.075], [0.06, 0.055, 0.075], { color: (d) => mix(HOT, HOT2, 0.5 + 0.5 * noise(d.x * 5, d.y * 5, d.z * 5)), glow: 0.95, w: [['armL', 1]], detail: 1, ao: 0, dent: (d) => 1 + 0.15 * noise(d.x * 7, d.y * 7) });
 
   p.resize(k);
-  humanClips(p, { base: { spine: [0.12, 0, 0], armL: [-0.15, 0, 0.18], armR: [-0.15, 0, -0.18], foreL: [-0.3, 0, 0], foreR: [-0.3, 0, 0] }, stride: 0.4, breath: 0.03 }, ['idle', 'run', 'atk3', 'hit', 'spawn'], b.hip * k);
-  // Nện hai tay xuống đất.
-  p.clips.find((c) => c.name === 'atk3')!.name = 'attack';
+  tuongClips(p, { spine: [0.12, 0, 0], armL: [-0.15, 0, 0.18], armR: [-0.15, 0, -0.18], foreL: [-0.3, 0, 0], foreR: [-0.3, 0, 0] }, b.hip * k);
   return p;
 }

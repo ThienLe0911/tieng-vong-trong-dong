@@ -24,6 +24,16 @@ const one = (draw: number, hit: number, whip: number): Mark => ({ draw, hit: [hi
 /** Hồ Tinh bắn lửa ở các giây này kể từ lúc phân thân; `cao` là đoạn cào dùng chung cho cú vung ấy. */
 const VOLLEYS = [1.87, 4.67, 7.47];
 
+/**
+ * Quái trúng đòn khi hết thời gian lấy đà. Luật chơi chỉ phát động tác thêm 0,35 giây nhưng con quái còn đứng thở lâu hơn thế,
+ * nên phần thu về được kéo ra cho hết `rest` giây; có lệnh mới thì chuyển ngay.
+ */
+const foe = (whip: number, rest: number): Play => ({
+  mark: one(0.46, 0.64, whip),
+  at: (dur) => [dur - 0.35],
+  beat: (dur) => { const t = dur - 0.35; return [[0, 0], [t - whip, 0.46], [t, 0.64], [t + rest * 0.45, 0.84], [t + rest, 1]]; },
+});
+
 export const PLAYS: Record<string, Record<string, Play>> = {
   'moc-tinh': {
     atk1: { mark: one(0.42, 0.65, 0.34), at: [1.05] },
@@ -62,6 +72,9 @@ export const PLAYS: Record<string, Record<string, Play>> = {
     e: { mark: one(0.285, 0.3235, 0.13), at: [1.1] },
     spin: { mark: one(0.39, 0.575, 0.58), at: [1.7] },
   },
+  'ma-re': { attack: foe(0.16, 0.8) },
+  'linh-vo-oc': { attack: foe(0.16, 0.8) },
+  'tuong-dat': { attack: foe(0.24, 1.1) },
   'cu-tram': {
     atk1: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },
     atk2: { mark: one(0.46, 0.64, 0.26), at: (dur) => [dur - 0.6] },

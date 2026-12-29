@@ -101,7 +101,7 @@ export function enemyTake(kind: EnemyKind, s = 9): Take {
     // Hết lấy đà là lúc luật chơi tính trúng.
     if (was === 'windup' && e.state !== 'windup') struck.push({ t, kind: 'danh' });
     was = e.state;
-    if (t > s - 2 && step === 0 && kind !== 'nam-cam') {
+    if (t > s - 2 && step === 0 && kind !== 'nam-cam' && e.state !== 'windup') {
       step = 1;
       e.anim = { name: 'hit', seq: e.anim.seq + 1, dur: 0.3 };
     }

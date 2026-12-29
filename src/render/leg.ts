@@ -39,7 +39,7 @@ export function solveLeg(hip: THREE.Vector3, hips: THREE.Quaternion, toe: THREE.
   const far = (z.thigh + z.shin) * 0.995;
   ankleOf(toe, yaw, pitch, z, d).sub(hip);
   // Nhấc gót vừa đủ để với tới; chân ở phía trước thì nhấc gót chỉ làm xa thêm nên để nguyên.
-  if (d.length() > far && pitch >= 0) {
+  if (d.length() > far && pitch >= (z.raise ? -0.12 : 0)) {
     let lo = pitch;
     let hi = Math.max(pitch, z.raise ?? 1.15);
     if (ankleOf(toe, yaw, hi, z, d).distanceTo(hip) < far) {
