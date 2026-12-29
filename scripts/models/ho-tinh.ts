@@ -64,15 +64,7 @@ export function buildHoTinh(id: string): Sculpt {
   }
 
   // Gấu váy có năm vạt mềm đi chậm hơn chân.
-  const HEM = [0.75, -0.75, 2.1, PI, -2.1];
-  HEM.forEach((a, i) => { p.bone(`vat${i}`, 'hips', [Math.sin(a) * 0.15, -0.12, Math.cos(a) * 0.13]); p.loose.add(`vat${i}`); });
-  p.weigh((v, was) => {
-    const t = 0.9 * smooth(0.72, 0.2, v.y);
-    const a = Math.atan2(v.x, v.z);
-    const near = HEM.map((h) => Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - h), Math.cos(a - h))) / 1.5) ** 2);
-    const sum = near.reduce((x, y) => x + y, 0) || 1;
-    return [...was.map(([n, q]) => [n, q * (1 - t)] as [string, number]), ...near.map((q, i) => [`vat${i}`, (q / sum) * t] as [string, number])];
-  }, 8);
+  f.hem([0.75, -0.75, 2.1, PI, -2.1], [0.15, 0.13], 0.12, [0.72, 0.2], 0.9, 8);
 
   // ---------- Tay: áo phượng rộng, bàn tay lông sẫm, vuốt ngà ----------
   for (const [n, s] of SIDES) {

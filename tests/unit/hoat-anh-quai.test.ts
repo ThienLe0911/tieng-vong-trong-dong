@@ -25,6 +25,7 @@ const TRUNK = ['hips', 'spine', 'chest'];
 const B: Record<string, Beast> = {
   'moc-tinh': { tips: both('hand', 0, -1, 0.3), blows: /./, torso: TRUNK, limbs: /^(fore|hand|f\d)/ },
   'ho-tinh': { tips: both('hand', 0, -0.2, 0), blows: /^(luot|cao|lua-xanh|chin-duoi)$/, torso: TRUNK, limbs: /^(fore|hand)/ },
+  'vo-thanh': { tips: both('hand', 0, -0.2, 0), blows: /./, torso: TRUNK, limbs: /^(fore|hand)/ },
 };
 
 const takes = (id: string): Take[] => (isBoss(id) ? [bossWalk(id), ...bossTakes(id), bossStory(id)] : [enemyTake(id as EnemyKind)]);

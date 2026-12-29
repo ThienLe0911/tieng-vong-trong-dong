@@ -50,7 +50,7 @@ const DOWN = new THREE.Vector3(0, -1, 0);
 const [o, base, want, dir, was, tmp] = Array.from({ length: 6 }, () => new THREE.Vector3()) as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3];
 const pull = new THREE.Vector3();
 const [wa, wb, wc] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-const [pq, q, lie] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
+const [pq, q, lie, back] = [new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion(), new THREE.Quaternion()];
 
 export class Sway {
   private links: Link[];
@@ -127,7 +127,7 @@ export class Sway {
         dir.applyQuaternion(q);
         const far = this.fresh ? 0 : dir.angleTo(l.lay);
         const most = 12 * dt;
-        if (far > most) dir.applyQuaternion(lie.setFromAxisAngle(was.crossVectors(dir, l.lay).normalize(), far - most));
+        if (far > most) dir.applyQuaternion(back.setFromAxisAngle(was.crossVectors(dir, l.lay).normalize(), far - most));
         l.lay.copy(dir);
         dir.applyQuaternion(pq);
       }

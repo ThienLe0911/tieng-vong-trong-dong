@@ -1,9 +1,11 @@
 /** Vô Thanh: dáng cao gầy trong nhiều lớp khăn trắng, mặt nạ đồng nhẵn không có miệng. Giai đoạn 3 mặt nạ vỡ một mảng, lộ mắt Ngân. */
+import type * as THREE from 'three';
 import { drumFace } from './an.ts';
-import { HUMAN, humanClips } from './human.ts';
+import { HUMAN } from './human.ts';
 import { Figure, PI, SIDES, TAU, arr, face, vec, wide } from './people.ts';
-import type { Pose, V3 } from './rig.ts';
+import type { V3 } from './rig.ts';
 import { Sculpt, bump, fbm, mix, noise, rand, smooth, type Tone, type Vert, type Weights } from './sculpt.ts';
+import { voClips } from './vo-dong-tac.ts';
 
 const W0 = '#f7f8fa';
 const W1 = '#d3dae4';
@@ -28,12 +30,15 @@ export function buildVoThanh(id: string): Sculpt {
   const k = 1.18;
   const b = { ...HUMAN, hip: 1.0, torso: 0.54, neck: 0.13, shoulder: 0.21 };
   const f = new Figure(p, b, {
+    fine: true,
     w: [0.8, 0.82, 0.86, 0.84, 0.86, 0.88, 0.88, 0.86, 0.84, 0.9], d: [0.86, 0.88, 0.94, 0.94, 0.98, 0.98, 0.94, 0.92, 0.9, 0.95],
     fold: (a, y) => 1 + 0.03 * Math.sin(y * 44 + a * 1.6) + 0.02 * noise(Math.sin(a) * 6, y * 14, 3),
   });
   for (const [i, x] of [-0.26, -0.1, 0.1, 0.26].entries()) {
     p.bone(`sash${i}`, 'chest', [x, 0.2, -0.12]);
-    p.bone(`tail${i}`, `sash${i}`, [0, -0.5, -0.06]);
+    p.bone(`tail${i}`, `sash${i}`, [0, -0.44, -0.05]);
+    p.bone(`mut${i}`, `tail${i}`, [0, -0.38, -0.04]);
+    p.loose.add(`mut${i}`);
   }
   const cloth = (n: number, dark = 0): Tone => mix(mix(W2, W1, smooth(-0.9, 0, n)), W0, smooth(-0.1, 0.8, n) - dark);
 
@@ -58,16 +63,21 @@ export function buildVoThanh(id: string): Sculpt {
     pleat: (a, v) => L.amp * (0.25 + v) * (Math.sin(a * L.n + i) * 0.7 + 0.4 * noise(a * 3, v * 2, i)), hem: (a) => rag(a, 13 + i * 3, L.k, L.salt),
     color: (a, v) => mix(L.c(Math.sin(a * L.n + i) + 0.4 * noise(a * 4, v * 5)), W3, 0.35 * smooth(0.8, 1, v) * (i ? 0.7 : 1)),
   });
+  f.hem([0, 1.1, -1.1, 2.1, -2.1, PI], [0.16, 0.14], 0.1, [0.82, 0.25], 0.9, 3);
   // Hai dải khăn lễ buông trước, thêu răng cưa chàm.
   for (const s of [1, -1]) {
+    const le = `le${s > 0 ? 'L' : 'R'}`;
+    p.bone(le, 'hips', [s * 0.09, 0, 0.15]);
+    p.loose.add(le);
+    const leg = (q: THREE.Vector3): Weights => { const t = smooth(1.08, 0.85, q.y); return [['hips', 1 - t], [le, t]]; };
     const at = (u: number, v: number, off = 0) => {
       const y = 1.5 - v * 1.12 - (v > 0.98 ? 0.035 * Math.sin(u * PI) : 0);
       const body = f.skin(s * 0.3, Math.max(1.02, y), 0.03);
       return vec(s * (0.062 + 0.03 * v) + (u - 0.5) * (0.07 + 0.03 * v), y, body.z + 0.115 * smooth(1.05, 0.5, y) + 0.008 * Math.sin(v * 13 + s) * v + off);
     };
-    p.grid('voan', 3, 15, (u, v) => { const q = at(u, v); return { p: q, c: v > 0.95 ? W3 : cloth(0.5 + 0.7 * Math.sin(u * 7 + v * 6)), w: q.y > 1.02 ? f.trunk(q.y) : f.legs(q.x, q.y, 0.65), uv: [q.x, q.y] }; }, { crease: 70 });
+    p.grid('voan', 3, 15, (u, v) => { const q = at(u, v); return { p: q, c: v > 0.95 ? W3 : cloth(0.5 + 0.7 * Math.sin(u * 7 + v * 6)), w: q.y > 1.08 ? f.trunk(q.y) : leg(q), uv: [q.x, q.y] }; }, { crease: 70 });
     for (const [v0, v1] of [[0.82, 0.88], [0.93, 0.89]] as const) p.faces('voan', Array.from({ length: 4 }, (_, i): [Vert, Vert, Vert] => {
-      const P = (u: number, v: number): Vert => { const q = at(u, v, 0.004); return { p: q, c: W3, w: f.legs(q.x, q.y, 0.65) }; };
+      const P = (u: number, v: number): Vert => { const q = at(u, v, 0.004); return { p: q, c: W3, w: leg(q) }; };
       const [x, y, z] = [P(i / 4, v0), P((i + 1) / 4, v0), P((i + 0.5) / 4, v1)];
       return v1 > v0 ? [x, z, y] : [x, y, z];
     }), { ao: 0 });
@@ -85,7 +95,8 @@ export function buildVoThanh(id: string): Sculpt {
     const m = 1 + 0.07 * v * Math.sin(a * 11 + i * 2) + 0.05 * v * noise(a * 3, v * 3);
     const q = vec(Math.sin(a) * wide(t, 0.085 + L.off, L.r[0]!) * m, y, Math.cos(a) * wide(t, 0.08 + L.off, L.r[1]!) * m - 0.012);
     const arm = 0.6 * smooth(0.15, 0.3, Math.abs(q.x)) * smooth(0.2, 0.7, v);
-    return { p: q, c: mix(cloth(Math.sin(a * 11 + i * 2) + 0.5 * noise(a * 4, v * 4) + 0.2 * i), W2, 0.4 * smooth(0.8, 1, v)), w: [['chest', 1 - arm], [q.x > 0 ? 'armL' : 'armR', arm]], uv: [a * 0.25, y] };
+    const side = 0.8 * smooth(0.04, 0.15, Math.abs(q.x));
+    return { p: q, c: mix(cloth(Math.sin(a * 11 + i * 2) + 0.5 * noise(a * 4, v * 4) + 0.2 * i), W2, 0.4 * smooth(0.8, 1, v)), w: [['chest', (1 - arm) * (1 - side)], [q.x > 0 ? 'shoulderL' : 'shoulderR', (1 - arm) * side], [q.x > 0 ? 'armL' : 'armR', arm]], uv: [a * 0.25, y] };
   }, { group: `choang${i}`, crease: 70 });
 
   for (const [n, s] of SIDES) {
@@ -96,9 +107,13 @@ export function buildVoThanh(id: string): Sculpt {
       const a = wide(u, -0.9, 0.9) + PI;
       return { p: vec(o.x + Math.sin(a) * 0.075 * (1 - 0.3 * v), o.y + 0.05 - v * (0.36 + rag(u * TAU, 5, 0.1, 9 + s)), o.z + Math.cos(a) * 0.1 * (1 - 0.2 * v) - 0.03 * v), c: cloth(0.6 * Math.sin(u * 16) + 0.3, 0.2 * v), w: [[`fore${n}`, 1]], uv: [u * 0.2, v * 0.36] };
     }, { group: `vat${n}`, crease: 70 });
+    const O = f.J[`hand${n}`]!;
+    p.bone(`tay${n}`, `fore${n}`, [0, O.y + 0.03 - f.J[`fore${n}`]!.y, -0.08]);
+    p.loose.add(`tay${n}`);
+    p.weigh((v) => { const t = smooth(O.y + 0.05, O.y - 0.08, v.y); return [[`fore${n}`, 1 - t], [`tay${n}`, t]]; });
     f.hand(n, s, (a, v) => mix('#c9d2dd', W3, 0.35 + 0.3 * Math.cos(a * 2) + 0.45 * smooth(0.6, 1, v)), { k: 1.08, curl: 1.5, len: 1.35, claw: { color: '#2a3242', len: 0.03 } });
     f.leg('voan', n, s, { y0: 0.3, y1: 0.07, r: [[0.3, 0.05], [0.07, 0.036]], color: () => W2, seg: 6, div: 3 });
-    f.foot(n, s, { mat: 'voan', color: () => W2, sole: W3, k: 0.7, lift: 0.055 });
+    f.foot(n, s, { mat: 'voan', color: () => W2, sole: W3, k: 0.75 });
   }
 
   // ---------- Đầu: khăn trùm rỗng, mặt nạ nằm trong ----------
@@ -114,10 +129,10 @@ export function buildVoThanh(id: string): Sculpt {
     // Chóp khăn hơi rủ về trước như tấm voan nặng.
     return vec(C.x + sx * (0.138 - 0.024 * (up ? 0 : -cy)) * r * fold + sx * off, C.y + y + cy * off, C.z - 0.02 - Math.cos(q) * 0.165 + 0.02 * v * Math.max(0, cy));
   };
-  p.grid('voan', 34, 11, (u, v) => ({ p: cowl(u, v), c: mix(cloth(Math.sin(u * TAU * 9 + v * 2) * 0.8 + 0.35), W2, 0.35 * smooth(0.5, 0.52, Math.abs(u - 0.5) < 0.2 ? 1 : 0)), w: Math.cos(u * TAU) < -0.5 ? [['head', 0.7], ['chest', 0.3]] : HEAD, uv: [u * 0.8, v * 0.35] }), { group: 'khan', crease: 70 });
+  p.grid('voan', 34, 11, (u, v) => ({ p: cowl(u, v), c: mix(cloth(Math.sin(u * TAU * 9 + v * 2) * 0.8 + 0.35), W2, 0.35 * smooth(0.5, 0.52, Math.abs(u - 0.5) < 0.2 ? 1 : 0)), w: Math.cos(u * TAU) < -0.5 ? [['head', 0.55], ['neck', 0.45]] : HEAD, uv: [u * 0.8, v * 0.35] }), { group: 'khan', crease: 70 });
   p.grid('voan', 26, 4, (u, v) => ({ p: cowl(u, 1 - v * 0.62, -0.012), c: mix(W3, DARK, smooth(0, 0.35, v)), w: HEAD, uv: [u, v] }), { group: 'khan', crease: 70, flip: true });
   // Khăn quấn cổ nhiều vòng.
-  for (const [y, r, h] of [[-0.215, 0.1, 0.034], [-0.17, 0.088, 0.03]] as const) p.tube('voan', Array.from({ length: 15 }, (_, i) => { const a = (i / 14) * TAU; return { p: [C.x + Math.sin(a) * r, C.y + y + 0.02 * Math.cos(a * 2 + r * 40) - 0.02 * Math.cos(a), C.z - 0.015 + Math.cos(a) * r] as V3, r: [h, 0.02] as [number, number], w: [['chest', 0.6], ['head', 0.4]] as Weights }; }), { seg: 7, div: 22, front: [0, 0, 1], group: 'co', color: (a, v) => cloth(Math.sin(a * 2 + v * 20) * 0.8) });
+  for (const [y, r, h] of [[-0.215, 0.1, 0.034], [-0.17, 0.088, 0.03]] as const) p.tube('voan', Array.from({ length: 15 }, (_, i) => { const a = (i / 14) * TAU; return { p: [C.x + Math.sin(a) * r, C.y + y + 0.02 * Math.cos(a * 2 + r * 40) - 0.02 * Math.cos(a), C.z - 0.015 + Math.cos(a) * r] as V3, r: [h, 0.02] as [number, number], w: [['chest', 0.4], ['neck', 0.6]] as Weights }; }), { seg: 7, div: 22, front: [0, 0, 1], group: 'co', color: (a, v) => cloth(Math.sin(a * 2 + v * 20) * 0.8) });
   // Khuôn mặt người ẩn sau mặt nạ: chỉ lộ khi vỡ.
   face(p, vec(C.x, C.y - 0.012, C.z - 0.008), { skin: '#e6c3a8', warm: '#b98572', k: [0.9, 0.98, 0.95], jaw: 0.27, nose: 0.6, nu: 14, nv: 10, eye: { iris: '#5b3320', shine: 1.4, w: 0.21, h: 0.12 }, lid: [0.12, 0.14], brow: { color: '#2b1a16', h: 0.7 }, mouth: null, ear: null, still: true });
   const mask = (lon: number, lat: number, off = 0) => {
@@ -184,15 +199,13 @@ export function buildVoThanh(id: string): Sculpt {
     const L = 1.18 + 0.05 * (i % 2);
     p.grid('voan', 4, 15, (u, v) => {
       const w = (0.17 - 0.05 * v + 0.02 * Math.sin(v * 9 + i)) * (v > 0.97 ? 0.75 : 1);
-      const t = smooth(0.32, 0.56, v);
+      const [t, e] = [smooth(0.28, 0.48, v), smooth(0.6, 0.8, v)];
       const q = vec(o.x * wide(v, 0.8, 1.05) + (u - 0.5) * w + 0.03 * Math.sin(v * 5 + i * 1.7), o.y + 0.045 - v * (L + rag(u * TAU, 3, 0.12, 20 + i)), o.z - 0.03 - 0.075 * v - 0.022 * Math.cos(u * TAU) - 0.02 * Math.sin(v * 8 + i));
-      return { p: q, c: mix(cloth(0.35 + 0.8 * Math.sin(u * 9 + v * 4 + i)), v > 0.94 ? W3 : W2, v > 0.94 ? 0.6 : 0.3 * v), w: [[`sash${i}`, 1 - t], [`tail${i}`, t]], uv: [u * 0.17, v * L] };
+      return { p: q, c: mix(cloth(0.35 + 0.8 * Math.sin(u * 9 + v * 4 + i)), v > 0.94 ? W3 : W2, v > 0.94 ? 0.6 : 0.3 * v), w: [[`sash${i}`, 1 - t], [`tail${i}`, t * (1 - e)], [`mut${i}`, t * e]], uv: [u * 0.17, v * L] };
     }, { group: `dai${i}`, crease: 70, flip: true });
   }
 
   p.resize(k);
-  const flow = (o: number): Pose => Object.fromEntries([0, 1, 2, 3].flatMap((i) => [[`sash${i}`, [0.35, 0, (i - 1.5) * 0.16]], [`tail${i}`, [0.25 + o, 0, 0]]])) as Pose;
-  humanClips(p, { base: { armL: [-0.1, 0, 0.16] as V3, armR: [-0.1, 0, -0.16] as V3, foreL: [-0.3, 0, 0] as V3, foreR: [-0.3, 0, 0] as V3, ...flow(0) }, stride: 0.3, breath: 0.045 },
-    ['idle', 'run', 'walk', 'atk1', 'atk2', 'atk3', 'q', 'e', 'r', 'f', 'hit', 'die', 'phase', 'kneel', 'stun'], b.hip * k);
+  voClips(p, b.hip * k);
   return p;
 }

@@ -81,6 +81,31 @@ export const FRAMES: Record<string, Frame> = {
     ],
     beat: (name, dur, clip) => beatOf('ho-tinh', name, dur, clip.duration),
   },
+  // Bóng khăn trắng: cao, chậm, bước ngắn dưới nhiều lớp vải; mọi dải khăn trôi theo.
+  'vo-thanh': {
+    ...BIPED,
+    k: 1.18,
+    legs: legs({ sole: shoe(1.18, 0.75), wide: 0.07, fore: 0.1 }),
+    speed: { walk: 1.4, run: 3.6 },
+    steps: { cycle: [0.95, 0.56], speed: [1, 3.6], reach: [0.5, 0.75], duty: 0.6 },
+    high: [0.085, 0.095],
+    roll: 0.6,
+    leap: 1.1,
+    blend: 1.8,
+    strands: [
+      ...range(4).flatMap((i): Strand[] => [
+        { bone: `sash${i}`, tip: [0, -0.52, -0.06], k: 70 - (i % 2) * 8, c: 11, wind: 0.8, hang: 0, max: 0.8, led: true, off: [{ bone: 'hips', from: [0, 0, 0], to: [0, 0.45, 0], r: 0.2 }] },
+        { bone: `tail${i}`, tip: [0, -0.45, -0.05], k: 60 - (i % 2) * 6, c: 13, wind: 1, hang: 0.08, max: 1.9, led: true, floor: 0.12 },
+        { bone: `mut${i}`, tip: [0, -0.4, -0.04], k: 42, c: 11, wind: 1.2, hang: 0.12, max: 2, floor: 0.05 },
+      ]),
+      { bone: 'leL', tip: [0, -0.75, 0.05], k: 45, c: 8, wind: 1.6, hang: 0.5, max: 0.9, floor: 0.1, off: [...thighs(0.2, 0.56), ...shins(0.2, 0.4)] },
+      { bone: 'leR', tip: [0, -0.75, 0.05], k: 45, c: 8, wind: 1.6, hang: 0.5, max: 0.9, floor: 0.1, off: [...thighs(0.2, 0.56), ...shins(0.2, 0.4)] },
+      { bone: 'tayL', tip: [0, -0.36, 0], k: 42, c: 13, wind: 2, hang: 0.25, max: 1.9 },
+      { bone: 'tayR', tip: [0, -0.36, 0], k: 42, c: 13, wind: 2, hang: 0.25, max: 1.9 },
+      ...range(6).map((i): Strand => ({ bone: `vat${i}`, tip: [0, -0.9, 0], k: 52, c: 8, wind: 2, hang: 0.5, max: 0.7, floor: 0.06, off: [...thighs(0.11, 0.56), ...shins(0.12, 0.42)] })),
+    ],
+    beat: (name, dur, clip) => beatOf('vo-thanh', name, dur, clip.duration),
+  },
 };
 
 /** Bộ phát động tác của một boss hay quái. */

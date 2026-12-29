@@ -132,6 +132,24 @@ export class Figure {
       return { p, c: o.color(a, v, p), w: this.legs(p.x, y, o.k), uv: [a * 0.2, y], ...(o.sit ? { alt: o.sit(a, v) } : {}) };
     }, { crease: 70, ...(o.group ? { group: o.group } : {}) });
   }
+  /**
+   * Vạt mềm quanh hông cho váy dài: `n` tấm vải vừa dựng chuyển dần từ chân sang các xương phụ `vat0…` khi xuống tới gấu.
+   * `at` là hướng của từng vạt, `r` là chỗ gắn quanh hông, `y` là khoảng cao chuyển dần từ trên xuống dưới.
+   */
+  hem(at: readonly number[], r: [number, number], drop: number, y: [number, number], k: number, n: number) {
+    at.forEach((a, i) => {
+      this.p.bone(`vat${i}`, 'hips', [Math.sin(a) * r[0], -drop, Math.cos(a) * r[1]]);
+      this.p.loose.add(`vat${i}`);
+    });
+    const span = (TAU / at.length) * 1.2;
+    this.p.weigh((v, was) => {
+      const t = k * smooth(y[0], y[1], v.y);
+      const a = Math.atan2(v.x, v.z);
+      const near = at.map((h) => Math.max(0, 1 - Math.abs(Math.atan2(Math.sin(a - h), Math.cos(a - h))) / span) ** 2);
+      const sum = near.reduce((x, q) => x + q, 0) || 1;
+      return [...was.map(([m, q]) => [m, q * (1 - t)] as [string, number]), ...near.map((q, i) => [`vat${i}`, (q / sum) * t] as [string, number])];
+    }, n);
+  }
   /** Trọng số dọc cánh tay: vai, bắp tay, khuỷu, cẳng tay. */
   armW(n: Side, y: number): Weights {
     const f = smooth(0.045, -0.045, y - this.J[`fore${n}`]!.y);

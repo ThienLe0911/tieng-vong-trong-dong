@@ -41,6 +41,15 @@ export const PLAYS: Record<string, Record<string, Play>> = {
     f: { mark: one(0.5, 0.62, 0.22), at: VOLLEYS, beat: (dur) => [[0, 0], [0.7, 0.24], ...VOLLEYS.flatMap((t): Beat => [[t - 0.75, 0.24], [t - 0.24, 0.5], [t, 0.62], [t + 0.6, 0.76], [t + 0.601, 0.24]]).slice(0, -1), [dur, 1]] },
     spin: { mark: one(0.4, 0.69, 0.42), at: [1.62] },
   },
+  'vo-thanh': {
+    atk1: { mark: one(0.42, 0.62, 0.24), at: [0.85] },
+    // Khăn bên trái rồi khăn bên phải.
+    atk2: { mark: { draw: 0.3, hit: [0.44, 0.66], whip: 0.24 }, at: [0.9, 1.35] },
+    atk3: { mark: one(0.44, 0.62, 0.22), at: [0.75] },
+    q: { mark: one(0.42, 0.62, 0.2), at: [0.75], beat: (dur) => [[0, 0], [0.56, 0.42], [0.77, 0.62], [0.98, 0.74], [dur, 1]] },
+    e: { mark: one(0.44, 0.62, 0.22), at: [0.9] },
+    f: { mark: one(0.46, 0.66, 0.26), at: [1.35] },
+  },
 };
 
 /** Mốc giờ cho một lần phát, hoặc null nếu động tác này không có mốc. */
